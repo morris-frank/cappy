@@ -5,7 +5,7 @@
 
 # Build output is reproducible from source.
 dist/
-build/
+/build/
 coverage.out
 # `mise run build` writes to dist/; a bare `go build ./cmd/<name>` writes here.
 /cappy-worker

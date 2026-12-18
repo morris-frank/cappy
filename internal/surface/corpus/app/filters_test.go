@@ -522,7 +522,7 @@ func TestObviousSpellingsOfAPersonAreOneParticipant(t *testing.T) {
 	listed := samePeople([]Entry{
 		{
 			Source: "teams", Locator: "sha256:01", Participants: []string{"quill@a.com", "bram@a.com", "max@a.com"},
-			Names: map[string]string{"quill@a.com": "Quill Marlowe", "bram@a.com": "Bram Featherstone", "max@a.com": "Max Green", "merlin.hobb@k.com": "Hobb III, Merlin (KW-BER)"},
+			Names: map[string]string{"quill@a.com": "Quill Marlowe", "bram@a.com": "Bram Featherstone", "max@a.com": "Max Fenwick", "merlin.hobb@k.com": "Hobb III, Merlin (KW-BER)"},
 		},
 		{
 			Source: "teams", Locator: "sha256:02", Participants: []string{"quill@b.ai", "bram@b.ai"},

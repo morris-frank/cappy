@@ -13,7 +13,7 @@
 # Resources holds the mascot as AppIcon.icns, which Finder and the
 # notification centre draw: the signature seals it, and `cappy upgrade`
 # replaces the bundle whole (upgrade_app.go's installApp), so no release
-# breaks the seal. The icns is the vault's brand/icon/cappy-on-obsidian-1024.svg
+# breaks the seal. The icns is icons/cappy-on-obsidian-1024.svg
 # rendered by rsvg-convert at each iconset size and packed by iconutil.
 set -euo pipefail
 

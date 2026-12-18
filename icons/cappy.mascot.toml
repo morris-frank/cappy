@@ -1,0 +1,51 @@
+name = "cappy"
+source = "Soilytix/cappy cmd/cappy/mark.go capFrames + capSequence; internal/platform/theme/binary.go dark palette"
+
+[palette]
+h = "#F0EEE1"
+m = "#E4E6E3"
+s = "#2998ED"
+
+# Side-glance in three-quarter view: crown bulging back-left, two overlapping eyes on the front-right
+# (obsidian rim, bone sclera), brim underneath. 16 cells x 4 lines: 3x3 sclera so the
+# pupil sits clear of the rim. Idle blinks, and now and then drops a lid half-way. Sextant/octant packing smears
+# the eyes (3 colours per cell), so it stays half-blocks.
+[[version]]
+name = "glance-small"
+kind = "pixels"
+render = "half"
+palette = { k = "#29332E" }
+fps = 4
+sequence = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 1, 0]
+frames = [
+  [
+    "...mmmmmm.......",
+    ".mmmmmmkkk......",
+    "mmmmmmkhhhkkkk..",
+    "mmmmmmkhkhkhhhk.",
+    "mmmmmmkhhhkhkhk.",
+    "mmmmmmmkkkkhhhk.",
+    "ssmmmmmmmmmkkkmm",
+    "...sssssssssssss",
+  ],
+  [
+    "...mmmmmm.......",
+    ".mmmmmmkkk......",
+    "mmmmmmkmmmkkkk..",
+    "mmmmmmkmmmkmmmk.",
+    "mmmmmmkmmmkmmmk.",
+    "mmmmmmmkkkkmmmk.",
+    "ssmmmmmmmmmkkkmm",
+    "...sssssssssssss",
+  ],
+  [
+    "...mmmmmm.......",
+    ".mmmmmmkkk......",
+    "mmmmmmkmmmkkkk..",
+    "mmmmmmkhkhkmmmk.",
+    "mmmmmmkhhhkhkhk.",
+    "mmmmmmmkkkkhhhk.",
+    "ssmmmmmmmmmkkkmm",
+    "...sssssssssssss",
+  ],
+]

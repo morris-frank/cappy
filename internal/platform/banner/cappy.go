@@ -2,7 +2,7 @@ package banner
 
 import "github.com/morris-frank/cappy/internal/platform/theme"
 
-// CappyFrames is the vault's brand/icon/cappy.mascot.toml, its "glance-small"
+// CappyFrames is icons/cappy.mascot.toml, its "glance-small"
 // version: the top hat in a side-glance, crown bulging back-left, two
 // overlapping eyes on the front-right (obsidian rim, bone sclera), brim
 // underneath, a pixel grid drawn in half blocks. Its three frames are the

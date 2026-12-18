@@ -24,6 +24,9 @@ import (
 const (
 	envVaultURL   = "CAPPY_VAULT_URL"
 	envVaultToken = "CAPPY_CORPUS_TOKEN"
+	// envVaultQuiet lengthens vaultQuiet on one desk (a Go duration, "5m"):
+	// a whiteboard saving every few seconds is then one commit, not dozens.
+	envVaultQuiet = "CAPPY_VAULT_QUIET"
 	teamDir       = "team"
 )
 
@@ -94,7 +97,11 @@ func serveVault(ctx context.Context, getenv func(string) string, said *vaultSaid
 		slog.ErrorContext(ctx, "desk: the team vault is not kept", "err", err)
 		return
 	}
-	keeper := &vaultKeeper{target: target, told: map[string]bool{}, settle: teamvault.Settle{Quiet: vaultQuiet}, said: said}
+	quiet := vaultQuiet
+	if d, err := time.ParseDuration(strings.TrimSpace(getenv(envVaultQuiet))); err == nil && d > quiet {
+		quiet = d
+	}
+	keeper := &vaultKeeper{target: target, told: map[string]bool{}, settle: teamvault.Settle{Quiet: quiet}, said: said}
 	look := time.NewTicker(vaultLook)
 	defer look.Stop()
 	for {
@@ -139,7 +146,7 @@ func (k *vaultKeeper) look(ctx context.Context, now time.Time) {
 		slog.ErrorContext(ctx, "desk: the team vault could not be read", "err", err)
 		return
 	}
-	if !k.settle.Due(scan.Print, now) && !interval {
+	if !k.settle.Due(scan.Print, now) && (!interval || k.settle.Pending()) {
 		return
 	}
 	k.pulled = now

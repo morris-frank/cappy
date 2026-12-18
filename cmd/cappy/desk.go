@@ -39,7 +39,8 @@ func newWatchCmd() *cobra.Command {
 	cmd.Long = "Run the desk: the hotkeys and desktop notifications. A notice on the\n" +
 		"worker's event stream is a desktop notification. With CAPPY_VAULT_URL set,\n" +
 		"$CAPPY_VAULT_DIR/team is kept as a\n" +
-		"checkout of the team vault: committed and pushed once edits settle, pulled\n" +
+		"checkout of the team vault: committed and pushed once edits settle (3s, or\n" +
+		"$CAPPY_VAULT_QUIET such as 5m), pulled\n" +
 		"every minute, and a note changed here and there at once kept twice, theirs at\n" +
 		"its path and yours beside it; the files its _root/MANIFEST lists are copied into\n" +
 		"$CAPPY_VAULT_DIR after each pull. Every [fetch] poll_seconds, 15 minutes at least, the meetings you\n" +

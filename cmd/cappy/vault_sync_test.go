@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -297,4 +298,46 @@ func seededTeamVault(t *testing.T) string {
 	runGit(t, seed, "commit", "--quiet", "-m", "seed")
 	runGit(t, seed, "push", "--quiet", "origin", "HEAD:main")
 	return bare
+}
+
+// An edit still being made when the pull interval comes round is not
+// committed half-way: a whiteboard saving every few seconds under a long
+// CAPPY_VAULT_QUIET is pushed once, after it holds still.
+func TestThePullIntervalWaitsForAnEditToSettle(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	root := t.TempDir()
+	bare := filepath.Join(root, "vault.git")
+	runGit(t, root, "init", "--quiet", "--bare", "--initial-branch=main", bare)
+	seed := filepath.Join(root, "seed")
+	runGit(t, root, "clone", "--quiet", bare, seed)
+	writeFile(t, filepath.Join(seed, "plan.md"), "the plan\n")
+	runGit(t, seed, "add", "-A")
+	runGit(t, seed, "commit", "--quiet", "-m", "seed")
+	runGit(t, seed, "push", "--quiet", "origin", "HEAD:main")
+
+	quiet := 5 * time.Minute
+	k := &vaultKeeper{
+		target: vaultTarget{dir: filepath.Join(root, "vault", teamDir), url: bare, me: teamvault.Identity{Email: "ada@acme.example", Desk: "studio"}},
+		told:   map[string]bool{},
+		settle: teamvault.Settle{Quiet: quiet},
+	}
+	ctx, t0 := context.Background(), time.Now()
+	k.look(ctx, t0)
+	board := filepath.Join(k.target.dir, "board.md")
+	at := t0
+	for i := range 4 {
+		at = t0.Add(time.Duration(i+1) * vaultPull)
+		writeFile(t, board, fmt.Sprintf("stroke %d\n", i))
+		k.look(ctx, at)
+		k.look(ctx, at.Add(time.Second))
+	}
+	if got := runGit(t, bare, "ls-tree", "--name-only", "main"); strings.Contains(got, "board.md") {
+		t.Fatal("a pull interval pushed an edit still being made")
+	}
+	k.look(ctx, at.Add(quiet))
+	if got := runGit(t, bare, "show", "main:board.md"); got != "stroke 3" {
+		t.Fatalf("remote holds %q, want the settled edit", got)
+	}
 }

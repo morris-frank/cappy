@@ -11,22 +11,22 @@ import (
 func TestSpeakerAttendeesMatchesANameToOneAttendeeByNameOrAddress(t *testing.T) {
 	participants := []Participant{
 		{Handle: "ada@acme.example"},
-		{Handle: "chris@acme.example"},
+		{Handle: "crispin@acme.example"},
 		{Handle: "b.okafor@example.org"},
 		{Handle: "dee.lund@example.org"},
 		{Handle: "eve@example.org", DisplayName: "Évé  Marsh"},
 		{DisplayName: "Guest Without Address"},
 	}
 	got := SpeakerAttendees(participants, []string{
-		"Ada Fenwick", "Christopher Pole", "Bola Okafor", "Dee Lund", "eve marsh", "Dee Lund",
+		"Ada Fenwick", "Crispin Pollard", "Bola Okafor", "Dee Lund", "eve marsh", "Dee Lund",
 		"Guest Without Address", "Zed Nobody", "ada@acme.example", "",
 	})
 	want := map[string]SpeakerLink{
-		"Ada Fenwick":      {Participant: 0, By: MatchedByAddress},
-		"Christopher Pole": {Participant: 1, By: MatchedByAddress},
-		"Bola Okafor":      {Participant: 2, By: MatchedByAddress},
-		"Dee Lund":         {Participant: 3, By: MatchedByAddress},
-		"eve marsh":        {Participant: 4, By: MatchedByName},
+		"Ada Fenwick":     {Participant: 0, By: MatchedByAddress},
+		"Crispin Pollard": {Participant: 1, By: MatchedByAddress},
+		"Bola Okafor":     {Participant: 2, By: MatchedByAddress},
+		"Dee Lund":        {Participant: 3, By: MatchedByAddress},
+		"eve marsh":       {Participant: 4, By: MatchedByName},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("links = %+v, want %+v", got, want)

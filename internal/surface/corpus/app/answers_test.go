@@ -117,19 +117,19 @@ func TestPersonKeysPinsEachJoin(t *testing.T) {
 		written ws
 		said    ws
 	}{
-		{"a source pairs a name with an address", []Entry{{Participants: []string{"Julia Jehn"}, Names: ws{"JJ@x.com": "Julia Jehn"}}}, ws{"Julia Jehn": "jj@x.com", "JJ@X.com": "jj@x.com"}, ws{"jj@x.com": "Julia Jehn"}},
+		{"a source pairs a name with an address", []Entry{{Participants: []string{"Wilma Wren"}, Names: ws{"JJ@x.com": "Wilma Wren"}}}, ws{"Wilma Wren": "jj@x.com", "JJ@X.com": "jj@x.com"}, ws{"jj@x.com": "Wilma Wren"}},
 		{"a one-word name paired with two addresses stays apart", []Entry{{Names: ws{"a@x.com": "Kai"}}, {Names: ws{"b@x.com": "Kai"}}}, ws{"Kai": "Kai", "a@x.com": "a@x.com", "b@x.com": "b@x.com"}, ws{}},
 		{"a list's slip pairs no one", []Entry{{Names: ws{"a@x.com": "Ann Lee"}}, {Names: ws{"a@x.com": "Ann Lee"}}, {Names: ws{"a@x.com": "Bo Ng"}}}, ws{"Ann Lee": "a@x.com", "Bo Ng": "Bo Ng"}, ws{"a@x.com": "Ann Lee"}},
 		{"case, accents, Surname, Given and a trailing (…) or | …", []Entry{{Participants: []string{"Anna Müller", "anna muller", "Müller, Anna", "Anna Müller (Acme)", "Anna Muller | Ops"}}}, ws{"anna muller": "Anna Muller | Ops", "Müller, Anna": "Anna Muller | Ops", "ANNA MÜLLER": "Anna Muller | Ops"}, ws{}},
-		{"a full name cut short", []Entry{{Participants: []string{"Bruno Steiner", "Bruno St"}}}, ws{"Bruno St": "Bruno Steiner", "Bruno Steiner": "Bruno Steiner"}, ws{}},
-		{"a name cut short two ways stays apart", []Entry{{Participants: []string{"Bruno Steiner", "Bruno Stark", "Bruno St"}}}, ws{"Bruno St": "Bruno St"}, ws{}},
-		{"a local part spelling a full name", []Entry{{Participants: []string{"julia.jehn@x.com", "Julia Jehn"}}}, ws{"Julia Jehn": "julia.jehn@x.com", "Julia.Jehn@X.com": "julia.jehn@x.com"}, ws{"julia.jehn@x.com": "Julia Jehn"}},
-		{"a bare first name only one full name begins with", []Entry{{Participants: []string{"Bruno Steiner", "Bruno"}}}, ws{"Bruno": "Bruno Steiner", "bruno": "Bruno Steiner"}, ws{}},
-		{"a bare first name two full names begin with stays apart", []Entry{{Participants: []string{"Bruno Steiner", "Bruno Keller", "Bruno"}}}, ws{"Bruno": "Bruno"}, ws{}},
-		{"a local part only one full name begins with", []Entry{{Participants: []string{"Bruno Steiner", "bruno@x.com"}}}, ws{"Bruno Steiner": "bruno@x.com"}, ws{"bruno@x.com": "Bruno Steiner"}},
+		{"a full name cut short", []Entry{{Participants: []string{"Bram Stoneley", "Bram St"}}}, ws{"Bram St": "Bram Stoneley", "Bram Stoneley": "Bram Stoneley"}, ws{}},
+		{"a name cut short two ways stays apart", []Entry{{Participants: []string{"Bram Stoneley", "Bram Stark", "Bram St"}}}, ws{"Bram St": "Bram St"}, ws{}},
+		{"a local part spelling a full name", []Entry{{Participants: []string{"wilma.wren@x.com", "Wilma Wren"}}}, ws{"Wilma Wren": "wilma.wren@x.com", "Wilma.Wren@X.com": "wilma.wren@x.com"}, ws{"wilma.wren@x.com": "Wilma Wren"}},
+		{"a bare first name only one full name begins with", []Entry{{Participants: []string{"Bram Stoneley", "Bram"}}}, ws{"Bram": "Bram Stoneley", "bram": "Bram Stoneley"}, ws{}},
+		{"a bare first name two full names begin with stays apart", []Entry{{Participants: []string{"Bram Stoneley", "Bram Keller", "Bram"}}}, ws{"Bram": "Bram"}, ws{}},
+		{"a local part only one full name begins with", []Entry{{Participants: []string{"Bram Stoneley", "bram@x.com"}}}, ws{"Bram Stoneley": "bram@x.com"}, ws{"bram@x.com": "Bram Stoneley"}},
 		{"a bare first name its local part spells, no full name known", []Entry{{Participants: []string{"Kai", "kai@x.com"}}}, ws{"Kai": "kai@x.com"}, ws{"kai@x.com": "Kai"}},
-		{"a phrase a summary wrote is no full name", []Entry{{Others: []string{"Bruno reinforced"}, Participants: []string{"Bruno"}}}, ws{"Bruno": "Bruno", "Bruno reinforced": "Bruno reinforced"}, ws{}},
-		{"written as the most-used address, said by the fullest name", []Entry{{Participants: []string{"Julia"}, Names: ws{"j@x.com": "Julia Jehn"}}, {Names: ws{"julia@y.com": "Julia Jehn"}}, {Names: ws{"julia@y.com": "Julia Jehn"}}}, ws{"Julia": "julia@y.com", "j@x.com": "julia@y.com", "Julia Jehn": "julia@y.com", "Unknown@Z.com": "unknown@z.com", "Nobody Known": "Nobody Known"}, ws{"julia@y.com": "Julia Jehn"}},
+		{"a phrase a summary wrote is no full name", []Entry{{Others: []string{"Bram reinforced"}, Participants: []string{"Bram"}}}, ws{"Bram": "Bram", "Bram reinforced": "Bram reinforced"}, ws{}},
+		{"written as the most-used address, said by the fullest name", []Entry{{Participants: []string{"Wilma"}, Names: ws{"j@x.com": "Wilma Wren"}}, {Names: ws{"wilma@y.com": "Wilma Wren"}}, {Names: ws{"wilma@y.com": "Wilma Wren"}}}, ws{"Wilma": "wilma@y.com", "j@x.com": "wilma@y.com", "Wilma Wren": "wilma@y.com", "Unknown@Z.com": "unknown@z.com", "Nobody Known": "Nobody Known"}, ws{"wilma@y.com": "Wilma Wren"}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			person, said := personKeys(c.entries)

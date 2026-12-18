@@ -104,7 +104,7 @@ func slackNoteLike() Document {
 	locator := "slack/channels/C0B8ABCDE12/messages/1761742360.000100"
 	return Document{Source: "slack", Title: locator, Locator: locator, Markdown: "---\ntype: note\ntitle: \"" + locator + "\"\ndate: 2026-10-29\noccurredAt: 2026-10-29T12:52:40Z\nsourceKind: \"slack\"\nlocator: \"" + locator + "\"\nparticipants:\n  - \"U0B6MEC8DM5\"\n  - \"U0TIM00001\"\nchannel: \"C0B8ABCDE12\"\nthreadHeld: 3\n---\n" +
 		"<!-- mario:begin -->\n# " + locator + "\n\n## Max (U0B6MEC8DM5), 2026-10-29 12:52:40 UTC\n\nPeptide screen is back :stuck_out_tongue: <@U0TIM00001> <@U0RUTH0001> have a look\n" +
-		"\n## The thread, 3 messages held\n\n### Tim (U0TIM00001), 2026-10-30 07:46:00 UTC\n\nLooks good :+1:\n\n### Tim (U0TIM00001), 2026-10-30 08:37:00 UTC\n\n<@U0NOBODY01> too\n<!-- mario:end -->\n"}
+		"\n## The thread, 3 messages held\n\n### Kit (U0TIM00001), 2026-10-30 07:46:00 UTC\n\nLooks good :+1:\n\n### Kit (U0TIM00001), 2026-10-30 08:37:00 UTC\n\n<@U0NOBODY01> too\n<!-- mario:end -->\n"}
 }
 
 // ruthsNote is another thread, whose sender names the member slackNoteLike
@@ -143,13 +143,13 @@ func TestASlackThreadNamesItsMembersFromTheCorpus(t *testing.T) {
 	now := time.Now()
 	first := web.PrettyDate(time.Date(2026, 10, 29, 12, 52, 0, 0, time.UTC), true, now)
 	second := web.PrettyDate(time.Date(2026, 10, 30, 7, 46, 0, 0, time.UTC), true, now)
-	if !inOrder(body, `Max</span><time datetime="2026-10-29T12:52:40Z"`, first+`</time>`, "Peptide screen is back 😛 @Tim @Ruth have a look",
-		`Tim</span><time datetime="2026-10-30T07:46:00Z"`, second+`</time>`, "Looks good 👍",
-		`Tim</span><time datetime="2026-10-30T08:37:00Z" title="2026-10-30 08:37 UTC">08:37</time>`, "@member too") {
+	if !inOrder(body, `Max</span><time datetime="2026-10-29T12:52:40Z"`, first+`</time>`, "Peptide screen is back 😛 @Kit @Ruth have a look",
+		`Kit</span><time datetime="2026-10-30T07:46:00Z"`, second+`</time>`, "Looks good 👍",
+		`Kit</span><time datetime="2026-10-30T08:37:00Z" title="2026-10-30 08:37 UTC">08:37</time>`, "@member too") {
 		t.Errorf("the thread does not name its members and days:\n%s", body)
 	}
 	for _, want := range []string{
-		`<a href="/slack?participant=U0B6MEC8DM5">Max</a>; <a href="/slack?participant=U0TIM00001">Tim</a>`,
+		`<a href="/slack?participant=U0B6MEC8DM5">Max</a>; <a href="/slack?participant=U0TIM00001">Kit</a>`,
 		`<dt>Channel</dt><dd><a href="/slack?channel=C0B8ABCDE12">` + unnamedChannel + `</a></dd>`,
 	} {
 		if !strings.Contains(body, want) {
@@ -188,11 +188,11 @@ func TestASlackHitIsTitledAndQuotedAsItsRow(t *testing.T) {
 				t.Errorf("%s: the hits draw %q:\n%s", mode, absent, body)
 			}
 		}
-		if !strings.Contains(body, `<span class="row-title">Peptide screen is back 😛 @Tim @Ruth have a look</span>`) {
+		if !strings.Contains(body, `<span class="row-title">Peptide screen is back 😛 @Kit @Ruth have a look</span>`) {
 			t.Errorf("%s: the hit is not titled by its first words:\n%s", mode, body)
 		}
 	}
-	if got := messageSnippet(passage, map[string]string{"U0TIM00001": "Tim"}, true); !strings.HasPrefix(got, "Max (") || !strings.Contains(got, "): Peptide screen is back @Tim "+unknownMember+" (") {
+	if got := messageSnippet(passage, map[string]string{"U0TIM00001": "Kit"}, true); !strings.HasPrefix(got, "Max (") || !strings.Contains(got, "): Peptide screen is back @Kit "+unknownMember+" (") {
 		t.Errorf("messageSnippet = %q", got)
 	}
 }

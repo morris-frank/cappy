@@ -55,7 +55,7 @@ func TestTheQuotaCardIsTheCallersOwnSeats(t *testing.T) {
 	d := Desk{Claude: Claude{Caller: "mara", Entries: []Entry{
 		{Name: "home 1", Owner: "mara", Codex: true, Measured: true, FiveHour: Window{Known: true, Remaining: 0.9}},
 		{Name: "home 2", Codex: true, Measured: true, FiveHour: Window{Known: true, Remaining: 1}},
-		{Name: "julia", Owner: "julia", Measured: true, FiveHour: Window{Known: true, Remaining: 1}},
+		{Name: "wilma", Owner: "wilma", Measured: true, FiveHour: Window{Known: true, Remaining: 1}},
 		{Name: "mine", Owner: "mara", Measured: true, FiveHour: Window{Known: true, Remaining: 0.36}},
 		{Name: "work 2", Owner: "mara"},
 		{Name: "work 3"},

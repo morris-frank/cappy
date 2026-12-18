@@ -539,16 +539,16 @@ func TestSpeaker_Speak_VariesTheVoiceAcrossCallsByDefault(t *testing.T) {
 func TestSpeaker_SpeakTurns_ClonesAKnownSpeakerByFirstNameOrAddress(t *testing.T) {
 	cloner := &fakeCloner{}
 	_, err := app.NewSpeaker(&fakeSynth{pcm: []byte{1, 2}}).SpeakTurns(context.Background(), []app.Turn{
-		{Speaker: "Bruno", Text: "Hello."},
+		{Speaker: "Bram", Text: "Hello."},
 		{Speaker: "raffi.levi@singular.vc", Text: "Hi."},
 	}, app.Cast{Cloner: cloner, References: map[string][]byte{
-		"Bruno Steinkraus": []byte("bruno"),
-		"Raffi Levi":       []byte("raffi"),
+		"Bram Featherstone": []byte("bram"),
+		"Raffi Levi":        []byte("raffi"),
 	}})
 	if err != nil {
 		t.Fatalf("SpeakTurns() error = %v", err)
 	}
-	if got := fmt.Sprint(slices.Sorted(slices.Values(cloner.refs))); got != "[bruno raffi]" {
-		t.Errorf("cloned with %v, want Bruno's by first name and Raffi's by address", got)
+	if got := fmt.Sprint(slices.Sorted(slices.Values(cloner.refs))); got != "[bram raffi]" {
+		t.Errorf("cloned with %v, want Bram's by first name and Raffi's by address", got)
 	}
 }

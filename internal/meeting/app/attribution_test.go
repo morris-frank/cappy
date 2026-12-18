@@ -56,12 +56,12 @@ func TestAttributionFoldsASpeakerIntoTheAttendeeOfTheSameName(t *testing.T) {
 // and a name two attendees answer to stays a bare name.
 func TestAttributionTakesASpeakerForTheOneAttendeeWhoseAddressSpellsThem(t *testing.T) {
 	m := Attribution(transcribed(domain.Meeting{
-		Participants: []domain.Participant{{Handle: "ada@acme.example"}, {Handle: "chris@acme.example"}, {Handle: "ben@acme.example"}, {Handle: "ben.ode@example.org"}},
-		Utterances:   []domain.Utterance{{Speaker: "Ada Fenwick"}, {Speaker: "Christopher Pole"}, {Speaker: "Ben Ode"}},
+		Participants: []domain.Participant{{Handle: "ada@acme.example"}, {Handle: "crispin@acme.example"}, {Handle: "ben@acme.example"}, {Handle: "ben.ode@example.org"}},
+		Utterances:   []domain.Utterance{{Speaker: "Ada Fenwick"}, {Speaker: "Crispin Pollard"}, {Speaker: "Ben Ode"}},
 	}))
 	want := []AttributionPerson{
 		{Handle: "ada@acme.example", Name: "Ada Fenwick", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkYes, MatchedBy: domain.MatchedByAddress},
-		{Handle: "chris@acme.example", Name: "Christopher Pole", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkYes, MatchedBy: domain.MatchedByAddress},
+		{Handle: "crispin@acme.example", Name: "Crispin Pollard", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkYes, MatchedBy: domain.MatchedByAddress},
 		{Handle: "ben@acme.example", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkUnmatched},
 		{Handle: "ben.ode@example.org", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkUnmatched},
 		{Name: "Ben Ode", Invited: MarkUnmatched, NamedAsSpeaker: MarkUnknown, Spoke: MarkYes},

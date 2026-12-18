@@ -1,44 +1,44 @@
 /* The popover's look: the system font over the popover's own material (the
    page is transparent), cards near-opaque over it so their text holds
    contrast (faint text at least 4.5:1 on a card over any backdrop, round two),
-   hairlines and quiet greys, moss and lime as the one accent, and
+   hairlines and quiet greys, near-black ink as the one accent, and
    the headline cards drawn as the personal site's usage page draws its:
    label, big number, sparkline filling the card's lower part. */
 
 :root {
-  --ink: #121714;
-  --ink-2: #3f4642;
-  --ink-3: #5c6460;
-  --line: rgba(22, 28, 25, 0.12);
-  --fill: #f5f3ef;
-  --fill-2: rgba(22, 28, 25, 0.06);
-  --accent: #52792a;
+  --ink: #111111;
+  --ink-2: #4a4a4a;
+  --ink-3: #767676;
+  --line: rgba(17, 17, 17, 0.12);
+  --fill: #f8f9fa;
+  --fill-2: rgba(17, 17, 17, 0.06);
+  --accent: #111111;
   --accent-ink: #ffffff;
-  --accent-wash: #edfcde;
+  --accent-wash: #e5e7eb;
   --ok: #3f8f3a;
   --warn: #c27c0e;
   --bad: #c9372c;
   --calm: #6b7280;
-  --spark: rgba(82, 121, 42, 0.16);
+  --spark: rgba(17, 17, 17, 0.12);
   --radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #f2f5f2;
-    --ink-2: #ccd3ce;
-    --ink-3: #a9b1ac;
+    --ink: #f2f2f2;
+    --ink-2: #b8b8b8;
+    --ink-3: #8c8c8c;
     --line: rgba(255, 255, 255, 0.12);
-    --fill: rgba(40, 44, 42, 0.88);
+    --fill: rgba(33, 33, 33, 0.88);
     --fill-2: rgba(255, 255, 255, 0.08);
-    --accent: #8ede3d;
-    --accent-ink: #161c19;
-    --accent-wash: rgba(142, 222, 61, 0.14);
+    --accent: #f2f2f2;
+    --accent-ink: #181818;
+    --accent-wash: rgba(255, 255, 255, 0.12);
     --ok: #7fcf5a;
     --warn: #f0b03f;
     --bad: #ff6b5e;
-    --calm: #9aa29d;
-    --spark: rgba(142, 222, 61, 0.18);
+    --calm: #8c8c8c;
+    --spark: rgba(255, 255, 255, 0.14);
   }
 }
 

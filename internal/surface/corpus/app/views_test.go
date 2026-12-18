@@ -384,11 +384,11 @@ func messageDoc(source, locator, subject, channel, sender, words string, partici
 // A HubSpot listing names each message's sender beside its subject: the
 // name its note's heading gives, the address where HubSpot held no name.
 func TestAHubSpotRowNamesItsSender(t *testing.T) {
-	named := messageDoc("hubspot", "conversations/threads/1/messages/a", "Bewirtschaftungshistorie", "", "Jonas Weber", "Hallo.", "Jonas Weber", "Acme Support")
+	named := messageDoc("hubspot", "conversations/threads/1/messages/a", "Bewirtschaftungshistorie", "", "Ivo Bramble", "Hallo.", "Ivo Bramble", "Acme Support")
 	bare := messageDoc("hubspot", "conversations/threads/2/messages/b", "Probenahme", "", "j.weber@example.de", "Moin.", "j.weber@example.de")
 	body := indexBody(t, "/hubspot", named, bare)
 	for _, want := range []string{
-		`Bewirtschaftungshistorie</span><span class="row-meta">Jonas Weber</span>`,
+		`Bewirtschaftungshistorie</span><span class="row-meta">Ivo Bramble</span>`,
 		`Probenahme</span><span class="row-meta">j.weber@example.de</span>`,
 	} {
 		if !strings.Contains(body, want) {
@@ -396,8 +396,8 @@ func TestAHubSpotRowNamesItsSender(t *testing.T) {
 		}
 	}
 	// The index holds a lead, not the words: the sender survives it.
-	if got := (Document{Source: "hubspot", Title: named.Title, Locator: named.Locator, Markdown: Lead(named.Markdown)}).Entry().From; got != "Jonas Weber" {
-		t.Errorf("a lead's sender = %q, want Jonas Weber", got)
+	if got := (Document{Source: "hubspot", Title: named.Title, Locator: named.Locator, Markdown: Lead(named.Markdown)}).Entry().From; got != "Ivo Bramble" {
+		t.Errorf("a lead's sender = %q, want Ivo Bramble", got)
 	}
 }
 
@@ -448,16 +448,16 @@ func TestAMeetingTitledByItsDayDrawsItAsADate(t *testing.T) {
 // A reader's participants are each a link to their source's listing,
 // filtered by that participant, which then lists the message.
 func TestAMessagesParticipantsLinkToTheirListingFiltered(t *testing.T) {
-	doc := messageDoc("hubspot", "conversations/threads/3/messages/c", "Trial design", "", "Peter Kyveryga", "Hi.", "Peter Kyveryga", "Bruno Steinkraus")
+	doc := messageDoc("hubspot", "conversations/threads/3/messages/c", "Trial design", "", "Percy Kettleby", "Hi.", "Percy Kettleby", "Bram Featherstone")
 	other := messageDoc("hubspot", "conversations/threads/4/messages/d", "Invoice", "", "Someone Else", "Hi.", "Someone Else")
 	show := showBody(t, doc)
-	want := `<dt>Participants</dt><dd><a href="/hubspot?participant=Peter%20Kyveryga">Peter Kyveryga</a>; <a href="/hubspot?participant=Bruno%20Steinkraus">Bruno Steinkraus</a></dd>`
+	want := `<dt>Participants</dt><dd><a href="/hubspot?participant=Percy%20Kettleby">Percy Kettleby</a>; <a href="/hubspot?participant=Bram%20Featherstone">Bram Featherstone</a></dd>`
 	if !strings.Contains(show, want) {
 		t.Errorf("the reader lacks %q:\n%s", want, show)
 	}
-	listed := indexBody(t, "/hubspot?participant=Bruno%20Steinkraus", doc, other)
+	listed := indexBody(t, "/hubspot?participant=Bram%20Featherstone", doc, other)
 	if !strings.Contains(listed, "Trial design") || strings.Contains(listed, "Invoice") {
-		t.Errorf("the filtered listing shows more or less than Bruno's message:\n%s", listed)
+		t.Errorf("the filtered listing shows more or less than Bram's message:\n%s", listed)
 	}
 }
 
@@ -479,9 +479,9 @@ func TestASlackRowsTitleDrawsNoSlackMarkup(t *testing.T) {
 // sender its capture's participants give.
 func TestAHubSpotRowWithARuledSubjectIsTitledByItsWords(t *testing.T) {
 	doc := messageDoc("hubspot", "conversations/threads/5/messages/e", "————", "", "no source named the sender", "Wir brauchen die Proben bis Freitag.")
-	doc.Title, doc.From = "————", "Jonas Weber" // the subject alone, as conversationDocument titles it
+	doc.Title, doc.From = "————", "Ivo Bramble" // the subject alone, as conversationDocument titles it
 	body := indexBody(t, "/hubspot", doc)
-	want := `<span class="row-title">Wir brauchen die Proben bis Freitag.</span><span class="row-meta">Jonas Weber</span>`
+	want := `<span class="row-title">Wir brauchen die Proben bis Freitag.</span><span class="row-meta">Ivo Bramble</span>`
 	if !strings.Contains(body, want) {
 		t.Errorf("GET /hubspot lacks %q:\n%s", want, body)
 	}
@@ -491,10 +491,10 @@ func TestAHubSpotRowWithARuledSubjectIsTitledByItsWords(t *testing.T) {
 // ("————–"), as live rows did, is titled by the words after them.
 func TestAHubSpotRowWhoseBodyOpensOnRulesIsTitledByItsWords(t *testing.T) {
 	const locator = "conversations/threads/6/messages/f"
-	doc := messageDoc("hubspot", locator, locator, "", "Bruno Steinkraus", "————–\n\nMit freundlichen Grüßen\nDr. Bruno Steinkraus")
+	doc := messageDoc("hubspot", locator, locator, "", "Bram Featherstone", "————–\n\nMit freundlichen Grüßen\nDr. Bram Featherstone")
 	doc.Markdown = Lead(doc.Markdown) // as the serve index holds it
 	body := indexBody(t, "/hubspot", doc)
-	want := `<span class="row-title">Mit freundlichen Grüßen Dr. Bruno Steinkraus</span>`
+	want := `<span class="row-title">Mit freundlichen Grüßen Dr. Bram Featherstone</span>`
 	if !strings.Contains(body, want) {
 		t.Errorf("GET /hubspot lacks %q:\n%s", want, body)
 	}
@@ -539,9 +539,9 @@ func TestAHubSpotPassageIsQuotedAsItsRow(t *testing.T) {
 // A meeting's row is titled without the day its date slot draws, on the
 // front page as on /meetings (E2).
 func TestAMeetingRowIsTitledWithoutItsDay(t *testing.T) {
-	doc := meeting("2026-10-01 Oliver x Bruno Deck workshop", "sha256:aa", "teams", "2026-10-01")
+	doc := meeting("2026-10-01 Oliver x Bram Deck workshop", "sha256:aa", "teams", "2026-10-01")
 	body := indexBody(t, "/", doc)
-	if !strings.Contains(body, `<span class="row-title">Oliver x Bruno Deck workshop</span>`) {
+	if !strings.Contains(body, `<span class="row-title">Oliver x Bram Deck workshop</span>`) {
 		t.Errorf("the front page row keeps its day:\n%s", body)
 	}
 }
@@ -563,10 +563,10 @@ func TestRecentCountsAFutureDayAsToday(t *testing.T) {
 // A meeting's reader heading is its row's title: the day its listing and
 // aside already draw is not repeated before it.
 func TestAMeetingsHeadingDropsItsDay(t *testing.T) {
-	doc := meeting("2026-10-01 Oliver x Bruno Deck workshop", "sha256:aa", "teams", "2026-10-01")
+	doc := meeting("2026-10-01 Oliver x Bram Deck workshop", "sha256:aa", "teams", "2026-10-01")
 	page := NewPage(NewAnswers(&fakeCorpus{docs: []Document{doc}}, nil), slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))).WithHides(noHides{})
 	body := getAs(t, page, "ada@acme.example", "/show?locator=sha256:aa").Body.String()
-	if !strings.Contains(body, `<div class="doc-head"><h1>Oliver x Bruno Deck workshop</h1>`) {
+	if !strings.Contains(body, `<div class="doc-head"><h1>Oliver x Bram Deck workshop</h1>`) {
 		t.Errorf("the meeting's heading keeps its day:\n%s", body)
 	}
 }

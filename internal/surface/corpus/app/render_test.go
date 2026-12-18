@@ -535,7 +535,7 @@ func TestShowDrawsAMeetingsPeopleAsTagsByEvidence(t *testing.T) {
 			{Name: "Sam", Spoke: meetingapp.MarkYes},
 			{Handle: "bo@acme.example", NamedAsSpeaker: meetingapp.MarkYes},
 			{Handle: "ada@acme.example", Name: "Ada", Invited: meetingapp.MarkYes, Spoke: meetingapp.MarkYes},
-			{Handle: "tim@acme.example", Name: "Tim Rook", Invited: meetingapp.MarkYes, Spoke: meetingapp.MarkYes, MatchedBy: "address"},
+			{Handle: "kit@acme.example", Name: "Kit Rook", Invited: meetingapp.MarkYes, Spoke: meetingapp.MarkYes, MatchedBy: "address"},
 			{Name: "Guest", Invited: meetingapp.MarkYes},
 		}},
 	}}
@@ -544,7 +544,7 @@ func TestShowDrawsAMeetingsPeopleAsTagsByEvidence(t *testing.T) {
 		`</svg>Local file</span> <span class="tag" title="The origin its transcript's filer recorded: a label, granting nothing">Granular</span></dd>`,
 		`<dt>Participants</dt><dd><ul class="people">` +
 			`<li><a class="person ev-attendee"` + personColour("Ada") + ` href="meetings?participant=ada%40acme.example" title="On the attendee list, and heard speaking"><span class="vh">On the attendee list, and heard speaking: </span>Ada</a></li>` +
-			`<li><a class="person ev-attendee"` + personColour("Tim Rook") + ` href="meetings?participant=tim%40acme.example" title="On the attendee list, and heard speaking, the transcript&#39;s name matched by address"><span class="vh">On the attendee list, and heard speaking, the transcript&#39;s name matched by address: </span>Tim Rook</a></li>` +
+			`<li><a class="person ev-attendee"` + personColour("Kit Rook") + ` href="meetings?participant=kit%40acme.example" title="On the attendee list, and heard speaking, the transcript&#39;s name matched by address"><span class="vh">On the attendee list, and heard speaking, the transcript&#39;s name matched by address: </span>Kit Rook</a></li>` +
 			`<li><a class="person ev-attendee"` + personColour("Guest") + ` href="meetings?participant=Guest" title="On the attendee list"><span class="vh">On the attendee list: </span>Guest</a></li>` +
 			`<li><a class="person ev-speaker"` + personColour("bo@acme.example") + ` href="meetings?participant=bo%40acme.example" title="Heard speaking, matched by handle; not on the attendee list"><span class="vh">Heard speaking, matched by handle; not on the attendee list: </span>bo@acme.example</a></li>` +
 			`<li><a class="person ev-heard"` + personColour("Sam") + ` href="meetings?participant=Sam" title="A speaker&#39;s name in the transcript, matched to nobody"><span class="vh">A speaker&#39;s name in the transcript, matched to nobody: </span>Sam</a></li>` +
@@ -718,12 +718,12 @@ func TestShowDrawsANotesParticipantsOnceEach(t *testing.T) {
 // as held.
 func TestAnAttendeeKnownOnlyByAddressIsDrawnByTheNameAnotherMeetingGives(t *testing.T) {
 	alone := Document{Source: "teams", Title: "standup", Locator: "sha256:alone", Markdown: "# Notes\n", Metadata: &Metadata{
-		Participants: []string{"julien@acme.example", "nobody@example.com"},
+		Participants: []string{"lucien@acme.example", "nobody@example.com"},
 	}}
 	named := Document{Source: "teams", Title: "trial review", Locator: "sha256:named", Markdown: "# Notes\n", Metadata: &Metadata{
-		Participants: []string{"julien@acme.example"},
+		Participants: []string{"lucien@acme.example"},
 		Attribution: &meetingapp.AttributionMatrix{People: []meetingapp.AttributionPerson{
-			{Handle: "julien@acme.example", Name: "Julien Winkel", Invited: meetingapp.MarkYes, Spoke: meetingapp.MarkYes, MatchedBy: "address"},
+			{Handle: "lucien@acme.example", Name: "Lucien Wobble", Invited: meetingapp.MarkYes, Spoke: meetingapp.MarkYes, MatchedBy: "address"},
 		}},
 	}}
 	page := NewPage(NewAnswers(&fakeCorpus{docs: []Document{alone, named}}, nil), slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)))
@@ -731,7 +731,7 @@ func TestAnAttendeeKnownOnlyByAddressIsDrawnByTheNameAnotherMeetingGives(t *test
 	page.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/show?locator="+alone.Locator, nil))
 	body := rec.Body.String()
 	for _, want := range []string{
-		`<li><a class="person ev-attendee"` + personColour("Julien Winkel") + ` href="meetings?participant=julien%40acme.example" title="On the attendee list as julien@acme.example; the name is matched by address from 1 other meeting"><span class="vh">On the attendee list as julien@acme.example; the name is matched by address from 1 other meeting: </span>Julien Winkel</a></li>`,
+		`<li><a class="person ev-attendee"` + personColour("Lucien Wobble") + ` href="meetings?participant=lucien%40acme.example" title="On the attendee list as lucien@acme.example; the name is matched by address from 1 other meeting"><span class="vh">On the attendee list as lucien@acme.example; the name is matched by address from 1 other meeting: </span>Lucien Wobble</a></li>`,
 		`<span class="vh">On the attendee list: </span>nobody@example.com</a>`,
 	} {
 		if !strings.Contains(body, want) {

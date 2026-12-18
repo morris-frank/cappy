@@ -374,8 +374,8 @@ func samePeople(entries []Entry) []Entry {
 // joined goes by. Only obvious joins are made, each to exactly one person:
 // a source's pairing of a name with an address (a one-word name with only
 // one); a name's case, accents, "Surname, Given" order and a trailing
-// "(…)" or "| …"; a full name's words cut short (Bruno St); an address's
-// local part spelling a full name (julia.jehn@); and a bare first name or
+// "(…)" or "| …"; a full name's words cut short (Bram St); an address's
+// local part spelling a full name (wilma.wren@); and a bare first name or
 // local part only one known full name begins with.
 func personKeys(entries []Entry) (func(string) string, map[string]string) {
 	j := collectSpellings(entries)
@@ -478,7 +478,7 @@ func (j *personJoin) pairAddresses() {
 
 // fullName is whether k is a key some spelling writes as a name of several
 // words, each capitalised but a particle, not a phrase a summary wrote
-// ("Bruno reinforced").
+// ("Bram reinforced").
 func (j *personJoin) fullName(k string) bool {
 	if strings.Contains(k, "@") || len(strings.Fields(k)) < 2 {
 		return false

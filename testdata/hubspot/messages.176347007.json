@@ -11,7 +11,7 @@
       "senders": [
         {
           "actorId": "V-1401",
-          "name": "Anke Riedel",
+          "name": "Edda Furrow",
           "senderField": "FROM",
           "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "a.riedel@example-agrar.de" }
         }
@@ -62,7 +62,7 @@
       "recipients": [
         {
           "actorId": "V-1401",
-          "name": "Anke Riedel",
+          "name": "Edda Furrow",
           "recipientField": "TO",
           "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "a.riedel@example-agrar.de" }
         }

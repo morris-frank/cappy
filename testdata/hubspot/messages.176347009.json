@@ -8,7 +8,7 @@
       "senders": [
         {
           "actorId": "V-1610",
-          "name": "Jonas Weber",
+          "name": "Ivo Bramble",
           "senderField": "FROM",
           "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "j.weber@example-genossenschaft.de" }
         }

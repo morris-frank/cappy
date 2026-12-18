@@ -16,12 +16,12 @@ func TestTheServeIndexKeepsAMessagesSender(t *testing.T) {
 	row := intakedomain.CaptureRow{Key: "k1", Intake: intakedomain.Intake{
 		Source:      intakedomain.Source{Kind: intakedomain.SourceKindHubSpot, Locator: "conversations/threads/1/messages/2"},
 		Artifact:    intakedomain.CapturedArtifact{Ref: artifact.Ref{Kind: "message", MediaType: "application/json"}},
-		Association: intakedomain.Association{SeriesKey: "1", OccurredAt: at, Participants: []intakedomain.Participant{{DisplayName: "Jonas Weber", Role: "sender"}}},
-	}, Thread: []intakedomain.Message{{Key: "k1", Author: "Jonas Weber", At: at, Text: "Hallo zusammen"}}}
+		Association: intakedomain.Association{SeriesKey: "1", OccurredAt: at, Participants: []intakedomain.Participant{{DisplayName: "Ivo Bramble", Role: "sender"}}},
+	}, Thread: []intakedomain.Message{{Key: "k1", Author: "Ivo Bramble", At: at, Text: "Hallo zusammen"}}}
 	held := indexConversation(row, intakedomain.SlackNames{}).Document
 	held.Markdown = corpusapp.Lead(held.Markdown)
-	if got := corpusDocument(held).Entry().From; got != "Jonas Weber" {
-		t.Errorf("the indexed lead's sender = %q, want Jonas Weber; lead:\n%s", got, held.Markdown)
+	if got := corpusDocument(held).Entry().From; got != "Ivo Bramble" {
+		t.Errorf("the indexed lead's sender = %q, want Ivo Bramble; lead:\n%s", got, held.Markdown)
 	}
 }
 
@@ -33,7 +33,7 @@ func TestSentByNamesTheSenderAReaderKnows(t *testing.T) {
 		who  intakedomain.Participant
 		want string
 	}{
-		{intakedomain.SourceKindHubSpot, intakedomain.Participant{DisplayName: "Jonas Weber", Handle: "j@x.de", Role: "sender"}, "Jonas Weber"},
+		{intakedomain.SourceKindHubSpot, intakedomain.Participant{DisplayName: "Ivo Bramble", Handle: "j@x.de", Role: "sender"}, "Ivo Bramble"},
 		{intakedomain.SourceKindHubSpot, intakedomain.Participant{Handle: "j@x.de", Role: "sender"}, "j@x.de"},
 		{intakedomain.SourceKindSlack, intakedomain.Participant{Handle: "U0ALAN", Role: "sender"}, ""},
 		{intakedomain.SourceKindHubSpot, intakedomain.Participant{DisplayName: "Support", Role: "recipient"}, ""},

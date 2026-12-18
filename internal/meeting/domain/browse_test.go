@@ -79,7 +79,7 @@ func TestAnUndatedMeetingIsAtTheTopAndNotTheBottom(t *testing.T) {
 // empty string.
 func TestSortingBySpeakersGroupsTheCorpusByWhoSpoke(t *testing.T) {
 	rows := domain.Index([]domain.StoredMeeting{
-		document("1a", 2, capture("aa", titled("Vendor call"), spoke("Zoe Quinn"))),
+		document("1a", 2, capture("aa", titled("Vendor call"), spoke("Zia Quarry"))),
 		document("2b", 2, capture("bb", titled("Weekly standup"), spoke("Ada Lovelace"))),
 		document("3c", 2, capture("cc", titled("Silent import"))),
 	}, nil)

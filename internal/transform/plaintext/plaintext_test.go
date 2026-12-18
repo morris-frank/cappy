@@ -90,7 +90,7 @@ func TestParse_ASummarysLeadInIsNoSpeaker(t *testing.T) {
 
 func TestNamed(t *testing.T) {
 	for label, want := range map[string]bool{
-		"Ada Example": true, "Jan van Dijk": true, "Speaker 2": true, "SPEAKER_02": true, "Franziska Böwer": true,
+		"Ada Example": true, "Jan van Dijk": true, "Speaker 2": true, "SPEAKER_02": true, "Liesel Krümmel": true,
 		"Ada reinforced": false, "Ben's framing": false, "Current state": false, "Agreed unanimously.": false, "type": false,
 	} {
 		if got := plaintext.Named(label); got != want {

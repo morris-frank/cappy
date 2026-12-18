@@ -2,10 +2,10 @@
    chosen one sits on the accent at 10%, and a card is raised by the
    workbench's light shadow alone, its hairline ring standing in for a border. */
 :root{
---obsidian:#29332E;--paper:#F5F6F6;--card:#fff;--lime:#8EDE3D;--link:#384C10;
---rule:#E4E7E5;--edge:#C9CECB;--warn:#E59D2A;--warn-ground:#F0EEE1;--warn-ink:#785E09;
+--obsidian:#111111;--paper:#F8F9FA;--card:#fff;--lime:#E5E7EB;--link:#111111;
+--rule:#E5E7EB;--edge:#D1D5DB;--warn:#E59D2A;--warn-ground:#F0EEE1;--warn-ink:#785E09;
 --sans:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
---surface-hover:rgb(0 0 0/.05);--accent-surface:rgb(41 51 46/.1);
+--surface-hover:rgb(0 0 0/.05);--accent-surface:rgb(17 17 17/.1);
 --elevation-card:lch(0 0 0/.088) 0 0 0 .5px,lch(0 0 0/.02) 0 3px 6px -2px,lch(0 0 0/.04) 0 1px 1px 0
 }
 /* Every rounded corner is a squircle; each rule keeps its border-radius, so a

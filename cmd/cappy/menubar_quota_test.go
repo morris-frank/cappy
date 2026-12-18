@@ -28,7 +28,7 @@ func TestTheBurnAndQuotaCardsAreReadFromTheWorkersBoardRow(t *testing.T) {
 					{Name: "work", Owner: "ada@acme.example", State: "unmeasured"},
 					{Name: "nobody's", State: "unmeasured"},
 					{Name: "ada@acme.example", Owner: "ada@acme.example", Measured: true, FiveHour: window, SevenDay: window},
-					{Name: "julia@acme.example", Owner: "julia@acme.example", Measured: true, FiveHour: window, SevenDay: window},
+					{Name: "wilma@acme.example", Owner: "wilma@acme.example", Measured: true, FiveHour: window, SevenDay: window},
 				},
 				Burn: launchpadapp.BurnReading{Known: true, Ratio: ratio},
 			},

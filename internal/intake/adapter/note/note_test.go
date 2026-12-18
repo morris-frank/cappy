@@ -368,7 +368,7 @@ func TestAConversationLandsInItsSourcesFolderUnderItsDateAndTitle(t *testing.T) 
 	names := domain.SlackNames{Channels: map[string]string{"C0TRIALS": "trials"}}
 	items := []note.Item{
 		conversation(domain.SourceKindHubSpot, "conversations/threads/1/messages/2", "Trial design", "Peter", at(2, 9, 0), names),
-		conversation(domain.SourceKindHubSpot, "conversations/threads/3/messages/4", "", "Jonas Weber", at(2, 9, 5), names),
+		conversation(domain.SourceKindHubSpot, "conversations/threads/3/messages/4", "", "Ivo Bramble", at(2, 9, 5), names),
 		conversation(domain.SourceKindSlack, "slack/channels/C0TRIALS/messages/1", "", "Ada", at(6, 9, 30), names),
 		conversation(domain.SourceKindSlack, "slack/channels/C0TRIALS/messages/2", "", "Ada", at(6, 10, 15), names),
 		conversation(domain.SourceKindSlack, "slack/channels/C0TRIALS/messages/3", "", "Ada", at(6, 10, 15), names),
@@ -379,7 +379,7 @@ func TestAConversationLandsInItsSourcesFolderUnderItsDateAndTitle(t *testing.T) 
 	}
 	want := []string{
 		"HubSpot/2026-10-02 Trial design.md",
-		"HubSpot/2026-10-02 Jonas Weber.md",
+		"HubSpot/2026-10-02 Ivo Bramble.md",
 		"Slack/2026-10-06 trials.md",
 		"Slack/2026-10-06 trials 10.15.md",
 		"Slack/2026-10-06 trials " + short("slack/channels/C0TRIALS/messages/3") + ".md",

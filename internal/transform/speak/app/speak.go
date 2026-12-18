@@ -226,7 +226,7 @@ func turnParts(turns []Turn, voices map[string]int, references map[string][]byte
 // referenceFor is name's reference recording: the one whose name is name's,
 // ignoring case, a trailing <address> and an address's domain, else the only
 // one whose name starts with name or that name starts with, as whole words
-// ("Bruno" for "Bruno Steinkraus") or with the shorter at least minPrefix
+// ("Bram" for "Bram Featherstone") or with the shorter at least minPrefix
 // runes, since Teams truncates a label ("Hugo St"). Two candidates are none.
 func referenceFor(name string, references map[string][]byte) []byte {
 	key := nameKey(name)

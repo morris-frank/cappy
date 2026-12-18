@@ -75,7 +75,7 @@ func (g Gate) IsZero() bool { return len(g.domains) == 0 }
 //
 // The match is on the whole domain after the last `@` and never on a suffix: a
 // subdomain and a lookalike are both external, which is what keeps
-// `tim@sub.acme.de`, `tim@acme.dev` and `tim@acme.de.evil.com`
+// `kit@sub.acme.de`, `kit@acme.dev` and `kit@acme.de.evil.com`
 // outside a gate that admits `acme.de`.
 func (g Gate) IsInternalDomain(address string) bool {
 	at := strings.LastIndex(address, "@")

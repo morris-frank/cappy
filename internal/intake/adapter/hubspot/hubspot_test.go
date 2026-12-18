@@ -381,7 +381,7 @@ func TestCollectRecordsWhatOnlyTheFetchCouldKnow(t *testing.T) {
 	}
 
 	want := []domain.Participant{
-		{DisplayName: "Anke Riedel", Handle: "a.riedel@example-agrar.de", Role: "sender"},
+		{DisplayName: "Edda Furrow", Handle: "a.riedel@example-agrar.de", Role: "sender"},
 		{DisplayName: "Acme Support", Handle: "support@acme.example", Role: "recipient"},
 	}
 	if len(assoc.Participants) != len(want) {

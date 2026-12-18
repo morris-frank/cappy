@@ -479,24 +479,24 @@ func TestTheLanesUseTheWindowAndAProposalsControlsStayOnItsFirstLine(t *testing.
 // conversations and sessions; a name paired with two addresses stays its own.
 func TestAPersonIsOneParticipantByAddressAndPairedName(t *testing.T) {
 	listed := []Entry{
-		{Source: "teams", Title: "Trial review", Locator: "sha256:aa", Date: "2026-11-20", Participants: []string{"Julia.Weber@acme.example"}, Names: map[string]string{"julia.weber@acme.example": "Julia Weber", "sam@a.com": "Sam", "sam@b.com": "Sam"}, Others: []string{"Sam"}},
-		{Source: "jamie", Title: "Standup", Locator: "sha256:bb", Date: "2026-11-21", Others: []string{"Julia Weber"}},
-		{Source: "sessions", Title: "Panel check", Locator: "claude-code/1", Date: "2026-11-22", Participants: []string{"julia.weber@acme.example"}},
+		{Source: "teams", Title: "Trial review", Locator: "sha256:aa", Date: "2026-11-20", Participants: []string{"Hazel.Thorn@acme.example"}, Names: map[string]string{"hazel.thorn@acme.example": "Hazel Thorn", "sam@a.com": "Sam", "sam@b.com": "Sam"}, Others: []string{"Sam"}},
+		{Source: "jamie", Title: "Standup", Locator: "sha256:bb", Date: "2026-11-21", Others: []string{"Hazel Thorn"}},
+		{Source: "sessions", Title: "Panel check", Locator: "claude-code/1", Date: "2026-11-22", Participants: []string{"hazel.thorn@acme.example"}},
 	}
 	front := listingOf(t, "/", listed...)
-	if n := strings.Count(front, `<span class="menu-word">Julia Weber</span>`); n != 1 {
-		t.Errorf("the front offers Julia Weber %d times, want once:\n%s", n, front)
+	if n := strings.Count(front, `<span class="menu-word">Hazel Thorn</span>`); n != 1 {
+		t.Errorf("the front offers Hazel Thorn %d times, want once:\n%s", n, front)
 	}
-	if strings.Contains(front, `>julia.weber@acme.example<`) || strings.Contains(front, `>Julia.Weber@acme.example<`) {
-		t.Errorf("the front offers Julia's address beside her name:\n%s", front)
+	if strings.Contains(front, `>hazel.thorn@acme.example<`) || strings.Contains(front, `>Hazel.Thorn@acme.example<`) {
+		t.Errorf("the front offers Wilma's address beside her name:\n%s", front)
 	}
 	if !strings.Contains(front, `<span class="menu-word">Sam</span>`) {
 		t.Errorf("a name two addresses share is not kept as written:\n%s", front)
 	}
-	one := listingOf(t, "/?participant=julia.weber%40acme.example", listed...)
+	one := listingOf(t, "/?participant=hazel.thorn%40acme.example", listed...)
 	for _, title := range []string{">Trial review<", ">Standup<", ">Panel check<"} {
 		if !strings.Contains(one, title) {
-			t.Errorf("?participant= of Julia's address lacks %s:\n%s", title, one)
+			t.Errorf("?participant= of Wilma's address lacks %s:\n%s", title, one)
 		}
 	}
 }
@@ -504,10 +504,10 @@ func TestAPersonIsOneParticipantByAddressAndPairedName(t *testing.T) {
 // A name written as its paired address is still found when typed.
 func TestATypedNameFindsTheParticipantWrittenAsAnAddress(t *testing.T) {
 	listed := samePeople([]Entry{
-		{Source: "teams", Locator: "sha256:aa", Names: map[string]string{"julia@acme.example": "Julia Weber"}},
-		{Source: "jamie", Locator: "sha256:bb", Others: []string{"Julia Weber"}},
+		{Source: "teams", Locator: "sha256:aa", Names: map[string]string{"wilma@acme.example": "Hazel Thorn"}},
+		{Source: "jamie", Locator: "sha256:bb", Others: []string{"Hazel Thorn"}},
 	})
-	term := queryapp.Term{Field: "participant", Value: "Julia Weber"}
+	term := queryapp.Term{Field: "participant", Value: "Hazel Thorn"}
 	if !fieldMatches(term, listed[1]) {
 		t.Errorf("participant:%q does not find %+v", term.Value, listed[1])
 	}
@@ -521,42 +521,42 @@ func TestATypedNameFindsTheParticipantWrittenAsAnAddress(t *testing.T) {
 func TestObviousSpellingsOfAPersonAreOneParticipant(t *testing.T) {
 	listed := samePeople([]Entry{
 		{
-			Source: "teams", Locator: "sha256:01", Participants: []string{"quentin@a.com", "bruno@a.com", "max@a.com"},
-			Names: map[string]string{"quentin@a.com": "Quentin Ferry", "bruno@a.com": "Bruno Steinkraus", "max@a.com": "Max Green", "melvin.huber@k.com": "Huber III, Melvin (KW-BER)"},
+			Source: "teams", Locator: "sha256:01", Participants: []string{"quill@a.com", "bram@a.com", "max@a.com"},
+			Names: map[string]string{"quill@a.com": "Quill Marlowe", "bram@a.com": "Bram Featherstone", "max@a.com": "Max Green", "merlin.hobb@k.com": "Hobb III, Merlin (KW-BER)"},
 		},
 		{
-			Source: "teams", Locator: "sha256:02", Participants: []string{"quentin@b.ai", "bruno@b.ai"},
-			Names: map[string]string{"quentin@b.ai": "Quentin Ferry", "bruno@b.ai": "Bruno St"},
+			Source: "teams", Locator: "sha256:02", Participants: []string{"quill@b.ai", "bram@b.ai"},
+			Names: map[string]string{"quill@b.ai": "Quill Marlowe", "bram@b.ai": "Bram Fe"},
 		},
 		{
-			Source: "jamie", Locator: "sha256:03", Participants: []string{"traian@a.com", "julia.jehn@a.com"},
-			Others: []string{"quentin ferry", "Quentin", "Bruno", "Traian Popescu", "Julia Jehn", "Franziska Böwer", "Melvin Huber"},
+			Source: "jamie", Locator: "sha256:03", Participants: []string{"tavi@a.com", "wilma.wren@a.com"},
+			Others: []string{"quill marlowe", "Quill", "Bram", "Tavi Pumpernik", "Wilma Wren", "Liesel Krümmel", "Merlin Hobb"},
 		},
-		{Source: "jamie", Locator: "sha256:04", Others: []string{"Franziska Bower", "Traian", "Max", "Max Mustermann", "Lukas"}},
+		{Source: "jamie", Locator: "sha256:04", Others: []string{"Liesel Krummel", "Tavi", "Max", "Max Mustermann", "Lukas"}},
 	})
 	var all []string
 	for _, e := range listed {
 		all = append(all, e.Participants...)
 		all = append(all, e.Others...)
 	}
-	for _, want := range []string{"quentin@a.com", "bruno@a.com", "traian@a.com", "julia.jehn@a.com", "Franziska Böwer", "melvin.huber@k.com", "Max", "Lukas", "Max Mustermann", "max@a.com"} {
+	for _, want := range []string{"quill@a.com", "bram@a.com", "tavi@a.com", "wilma.wren@a.com", "Liesel Krümmel", "merlin.hobb@k.com", "Max", "Lukas", "Max Mustermann", "max@a.com"} {
 		if !slices.Contains(all, want) {
 			t.Errorf("no participant is written %q: %q", want, all)
 		}
 	}
-	for _, gone := range []string{"quentin@b.ai", "bruno@b.ai", "quentin ferry", "Quentin", "Bruno", "Traian Popescu", "Traian", "Julia Jehn", "Franziska Bower", "Melvin Huber"} {
+	for _, gone := range []string{"quill@b.ai", "bram@b.ai", "quill marlowe", "Quill", "Bram", "Tavi Pumpernik", "Tavi", "Wilma Wren", "Liesel Krummel", "Merlin Hobb"} {
 		if slices.Contains(all, gone) {
 			t.Errorf("%q is still its own participant: %q", gone, all)
 		}
 	}
-	if !fieldMatches(queryapp.Term{Field: "participant", Value: "Traian Popescu"}, listed[2]) {
+	if !fieldMatches(queryapp.Term{Field: "participant", Value: "Tavi Pumpernik"}, listed[2]) {
 		t.Errorf("a typed spelling no longer finds its person: %+v", listed[2])
 	}
-	if !fieldMatches(queryapp.Term{Field: "participant", Value: "quentin@b.ai"}, listed[0]) {
+	if !fieldMatches(queryapp.Term{Field: "participant", Value: "quill@b.ai"}, listed[0]) {
 		t.Errorf("one address of a person does not find the meeting under the other: %+v", listed[0])
 	}
 	front := listingOf(t, "/", listed...)
-	if !strings.Contains(front, `<span class="menu-word">Traian Popescu</span>`) {
+	if !strings.Contains(front, `<span class="menu-word">Tavi Pumpernik</span>`) {
 		t.Errorf("an address only a name's spelling joins is not offered under that name:\n%s", front)
 	}
 }

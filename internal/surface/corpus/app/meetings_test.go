@@ -424,11 +424,11 @@ func TestAddMissingMeetingIsACardBelowTheListing(t *testing.T) {
 // whose speakers are on its attendee list, and an issue Jamie proposed.
 func readoutPage(t *testing.T) string {
 	t.Helper()
-	doc := meeting("Trial readout", "sha256:aa", "teams", "2026-07-02", "Quentin Ferry", "ada@acme.example")
-	doc.Markdown = "# Trial readout\n\n**Quentin Ferry** · 00:02:53–00:03:10\nplot 4 first\n\n**ada@acme.example** · 00:03:10–00:03:20\nagreed\n"
+	doc := meeting("Trial readout", "sha256:aa", "teams", "2026-07-02", "Quill Marlowe", "ada@acme.example")
+	doc.Markdown = "# Trial readout\n\n**Quill Marlowe** · 00:02:53–00:03:10\nplot 4 first\n\n**ada@acme.example** · 00:03:10–00:03:20\nagreed\n"
 	doc.Metadata.Inputs = []string{"sha256:v"}
 	custody := heldCaptures{{Key: "intake/teams/v.mp4", Source: "teams", Kind: "video", ContentHash: "sha256:v"}}
-	proposals := &heldProposals{issues: []ProposedIssue{{Title: "Send the soil chemistry", Assignee: "Quentin Ferry"}}}
+	proposals := &heldProposals{issues: []ProposedIssue{{Title: "Send the soil chemistry", Assignee: "Quill Marlowe"}}}
 	page := NewPage(NewAnswers(rosteredCorpus{docs: []Document{doc}}, custody), nil).
 		WithProposals(proposals, "ENG").WithOverrides(&recordingOverrides{})
 	return getAs(t, page, "ada@acme.example", "/show?locator=sha256:aa").Body.String()
@@ -439,18 +439,18 @@ func readoutPage(t *testing.T) string {
 // colour their name gives them, and the correction form last.
 func TestAMeetingsReaderDrawsItsPeopleInTheirColours(t *testing.T) {
 	body := readoutPage(t)
-	quentin := `style="color:` + string(web.SpeakerColour("Quentin Ferry")) + `"`
+	quill := `style="color:` + string(web.SpeakerColour("Quill Marlowe")) + `"`
 	for _, want := range []string{
 		`<span class="player-source" title="Recorded by Teams">`,
 		".show-main>.player:has(>video){padding:0;overflow:hidden;position:relative}",
 		"#recording{display:block;width:100%;max-width:none;border-radius:var(--lane-radius)}",
 		".player.playing>.player-source{display:none}",
-		`<p><strong class="speaker" ` + quentin + `>Quentin Ferry</strong> · 00:02:53–00:03:10`,
+		`<p><strong class="speaker" ` + quill + `>Quill Marlowe</strong> · 00:02:53–00:03:10`,
 		`<strong class="speaker" style="color:` + string(web.SpeakerColour("ada@acme.example")) + `"><a href="mailto:ada@acme.example" rel="nofollow">ada@acme.example</a></strong>`,
 		".seek{min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-decoration:underline}",
-		`<li class="proposal"><span class="row-title">Send the soil chemistry</span><span class="tag assignee" ` + quentin,
+		`<li class="proposal"><span class="row-title">Send the soil chemistry</span><span class="tag assignee" ` + quill,
 		`>Linear</a></li>`,
-		`<a class="person ev-attendee" style="--who:` + string(web.SpeakerColour("Quentin Ferry")) + `"`,
+		`<a class="person ev-attendee" style="--who:` + string(web.SpeakerColour("Quill Marlowe")) + `"`,
 		// A person is drawn in the ink, their colour their dot's, and only
 		// weaker evidence than the attendee list marks it, red at its centre.
 		".person{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 0;color:var(--ink);",

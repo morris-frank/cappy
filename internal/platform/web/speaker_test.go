@@ -17,11 +17,11 @@ func TestASpeakersColourIsStableFromTheirName(t *testing.T) {
 	if got := string(web.SpeakerColour("Ada Lovelace")); got != pinned {
 		t.Errorf(`SpeakerColour("Ada Lovelace") = %s, pinned at %s`, got, pinned)
 	}
-	if a, b := web.SpeakerColour("Quentin Ferry"), web.SpeakerColour("  quentin   FERRY "); a != b {
+	if a, b := web.SpeakerColour("Quill Marlowe"), web.SpeakerColour("  quill   MARLOWE "); a != b {
 		t.Errorf("case and spacing changed the colour: %s, %s", a, b)
 	}
 	palette := web.SpeakerPalette()
-	for _, name := range []string{"Ada Lovelace", "Quentin Ferry", "Julien Winkel", "Bo Example", "Cy Example", "Dee Example", "Eli Example", "Fay Example", ""} {
+	for _, name := range []string{"Ada Lovelace", "Quill Marlowe", "Lucien Wobble", "Bo Example", "Cy Example", "Dee Example", "Eli Example", "Fay Example", ""} {
 		if colour := web.SpeakerColour(name); !slices.Contains(palette, colour) {
 			t.Errorf("%q is %s, not a palette colour", name, colour)
 		}

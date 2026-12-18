@@ -133,9 +133,9 @@ func TestAHubSpotThreadIsTheMessagesOfItsConversation(t *testing.T) {
 	reader := captureReader{
 		byKind: map[domain.SourceKind][]string{domain.SourceKindHubSpot: {answered, other, asked}},
 		intakes: map[string]domain.Intake{
-			asked:    message(domain.SourceKindHubSpot, asked, "176347007", "Anke Riedel", 0),
+			asked:    message(domain.SourceKindHubSpot, asked, "176347007", "Edda Furrow", 0),
 			answered: message(domain.SourceKindHubSpot, answered, "176347007", "Acme Support", 9),
-			other:    message(domain.SourceKindHubSpot, other, "176347008", "Jonas Weber", 4),
+			other:    message(domain.SourceKindHubSpot, other, "176347008", "Ivo Bramble", 4),
 		},
 		bytes: map[string]string{
 			asked:    `{"text":"Wann liegt die Auswertung vor?","truncationStatus":"NOT_TRUNCATED"}`,
@@ -148,7 +148,7 @@ func TestAHubSpotThreadIsTheMessagesOfItsConversation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Project() error = %v", err)
 	}
-	want := []string{"Anke Riedel: Wann liegt die Auswertung vor?", "Acme Support: Ende der Woche."}
+	want := []string{"Edda Furrow: Wann liegt die Auswertung vor?", "Acme Support: Ende der Woche."}
 	if got := words(t, projection.Rows, asked); !equal(got, want) {
 		t.Errorf("the thread = %q, want %q", got, want)
 	}
@@ -329,11 +329,11 @@ func TestASlackRowNamesTheThreadsAuthorsAndTheChannel(t *testing.T) {
 // the preview already carries.
 func TestAHubSpotRowNamesTheSenderAndTheRecipients(t *testing.T) {
 	const key = "hubspot/7/1"
-	intake := message(domain.SourceKindHubSpot, key, "176347007", "Anke Riedel", 0)
+	intake := message(domain.SourceKindHubSpot, key, "176347007", "Edda Furrow", 0)
 	intake.Association.Title = "Auswertung Probenversand"
 	intake.Association.Participants = append(intake.Association.Participants,
 		domain.Participant{Handle: "support@acme.example", Role: "recipient"},
-		domain.Participant{DisplayName: "Jonas Weber", Handle: "jonas@example.com", Role: "recipient"})
+		domain.Participant{DisplayName: "Ivo Bramble", Handle: "ivo@example.com", Role: "recipient"})
 	reader := captureReader{
 		byKind:  map[domain.SourceKind][]string{domain.SourceKindHubSpot: {key}},
 		intakes: map[string]domain.Intake{key: intake},
@@ -344,7 +344,7 @@ func TestAHubSpotRowNamesTheSenderAndTheRecipients(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Project() error = %v", err)
 	}
-	if got, want := people(t, projection.Rows, key), "Anke Riedel → support@acme.example, Jonas Weber"; got != want {
+	if got, want := people(t, projection.Rows, key), "Edda Furrow → support@acme.example, Ivo Bramble"; got != want {
 		t.Errorf("the row names %q, want %q", got, want)
 	}
 }
@@ -377,7 +377,7 @@ func TestACaptureThatNamesNobodySaysSo(t *testing.T) {
 func TestTwoCapturesOfOneLocatorDrawOneRowWithTheNewerWords(t *testing.T) {
 	const locator = "conversations/threads/7/messages/1"
 	const held, revised = "hubspot/1-held", "hubspot/1-held.revised"
-	older := message(domain.SourceKindHubSpot, locator, "7", "Anke Riedel", 0)
+	older := message(domain.SourceKindHubSpot, locator, "7", "Edda Furrow", 0)
 	newer := older
 	newer.CapturedAt = older.CapturedAt.Add(24 * time.Hour)
 	reader := captureReader{
@@ -396,7 +396,7 @@ func TestTwoCapturesOfOneLocatorDrawOneRowWithTheNewerWords(t *testing.T) {
 	if len(projection.Rows) != 1 || projection.Rows[0].Key != revised {
 		t.Fatalf("rows = %v, want the one revised capture", projection.Rows)
 	}
-	if got, want := words(t, projection.Rows, revised), []string{"Anke Riedel: Wann liegt die Auswertung vor? (merged)"}; !equal(got, want) {
+	if got, want := words(t, projection.Rows, revised), []string{"Edda Furrow: Wann liegt die Auswertung vor? (merged)"}; !equal(got, want) {
 		t.Errorf("the row's words = %q, want %q", got, want)
 	}
 	if projection.Captures != 2 {
@@ -429,7 +429,7 @@ func TestDifferentLocatorsWithIdenticalBytesStayTwoRows(t *testing.T) {
 func TestAThreadHoldingARevisedMessageShowsItOnce(t *testing.T) {
 	const asked, answered = "conversations/threads/7/messages/1", "conversations/threads/7/messages/2"
 	const held, revised, reply = "hubspot/1", "hubspot/1.revised", "hubspot/2"
-	older := message(domain.SourceKindHubSpot, asked, "7", "Anke Riedel", 0)
+	older := message(domain.SourceKindHubSpot, asked, "7", "Edda Furrow", 0)
 	newer := older
 	newer.CapturedAt = older.CapturedAt.Add(time.Hour)
 	reader := captureReader{
@@ -450,7 +450,7 @@ func TestAThreadHoldingARevisedMessageShowsItOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Project() error = %v", err)
 	}
-	want := []string{"Anke Riedel: Wann genau?", "Acme Support: Freitag."}
+	want := []string{"Edda Furrow: Wann genau?", "Acme Support: Freitag."}
 	if got := words(t, projection.Rows, reply); !equal(got, want) {
 		t.Errorf("the thread = %q, want %q", got, want)
 	}

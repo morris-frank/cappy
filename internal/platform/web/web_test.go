@@ -30,7 +30,7 @@ func TestAPageIsDrawnInsideTheLayout(t *testing.T) {
 	}
 	body := out.String()
 	for _, want := range []string{
-		"<!doctype html>", "<title>t</title>", "--obsidian:#29332E", ".only-here{}",
+		"<!doctype html>", "<title>t</title>", "--obsidian:#111111", ".only-here{}",
 		"<header><b>b</b><span>&lt;x&gt;</span></header>", `<p class="said">&lt;x&gt;</p>`, "</html>",
 	} {
 		if !strings.Contains(body, want) {
@@ -95,8 +95,8 @@ func colours(decls string) map[string]string {
 	return tokens
 }
 
-// The shared sheet is one light palette whatever the binary — Obsidian on the
-// grey page, white cards, moss links, lime selection under dark text — with
+// The shared sheet is one light palette whatever the binary — near-black ink on the
+// grey page, white cards, ink links, a grey selection under dark text — with
 // the binary's brand alone its own, every ink readable on its ground, fonts
 // that fetch nothing and the shared type, spacing and control scale.
 func TestTheSharedSheetIsOneLightPaletteEveryInkReadsOnItsGround(t *testing.T) {
@@ -105,8 +105,8 @@ func TestTheSharedSheetIsOneLightPaletteEveryInkReadsOnItsGround(t *testing.T) {
 		sheet := string(web.Shared(binary))
 		tokens := colours(sheet)
 		for name, want := range map[string]string{
-			"brand": brand, "ink": "29332E", "page": "F5F6F6", "card": "FFFFFF",
-			"link": "52792A", "selection": "8EDE3D", "on-selection": "29332E", "on-accent": "FFFFFF",
+			"brand": brand, "ink": "111111", "page": "F8F9FA", "card": "FFFFFF",
+			"link": "111111", "selection": "E5E7EB", "on-selection": "111111", "on-accent": "FFFFFF",
 		} {
 			if tokens[name] != want {
 				t.Errorf("%s: --%s is %q, want %s", binary, name, tokens[name], want)
@@ -161,7 +161,7 @@ func TestTheSharedSheetReachesOnlyAPageThatDrawsIt(t *testing.T) {
 		return out.String()
 	}
 	bare, opted := draw(""), draw(web.Shared("cappy-corpus"))
-	for _, shared := range []string{"--selection", "::selection", "--control", "--title", "#52792A", "color-scheme:light;"} {
+	for _, shared := range []string{"--selection", "::selection", "--control", "--title", "--selection:#E5E7EB", "color-scheme:light;"} {
 		if strings.Contains(bare, shared) {
 			t.Errorf("the layout alone carries the shared %q", shared)
 		}

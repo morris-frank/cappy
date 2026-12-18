@@ -70,7 +70,7 @@ func (c Capture) recorder() string {
 }
 
 // titleKey folds case and punctuation, so "[INT] AgriCommander" and
-// "[INT]  agricommander" are one title and "Zoe / Bruno " is "zoe bruno".
+// "[INT]  agricommander" are one title and "Zoe / Bram " is "zoe bram".
 func titleKey(title string) string {
 	return strings.Join(strings.FieldsFunc(strings.ToLower(title), func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)

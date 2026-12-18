@@ -87,8 +87,7 @@ func Must(fsys fs.FS, patterns ...string) *template.Template {
 }
 
 // Shared is the shared Cappy web sheet every page draws: one light palette
-// whatever the binary — Obsidian ink on a #F5F6F6 page, white cards, moss
-// links and focus, lime selection under dark text — theme's unbranded light
+// whatever the binary — near-black ink on a #F8F9FA page, white cards, ink// links and focus, a grey selection under dark text — theme's unbranded light
 // statuses, and binary's brand and its light inks (theme.BrandInksIn), so
 // what a page draws in its brand keeps it; then templates/shared.css's type,
 // spacing and control scale, its controls, section heads, state rows and
@@ -122,24 +121,24 @@ func Shared(binary string) template.CSS {
 	return template.CSS(b.String()) // fixed hex colours, theme's derivations and embedded sheets
 }
 
-const sharedLink = "#52792A" // moss
+const sharedLink = "#111111" // ink: links inherit the text colour
 
 // sharedPalette is Shared's neutrals, roles and selection, by the names the pages read.
 var sharedPalette = [][2]string{
-	{"page", "#F5F6F6"},
+	{"page", "#F8F9FA"},
 	{"card", "#FFFFFF"},
-	{"line", "#CED0CF"},
-	{"rule", "#E0E3E1"},
-	{"ink", "#29332E"}, // Obsidian
-	{"muted", "#47504B"},
-	{"faint", "#A5A9A7"}, // a dashed edge or an unknown bar, never text
-	{"field", "#47504B"},
-	{"accent", "#29332E"},
+	{"line", "#D1D5DB"},
+	{"rule", "#E5E7EB"},
+	{"ink", "#111111"},
+	{"muted", "#4A4A4A"},
+	{"faint", "#767676"}, // a dashed edge or an unknown bar, never text
+	{"field", "#4A4A4A"},
+	{"accent", "#111111"},
 	{"on-accent", "#FFFFFF"},
 	{"link", sharedLink},
 	{"stroke", sharedLink},
-	{"selection", "#8EDE3D"}, // lime, one selected subject
-	{"on-selection", "#29332E"},
+	{"selection", "#E5E7EB"}, // one selected subject, a fill a step above hover
+	{"on-selection", "#111111"},
 }
 
 var (

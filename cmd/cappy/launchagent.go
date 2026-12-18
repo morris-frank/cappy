@@ -11,10 +11,14 @@ import (
 // deskLabel is the desk's launchd label, the bundle identifier's.
 const deskLabel = "com.maurice-frank.cappy"
 
-// formerLabels are the desk's label before the rename and the conversation
-// capture job no release installs any more: retire boots both out and deletes
-// their plists, so no desk is left running either. Goes with oldnames.
-var formerLabels = []string{"mario.cappy", "mario.capture-conversations"}
+// formerLabels are the desk's label before the rename and the mario jobs no
+// release installs any more, the work loop's among them: retire boots each out
+// and deletes its plist, so none keeps running from a stale checkout. The
+// first stays first, adopt reads it. Goes with oldnames.
+var formerLabels = []string{
+	"mario.cappy", "mario.capture-conversations",
+	"mario.loop", "mario.rosalina", "mario.plan", "mario.plan-on-task", "mario.drift", "mario.compact", "mario.capture-hubspot",
+}
 
 //go:embed launchagent.plist.tmpl
 var launchAgentTemplate string

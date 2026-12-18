@@ -149,8 +149,8 @@ func MarkColoursIn(name string, v Variant) MarkColours {
 
 // cappyMark is cappy's sprite colours on v's ground.
 func cappyMark(v Variant) MarkColours {
-	// Not DESIGN.md tokens, save the brim's brand: the vault's
-	// brand/icon/cappy.mascot.toml's own palette.
+	// Not DESIGN.md tokens, save the brim's brand: icons/cappy.mascot.toml's
+	// own palette.
 	capInk := lipgloss.Color(capWhite)
 	if v == Light {
 		// The white cap is no shape on a light page, so it is the cap's

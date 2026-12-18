@@ -32,8 +32,8 @@ import (
 //go:embed templates
 var shared embed.FS
 
-// cappyAnimated is icons/cappy-animated-128.gif at commit
-// a98630b, 128 pixels square, which "character-cappy-animated" draws as a
+// cappyAnimated is icons/cappy-animated-128.gif, 128 pixels
+// square, which "character-cappy-animated" draws as a
 // data: URL, as Favicon draws a mark: a page needs no route for it, and the
 // worker API and serve each count their kinds of request.
 //

@@ -1,0 +1,125 @@
+[
+    {
+        "key": "NAEYR9J3",
+        "version": 2158,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/NAEYR9J3",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/NAEYR9J3",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/FULBD8YN",
+                "type": "application/json"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            }
+        },
+        "csljson": {
+            "id": "23493360/NAEYR9J3",
+            "type": "document",
+            "title": "highlighted datasets"
+        },
+        "data": {
+            "key": "NAEYR9J3",
+            "version": 2158,
+            "parentItem": "FULBD8YN",
+            "itemType": "annotation",
+            "annotationType": "highlight",
+            "annotationText": "highlighted datasets",
+            "annotationComment": "",
+            "annotationColor": "#ffd400",
+            "annotationPageLabel": "3",
+            "annotationSortIndex": "00002|001234|00321",
+            "annotationPosition": "{\"pageIndex\":2,\"rects\":[[56.7,321.4,201.3,331.9]]}",
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-10-19T13:52:09Z",
+            "dateModified": "2026-10-19T13:52:09Z"
+        }
+    },
+    {
+        "key": "K3W7QZ2D",
+        "version": 2159,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/K3W7QZ2D",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/K3W7QZ2D",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "application/json"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "numChildren": 0
+        },
+        "csljson": {
+            "id": "23493360/K3W7QZ2D",
+            "type": "document",
+            "title": "Reading notes"
+        },
+        "data": {
+            "key": "K3W7QZ2D",
+            "version": 2159,
+            "parentItem": "8SYZHBBC",
+            "itemType": "note",
+            "note": "<p>Reading notes</p>",
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-10-19T13:55:40Z",
+            "dateModified": "2026-10-19T13:55:40Z"
+        }
+    }
+]

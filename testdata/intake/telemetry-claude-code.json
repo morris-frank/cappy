@@ -1,0 +1,15 @@
+{
+  "artifact": {
+    "contentHash": "sha256:2f6e52109a6fb1493f3764ab44fab442f1863b51aab0381b46d52e35499896f7",
+    "kind": "claude-code",
+    "mediaType": "application/jsonl"
+  },
+  "capturedAt": "2026-10-01T11:32:04.118302Z",
+  "intakeId": "01a0f74c-5c41-7b0e-9a3c-4d1f2e6b8a90",
+  "runId": "01a0f74c-5c40-7f21-8e5a-0b3c9d7e1f42",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "telemetry",
+    "locator": "f124f110-e7e6-4c15-80a7-115325e0f983"
+  }
+}

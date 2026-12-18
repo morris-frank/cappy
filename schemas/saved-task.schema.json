@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/saved-task.schema.json",
+  "title": "SavedTask",
+  "description": "One task in the saved-task library: written down and deliberately not queued, one file per task named by its id under the data root's tasks/. internal/platform/kernel/savedtask's Task is the value; internal/agentrun/adapter maps it. It carries no schemaVersion, because every record already on disk carries none and nothing yet reads two shapes: a second shape brings the field, absent read as 1, as run-envelope's did.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[\\p{L}\\p{N}]+(-[\\p{L}\\p{N}]+)*$",
+      "description": "savedtask.SlugID of the title: lowercase letters, digits and single hyphens, the file's name and a callback payload without escaping."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A label for the list, never a replacement for the prompt."
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What was written down, byte for byte."
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp."
+    },
+    "done": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When `cappy-worker backlog finish` marked the task done, present only with pullRequest. Absent on a task not done, rather than a zero time a reader would have to know means absent."
+    },
+    "pullRequest": {
+      "type": "string",
+      "pattern": "^https?://[^/]+",
+      "description": "The pull request that finished the task, an absolute http(s) URL, and present only with done: a recorded fact, never inferred from a merge, a run or a tracker."
+    },
+    "origin": {
+      "type": "string",
+      "pattern": "^(terminal|microphone|board|telegram|chat-reply|api|loop|slack)(:.+)?$",
+      "description": "The surface the task was written down through, and after the first colon the member who wrote it, as \"telegram:42\". Absent on every task saved before origins were recorded, which reads as unknown and is never guessed at."
+    },
+    "shared": {
+      "type": "boolean",
+      "description": "True on a task its submitter released to the team: it names no owner, whoever its origin's member is. Absent reads as false, so every task saved before the field existed is its member's."
+    },
+    "idle": {
+      "type": "boolean",
+      "description": "True on a task its submitter asked to start only while the work loop's demand is low: it is never demand itself, and a wave holds its item until demand is low. Absent reads as false, so every task saved before the field existed starts as it did."
+    },
+    "review": {
+      "type": "boolean",
+      "description": "True on a task whose pull requests a person merges: the loop's integrator leaves them open and names them for review. Absent reads as false, so every task saved before the field existed is merged green as it was."
+    }
+  },
+  "required": ["id", "title", "prompt", "created"],
+  "dependentRequired": {
+    "done": ["pullRequest"],
+    "pullRequest": ["done"]
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,183 @@
+[
+    {
+        "key": "8SYZHBBC",
+        "version": 2138,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "text/html"
+            },
+            "attachment": {
+                "href": "https://api.zotero.org/groups/6463098/items/FULBD8YN",
+                "type": "application/json",
+                "attachmentType": "application/pdf",
+                "attachmentSize": 6335652
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "creatorSummary": "Parks et al.",
+            "parsedDate": "2026-01-06",
+            "numChildren": 2
+        },
+        "csljson": {
+            "id": "23493360/8SYZHBBC",
+            "type": "article-journal",
+            "abstract": "The Genome Taxonomy Database (GTDB; https://gtdb.ecogenomic.org) provides a phylogenetically consistent and rank normalized genome-based taxonomy for prokaryotic genomes sourced from the NCBI Assembly database. GTDB release 10 (R10-RS226) spans 715 230 bacterial and 17 245 archaeal genomes organized into 136 646 bacterial and 6968 archaeal species clusters. Fewer new major branches of prokaryotic life are being discovered with each release of GTDB, suggesting that we are beginning to saturate readily discoverable microbial diversity through culture-independent analyses. However, species discovery continues unabated as &gt;95% of bacterial and archaeal species remain to be genomically elucidated based on conservative projections. We present additions to the GTDB website, methodological improvements, policy changes, notable nomenclatural updates, and user applications. We conclude with a summary of future plans for the resource including a fungal taxonomy and a nomenclatural extension to classify pathogens.",
+            "container-title": "Nucleic Acids Research",
+            "DOI": "10.1093/nar/gkaf1040",
+            "ISSN": "1362-4962",
+            "issue": "D1",
+            "journalAbbreviation": "Nucleic Acids Res",
+            "page": "D743-D754",
+            "shortTitle": "GTDB release 10",
+            "source": "Silverchair",
+            "title": "GTDB release 10: a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genomes",
+            "title-short": "GTDB release 10",
+            "URL": "https://doi.org/10.1093/nar/gkaf1040",
+            "volume": "54",
+            "author": [
+                {
+                    "family": "Parks",
+                    "given": "Donovan H"
+                },
+                {
+                    "family": "Chaumeil",
+                    "given": "Pierre-Alain"
+                },
+                {
+                    "family": "Mussig",
+                    "given": "Aaron J"
+                },
+                {
+                    "family": "Rinke",
+                    "given": "Christian"
+                },
+                {
+                    "family": "Chuvochina",
+                    "given": "Maria"
+                },
+                {
+                    "family": "Hugenholtz",
+                    "given": "Philip"
+                }
+            ],
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        23
+                    ]
+                ]
+            },
+            "issued": {
+                "date-parts": [
+                    [
+                        2026,
+                        1,
+                        6
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "8SYZHBBC",
+            "version": 2138,
+            "itemType": "journalArticle",
+            "title": "GTDB release 10: a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genomes",
+            "creators": [
+                {
+                    "creatorType": "author",
+                    "firstName": "Donovan H",
+                    "lastName": "Parks"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Pierre-Alain",
+                    "lastName": "Chaumeil"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Aaron J",
+                    "lastName": "Mussig"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Christian",
+                    "lastName": "Rinke"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Maria",
+                    "lastName": "Chuvochina"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Philip",
+                    "lastName": "Hugenholtz"
+                }
+            ],
+            "abstractNote": "The Genome Taxonomy Database (GTDB; https://gtdb.ecogenomic.org) provides a phylogenetically consistent and rank normalized genome-based taxonomy for prokaryotic genomes sourced from the NCBI Assembly database. GTDB release 10 (R10-RS226) spans 715 230 bacterial and 17 245 archaeal genomes organized into 136 646 bacterial and 6968 archaeal species clusters. Fewer new major branches of prokaryotic life are being discovered with each release of GTDB, suggesting that we are beginning to saturate readily discoverable microbial diversity through culture-independent analyses. However, species discovery continues unabated as &gt;95% of bacterial and archaeal species remain to be genomically elucidated based on conservative projections. We present additions to the GTDB website, methodological improvements, policy changes, notable nomenclatural updates, and user applications. We conclude with a summary of future plans for the resource including a fungal taxonomy and a nomenclatural extension to classify pathogens.",
+            "publicationTitle": "Nucleic Acids Research",
+            "publisher": "",
+            "place": "",
+            "date": "2026-01-06",
+            "volume": "54",
+            "issue": "D1",
+            "section": "",
+            "partNumber": "",
+            "partTitle": "",
+            "pages": "D743-D754",
+            "series": "",
+            "seriesTitle": "",
+            "seriesText": "",
+            "journalAbbreviation": "Nucleic Acids Res",
+            "DOI": "10.1093/nar/gkaf1040",
+            "citationKey": "",
+            "url": "https://doi.org/10.1093/nar/gkaf1040",
+            "accessDate": "2026-09-23T02:18:31Z",
+            "PMID": "",
+            "PMCID": "",
+            "ISSN": "1362-4962",
+            "archive": "",
+            "archiveLocation": "",
+            "shortTitle": "GTDB release 10",
+            "language": "",
+            "libraryCatalog": "Silverchair",
+            "callNumber": "",
+            "rights": "",
+            "extra": "",
+            "tags": [],
+            "collections": [],
+            "relations": {},
+            "dateAdded": "2026-09-23T02:18:31Z",
+            "dateModified": "2026-09-23T02:18:31Z"
+        }
+    }
+]

@@ -1,0 +1,41 @@
+{
+  "attribution": [],
+  "availability": {
+    "recording": "present",
+    "transcript": "present"
+  },
+  "date": "2026-08-11",
+  "datePrecision": "date",
+  "dateSource": "source-provided",
+  "evidence": [],
+  "occurredAt": null,
+  "overrides": [],
+  "participants": [],
+  "parts": [
+    {
+      "canonical": true,
+      "contentHash": "sha256:9c71dcfef699d9191a0d8b827014f87ad75ac08c4c3cc40bf21959b4787e8c64",
+      "intakeId": "019ff3e2-ef35-7a4e-89bc-bd8f85bcdbc8",
+      "kind": "transcript",
+      "mediaType": "text/vtt"
+    },
+    {
+      "canonical": true,
+      "contentHash": "sha256:4fa6aa996fe7f8f7469135459230f670a121cdc9897e0b99be22354588b6cab4",
+      "intakeId": "019ff3e3-3eb3-7d65-bc9f-c3518b789042",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    }
+  ],
+  "schemaVersion": 2,
+  "seriesKey": "series-1",
+  "sourceUrl": "https://teams.example/meeting-2",
+  "sources": [
+    "teams"
+  ],
+  "speakers": [],
+  "status": "ready",
+  "summary": null,
+  "title": "Eng Weekly Stand-Up",
+  "utterances": []
+}

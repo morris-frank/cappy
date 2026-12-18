@@ -1,0 +1,25 @@
+{
+  "total": 2,
+  "results": [
+    {
+      "id": "176347007",
+      "createdAt": "2026-06-11T08:12:04.221Z",
+      "status": "CLOSED",
+      "latestMessageTimestamp": "2026-06-11T09:02:17.884Z",
+      "spam": false,
+      "inboxId": "481939",
+      "archived": true
+    },
+    {
+      "id": "176347009",
+      "createdAt": "2026-05-02T10:00:00.000Z",
+      "status": "CLOSED",
+      "closedAt": "2026-05-02T10:31:00.000Z",
+      "originalChannelId": "1000",
+      "latestMessageTimestamp": "2026-06-20T07:15:02.750Z",
+      "spam": false,
+      "inboxId": "481939",
+      "archived": true
+    }
+  ]
+}

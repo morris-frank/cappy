@@ -1,0 +1,143 @@
+name: CI
+
+# Pull requests only: every change reaches main through one, already checked
+# here, so a push to main would re-prove a merged head. The macOS build is
+# darwin.yml's.
+#
+# Nothing in this trigger is why CI has never run on a release-please pull
+# request, and the trigger is the first thing anybody suspects.
+# `pull_request:` is unfiltered, so it matches that branch exactly as it
+# matches every other: every pull_request run on
+# `release-please--branches--main` exists, names this file as its path, and
+# resolves it. What none of them has is a job.
+#
+# Measured on 2026-09-18 over all 65 runs that branch has ever produced: 37
+# concluded `action_required`, 23 `failure`, 5 `success`. Every one of the 60
+# that did not succeed created zero jobs; the five that did carry
+# a maintainer as `triggering_actor` against `actor: github-actions[bot]` —
+# somebody pressed "Approve and run". Every other run carries the bot in both
+# fields and started nothing.
+#
+# So `action_required` and `failure` are one state seen twice rather than two
+# causes. A run waiting for approval reports `action_required`; when
+# release-please force-pushes the branch or the release pull request merges,
+# that same never-started run flips to `failure` with "this run likely failed
+# because of a workflow file issue" — naming a file nothing ever read. The
+# flip is to the second: run 35332005338 updated at 10:01:43 and the merge's
+# push to main ran at 10:01:44; 35330100113 at 09:39:28 against 09:39:30;
+# 35328158860 at 09:11:02 against 09:11:04.
+#
+# The gate is on the actor, not on the event. `github-actions[bot]` is not
+# one of this repository's collaborators, so Actions holds the run it opens
+# for approval: Settings -> Actions -> General -> "Approval for running fork
+# pull request workflows from outside collaborators". That is a repository
+# setting. No file in `.github/workflows/` can change it or grant the
+# approval, which is why this is a comment and not a fix.
+#
+# The other suspect is not what is happening. The GITHUB_TOKEN recursion
+# guard would have created no run at all, and 65 runs exist — so adding a
+# `push` trigger for that branch is not the fix either: the branch already
+# gets an event, and the event was never the problem.
+#
+# Two things would fix it and neither is this file. Relax that setting for
+# this repository. Or give release-please a token that is not GITHUB_TOKEN,
+# so the pull request is opened by an identity whose runs are not gated —
+# which is the one that was chosen: release.yml passes
+# `secrets.RELEASE_PLEASE_TOKEN` as the action's `token:` input, falling back
+# to GITHUB_TOKEN. **The fix is the secret, not the line.** Until a PAT or
+# GitHub App installation token is stored under that name, every run on this
+# branch is still held for approval and this comment still describes what
+# happens. A green release pull request is how it will be visible that the
+# secret exists. A third fix does live in this directory and is deliberately
+# refused: `pull_request_target`
+# is not subject to that approval policy, but it would run a checked-out head
+# with the base branch's authority, which is a posture this repository has
+# not chosen — and it would buy it for a check whose whole diff is
+# CHANGELOG.md and .release-please-manifest.json against a main whose every
+# change already ran this gate green on its pull request.
+on:
+  pull_request:
+
+# Read-only by default; individual steps receive no write authority.
+permissions:
+  contents: read
+
+# A new push to a pull request supersedes the run on its previous head.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Blacksmith runners export a 16-colour TERM, and theme reads its profile
+    # from the environment; the banner goldens are true colour.
+    env:
+      COLORTERM: truecolor
+    steps:
+      - name: Check out repository
+        uses: useblacksmith/checkout@v1 # v4
+      - name: Install locked toolchain
+        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          cache: true
+      # The toolchain is mise-action's cache; what Go builds with it is this
+      # one, restored and never saved: a pull request's cache is readable only
+      # by its own branch, so saving here only evicted main's. warm-cache.yml
+      # saves it on main, where every branch can read it.
+      - name: Restore Go builds, modules and lint results
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+            ~/.cache/golangci-lint
+          key: go-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-${{ runner.os }}-${{ hashFiles('**/go.sum') }}-
+            go-${{ runner.os }}-
+      - name: Download Go modules without changing dependency intent
+        run: go mod download
+      # mise.toml's check-unslotted, step by step and in another order: the
+      # tests first, so a failing one ends the job before the hooks and the
+      # build spend their minutes. A step added there is owed here.
+      #
+      # Its audit is not here: govulncheck judges the module graph and the
+      # vulnerability database, not the diff, and audit.yml runs it weekly.
+      # A pull request changing go.mod or go.sum still meets it in the local
+      # `mise run check` that precedes every merge.
+      - name: Test
+        run: go test -race -trimpath ./...
+      - name: Run the commit hooks (format, lint, vet)
+        run: prek run --all-files --hook-stage pre-commit
+      # What each binary links is TestBinaryLinks, run by Test above.
+      - name: Prove the layering rules still fire
+        run: bash scripts/lint-boundaries.sh
+      - name: Lint shell
+        run: |
+          shellcheck --severity=error $(git ls-files '*.sh')
+          bash scripts/lint-shell-portability.sh
+      - name: Module metadata is tidy
+        run: go mod tidy && git diff --exit-code -- go.mod go.sum
+      - name: Generated code is current
+        run: go generate ./... && git diff --exit-code -- internal/gen schemas
+      - name: Build
+        run: mise run build
+      - name: The worker links no cgo
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/linux-amd64/cappy-worker ./cmd/cappy-worker
+          bash scripts/check-static.sh dist/linux-amd64/cappy-worker
+      - name: Scan for secrets
+        run: gitleaks dir . --config .gitleaks.toml --redact --verbose
+      # There is deliberately no dependency-review-action step here. It needs
+      # GitHub Advanced Security on a private repository, and Code Security can
+      # only be bought on a Team or Enterprise plan — this repository is private
+      # under a personal account, so the step could not pass at any price. It
+      # failed on every pull request and passed on every push to main, which
+      # left the PR checkmark permanently red for a reason unrelated to any
+      # change under review.
+      #
+      # Nothing is lost: govulncheck, local `mise run check`'s and audit.yml's,
+      # is stronger for Go because it resolves reachability and reports whether
+      # this code actually calls a vulnerable symbol, not merely that a
+      # vulnerable module appears in the diff.

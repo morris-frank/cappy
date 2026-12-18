@@ -1,0 +1,693 @@
+{{define "title"}}Corpus | Cappy{{end}}
+{{define "favicon"}}{{with .Base}}<base href="{{.}}">{{end}}<link rel="icon" href="{{.Favicon}}">{{end}}
+{{define "brand"}}<a class="shell-home" href="{{.Shell.Corpus.Href}}" aria-label="Mario corpus home">{{template "character-cappy-animated"}}<span class="wordmark">Cappy</span></a>{{end}}
+{{define "frame"}}{{template "shell" .}}{{end}}
+{{/* The corpus page draws no tagline: the header says nothing of who reads or
+   what they may see (tagline_test.go). Each override is {{""}}, not nothing,
+   because an empty definition never replaces the layout's. */}}
+{{define "tagline"}}{{end}}{{define "shell-context"}}<span class="pack"><a class="control pack-get" href="pack" download>Context pack · <span class="num pack-count">0</span></a><button class="control control-secondary pack-clear" type="button" aria-label="Clear the selection">×</button></span>{{end}}{{define "shell-sheet-context"}}{{""}}{{end}}
+{{define "style"}}
+/* The corpus page's sheet is the shared Cappy sheet branded cappy's, the
+   brand as the corpus redesign of 2026-10-29 drew it: one light palette and
+   the brand's light inks, each readable on its ground (web.Shared, which
+   tests the pairs this sheet draws), the azure only ever var(--brand) and
+   its text and tint var(--brand-text) and var(--brand-tint). Grey ground,
+   white cards, the shared Cappy frame (web.Shell) in place of tokens.css's
+   obsidian header and lime rule, its rail the Worker and the Corpus with
+   the corpus's streams beneath it. Claims take the
+   shared marks (web's partials), a shape and a word each, and controls,
+   section heads and empty rows are the shared sheet's too. Fonts are the
+   shared sheet's; no label is under 12px. The mockup's inline styles are these classes; a style
+   attribute carries only a value computed per item, a person's colour
+   (web.SpeakerColour) or an annotation's swatch, which the policy's
+   style-src 'unsafe-inline' admits. */
+{{.Tokens}}
+:root{
+--edge:var(--field);--raise:0 1px 0 0 rgb(0 0 0/.08);--on-player:var(--card);
+--inferred-ground:var(--warn-ground);
+/* A lane is a card of its own on Linear's darker grey, the floor: these
+   name it for every lane, the listing's too; an open item's card is the
+   mid grey its white aside cards stand on. */
+--lane-gap:8px;--lane-ground:var(--card);--lane-radius:12px;--lane-shadow:var(--elevation-card);--lane-floor:#EFEFF0;--reader-ground:#F9F9FA
+}
+body{background:var(--lane-floor);color:var(--ink);font:15px/1.5 var(--sans)}
+.character .brand{fill:var(--brand)}
+.eyebrow{font:400 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.shell-identity .shell-home,.shell-identity .shell-home:hover{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.shell-identity .wordmark{font:405 27px/1.4 var(--mono);letter-spacing:.04em;text-transform:lowercase;color:var(--ink)}
+.shell-canvas{padding-bottom:40px}
+/* The lanes take the window's width rather than centring in a gutter. */
+.shell{max-width:none}
+main>*{margin-top:0;margin-bottom:0}
+a{color:var(--ink)}a:hover{color:var(--brand-text)}
+:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
+h1{margin:0;font-size:var(--title);line-height:1.2;font-weight:700}
+h2{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+h3{margin:0;font-size:16px;line-height:1.35}
+input,select,textarea{border-color:var(--edge);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink);margin:0;flex:none}
+table{width:100%;background:none;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--rule);padding:8px 12px 8px 0}
+th{font-weight:600;color:var(--muted)}
+.num,code{font-family:var(--mono);font-size:13px}h1 .num{font-size:inherit}
+.said{background:var(--warn-ground);color:var(--warn-ink);border:0;border-radius:12px;padding:12px 16px}
+/* A write's review is one anatomy (C6): the object, what it does, what it
+   does not change, then Cancel, a link that writes nothing, beside the verb
+   that names the write. Its receipt is the use case's own words, said-done
+   only where it wrote, and offers no undo: nothing it wrote is taken back. */
+.review,.receipt-card{display:flex;flex-direction:column;gap:16px;max-width:720px}
+.review>*,.receipt-card>*{margin:0}.review h2.eyebrow{margin:0 0 4px}.review p{margin:0}
+.review-unchanged{padding:12px 16px;border-radius:var(--radius-container);background:var(--page);font-size:14px}
+.review-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px}.fields .review-actions button{align-self:auto}
+.said-done{background:var(--ok-ground);color:var(--ok-ink)}
+/* The canvas is the one card (shell.css); a .card in it is a section, flat,
+   set apart by the canvas's gap, never a raised card in a card. */
+.card{min-width:0}
+/* A card apart from the canvas's sections is drawn as one of its own. */
+.card-apart{padding:16px;background:var(--lane-ground);border-radius:var(--lane-radius);corner-shape:round;box-shadow:var(--lane-shadow)}
+/* The listing over a card of its own (Add missing meeting): the listing only as tall as its rows. */
+.lane-stack{display:flex;flex-direction:column;gap:var(--lane-gap);min-width:0;min-height:0}.lane-stack>.lane-list{flex:0 1 auto}.lane-stack>.card-apart{flex:none}
+.row-state{padding:12px 0}.card .row-state{padding:0}
+.assertion{margin:0;padding:12px 16px;border-radius:var(--radius-container);background:var(--page);color:var(--ink);font-size:14px}
+.banner{margin:0;padding:12px 16px;border-radius:8px;background:var(--inferred-ground);color:var(--ink);font-size:14px}
+.inferred{font-size:13px;color:var(--muted)}
+.meta{font-size:13px;color:var(--muted)}
+.when{font:12px var(--mono);color:var(--muted)}
+.excerpt{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.clamp-1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clamp-2,.clamp-3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.clamp-3{-webkit-line-clamp:3}
+/* A pill is a state, a tag a source's own label, a chip a source. */
+.pill,.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;corner-shape:round;border:1px solid var(--line);background:var(--page);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
+.pill-ok{background:var(--ok-ground);color:var(--ok-ink);border-color:transparent}
+.pill-warn{background:var(--warn-ground);color:var(--warn-ink);border-color:transparent}
+/* A feed topic: its glyph and label on its colour's ground in its ink, each
+   colour one of topicColours and stating only its pair. */
+.topic-ok{--topic-ground:var(--ok-ground);--topic-ink:var(--ok-ink)}
+.topic-brand{--topic-ground:var(--brand-tint);--topic-ink:var(--brand-text)}
+.topic-running{--topic-ground:var(--running-ground);--topic-ink:var(--running-ink)}
+.topic-failed{--topic-ground:var(--failed-ground);--topic-ink:var(--failed-ink)}
+.topic-warn{--topic-ground:var(--warn-ground);--topic-ink:var(--warn-ink)}
+.topic-muted{--topic-ground:var(--rule);--topic-ink:var(--muted)}
+.topic-accent{--topic-ground:var(--accent);--topic-ink:var(--on-accent)}
+.topic{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:2px 8px;border-radius:4px;background:var(--topic-ground);color:var(--topic-ink);font:600 12px/1.5 var(--sans)}
+.topic-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic-icon{flex:none;font-size:13px;line-height:1}
+.tag{display:inline-flex;align-items:center;box-sizing:border-box;height:24px;min-width:32px;padding:0 8px 0 6px;border:.5px solid var(--line);border-radius:9999px;corner-shape:round;background:var(--card);font:500 12px/12px var(--sans);color:var(--muted);white-space:nowrap;text-decoration:none;transition:border-color .15s,background-color .15s,color .15s,opacity .15s}a.tag:hover{background:var(--surface-hover);color:var(--ink)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle}.annotations h4{font-size:13px;margin:10px 0 4px}.annotations ul{list-style:none;padding:0;margin:0}.annotations li{margin:0 0 8px}.annotations blockquote{margin:4px 0;padding-left:8px;border-left:1px solid var(--line)}.annotation-type{font:12px var(--mono);text-transform:uppercase;color:var(--muted)}
+.publication,.channel{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--brand-text)}.publication{color:var(--muted)}
+.icon{width:1em;height:1em;vertical-align:-.15em;margin-right:4px;flex:none}
+mark{background:var(--inferred-ground);color:inherit;padding:0 1px}
+/* A page's head: what the stream is, then its controls. */
+.card>.section-head{margin-bottom:12px}
+/* Search, and every filter: a GET form, its button what sends it. */
+.search{display:flex;align-items:center;gap:6px;margin:0;min-width:0;flex:0 1 18rem}.lanes:not(.lanes-beside) .search{flex-basis:26rem}
+/* One field surface: the button sits inside it at a radius the field's
+   padding less than the field's own, so their corners are concentric. */
+.ask{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:2px;padding:1px 2px 1px 6px;border:1px solid var(--line);border-radius:999px;corner-shape:round;background:var(--card)}.search-submit{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:28px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}.search-submit:hover{color:var(--ink)}.ask .search-glyph{margin:0}.ask input,.ask .query-line,.ask .query-line input{min-height:28px}.ask .query-clear{width:28px;height:28px}.ask:focus-within{border-color:var(--brand-text)}.ask>.control{flex:none;border-radius:calc(var(--control) / 2);corner-shape:round}
+/* Sent, a segment runs along the field's bottom edge until the page answers;
+   without motion, a word says so. */
+@media (prefers-reduced-motion:no-preference){.search[data-sent] .ask::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:2px;background:linear-gradient(var(--ink),var(--ink)) no-repeat;background-size:30% 100%;animation:ask-sent 1.2s linear infinite}}
+@keyframes ask-sent{from{background-position:-50% 0}to{background-position:150% 0}}
+@media (prefers-reduced-motion:reduce){.search[data-sent] .ask::after{content:"Searching…";flex:none;order:1;padding:0 8px;font-size:12px;color:var(--muted)}.search[data-sent] .ask>.control{order:2}}
+/* The field's clear button, page.js's: its slot kept, shown once there is something to clear. */
+.query-clear{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--control);height:var(--control);padding:0;border:0;border-radius:50%;corner-shape:round;background:none;color:var(--muted);font:inherit;cursor:pointer;visibility:hidden;opacity:0}.query-clear:hover{color:var(--ink);background:var(--surface-hover)}.ask[data-filled] .query-clear{visibility:visible;opacity:1}
+@media (prefers-reduced-motion:no-preference){.query-clear{transition:opacity 150ms ease-out,visibility 150ms ease-out}}
+/* The query line's palette, page.js's: drawn only where the script runs. */
+.palette{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;list-style:none;margin:0;padding:4px;background:var(--card);border:0;border-radius:var(--radius-container);box-shadow:var(--elevation-card);max-height:280px;overflow-y:auto}.palette[hidden]{display:none}.palette li{padding:6px 12px;border-radius:var(--radius);font-family:var(--mono);font-size:13px;cursor:pointer}.palette li[aria-selected=true]{background:var(--accent-surface);color:var(--accent)}.palette .hint{float:right;color:var(--muted);font-family:inherit}.ask input{flex:1;min-width:0;min-height:var(--control);box-sizing:border-box;border:0;border-radius:0;padding:0 12px;background:none;outline:none}
+/* The line's pills, page.js's too: the line becomes a box holding each field
+   token it read as a .pill, field then value then its remove button, and
+   the input for the rest, wrapping onto a phone's narrow width. */
+.query-line{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:var(--control);box-sizing:border-box;padding:0 0 0 8px;cursor:text}
+.query-line input{flex:1 1 8em;min-height:30px;border:0;border-radius:0;padding:0 4px;background:none}.query-line input:focus-visible{outline:0}
+.query-pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%;list-style:none;margin:0;padding:0}.query-pills[hidden]{display:none}
+.query-pill{max-width:100%;min-width:0;box-sizing:border-box;padding:0 2px 0 10px;font-family:var(--mono);cursor:default}.query-pill-field{color:var(--muted)}.query-pill-field::after{content:":"}.query-pill-value{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.query-pill-remove{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;padding:0;border:0;border-radius:999px;corner-shape:round;background:none;color:var(--muted);font:inherit;cursor:pointer}.query-pill-remove:hover{color:var(--ink);background:var(--rule)}
+@media (max-width:640px){.query-pill-remove{min-width:var(--control);min-height:var(--control);margin:-6px 0}}
+.syntax dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0;font-size:13px}.syntax dd{margin:0;color:var(--muted)}
+/* The mode toggle at the line's end: pressed is by meaning, an inferred
+   reading, its colour the inferred mark, no ground but hover's and no dot;
+   its title names the mode in force. */
+.mode-toggle{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;corner-shape:round;background:none;color:var(--muted);cursor:pointer}.mode-toggle .icon{margin:0}
+.mode-toggle:hover{background:var(--surface-hover);color:var(--ink)}.mode-toggle[aria-pressed=true]{color:var(--brand-text)}
+/* The ? last in the tool row: the bare character, the syntax in a popover, a native details. */
+.syntax{position:relative;flex:none}.syntax>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border:0;border-radius:50%;corner-shape:round;font:600 13px/1 var(--sans);color:var(--muted)}.syntax>summary::-webkit-details-marker{display:none}
+.syntax>summary:hover,.syntax[open]>summary{background:var(--surface-hover);color:var(--ink)}
+.popover{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(24rem,80vw);max-height:70vh;overflow-y:auto;box-sizing:border-box;padding:12px 14px;background:var(--card);border-radius:var(--radius-container);box-shadow:lch(0 0 0/.1) 0 0 0 .5px,lch(0 0 0/.08) 0 4px 8px -2px,lch(0 0 0/.14) 0 16px 32px -4px}
+details summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.narrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.narrow label,.fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.fields{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0}.fields fieldset{border:0;border-radius:var(--radius-container);background:var(--page)}.fields fieldset label{flex-direction:row;align-items:center;font-weight:400}.fields .pick-capture{gap:8px;white-space:nowrap}
+.fields button{align-self:flex-start}
+/* Rows in one card: feeds, the inbox, passages. */
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{padding:14px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}.rows>li:last-child{border-bottom:0}
+.row-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;min-width:0}.row-head .when{margin-left:auto}
+/* The slots: every listing row's one layout, three rows of two columns at
+   most; the comment at page.html's "slots" says what fills each. */
+.slots{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"when source" "title title" "label meta";align-items:center;column-gap:12px;min-width:0}
+.slot-when,.slot-source,.slot-label,.slot-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.slot-when{grid-area:when}.slot-source{grid-area:source;justify-content:flex-end}.slot-title{grid-area:title;margin-top:4px}
+.slot-label{grid-area:label;margin-top:6px}.slot-meta{grid-area:meta;justify-content:flex-end;margin-top:6px}
+.row-title{margin:0;font-size:16px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}.row-title a,a.row-title{color:var(--ink);text-decoration:none}.row-title a:hover,a.row-title:hover{color:var(--brand-text)}
+.held{font-size:13px;font-weight:600;color:var(--brand-text)}
+/* A record, one anatomy in every stream and listing, a ruled row and never a
+   card or a tile: source and date, the title exactly as held, its
+   attribution, the source's own excerpt labelled as the source's, then the
+   material cappy holds. A card is a group's: a listing, a publication. */
+.source-label{display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.row-title .untitled{font-weight:400;font-style:italic;color:var(--muted)}
+.excerpt-from{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:8px}
+.math-display{display:block;overflow-x:auto;margin:12px 0}
+.labels{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.ext .icon{margin:0 0 0 2px}
+.favicon{flex:none;border-radius:2px}
+.records-key{margin:0;font-size:13px;color:var(--muted)}
+/* The one list (the row template): Linear's density, a 36px line, no rule
+   between rows, the surface tint on hover, the date in its own column. */
+.list{list-style:none;margin:0 -10px;padding:0}
+.row{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border-radius:var(--radius);color:var(--ink);text-decoration:none;font-size:var(--ui);min-width:0}
+.row:hover,.row:focus-visible{background:var(--surface-hover);color:var(--ink)}
+/* The row open beside the listing: a neutral wash, never the brand. */
+.row[aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hits>li{display:flex;flex-direction:column}.hits .excerpt{padding:0 10px 8px 38px;font-size:13px}.hits .when{flex:none;margin-left:auto}
+.row-lead{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px}.row-lead .icon{margin:0}
+.row .row-title{flex:1 1 auto;font-size:inherit;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.row .untitled{font-style:italic;color:var(--muted)}
+.row-meta{flex:0 1 auto;max-width:35%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
+.row-date{flex:none;margin-left:auto;text-align:right;font:12px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+@media (max-width:640px){.row-meta{display:none}}
+/* Selection, drawn only once page.js keeps it ([data-picks]): a row's pick
+   takes its lead slot, over the glyph, on hover or focus and always once
+   checked; a row drawn without a glyph makes room for it. The header's pack
+   appears once anything is picked ([data-picked]). */
+.list>li{position:relative}
+.pick{position:absolute;z-index:1;left:10px;top:10px;width:16px;height:16px;margin:0;opacity:0;accent-color:var(--ink);cursor:pointer}
+:root:not([data-picks]) .pick,:root:not([data-picks]) .pick-open,:root:not([data-picked]) .shell-header .pack{display:none}
+li:hover>.pick,li:focus-within>.pick,.pick:checked{opacity:1}
+[data-picks] li:is(:hover,:focus-within,:has(.pick:checked))>.row .row-lead{visibility:hidden}
+[data-picks] li:is(:hover,:focus-within,:has(.pick:checked))>.row:not(:has(.row-lead)){padding-left:38px}
+.shell-header .pack{margin-left:auto;display:flex;align-items:center;gap:6px}.pack-clear{padding:0 12px}
+.pick-open[aria-pressed="true"]{font-weight:600}
+.more{align-self:center;font-size:14px;font-weight:600}
+/* Search's exact hits, a card each. */
+.papers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.papers>li{padding:16px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:10px}.papers>li:first-child{padding-top:0}.papers>li:last-child{border-bottom:0;padding-bottom:0}
+.byline{margin:0;font-size:14px}.byline cite{color:var(--muted)}
+.groups{display:flex;flex-direction:column;gap:24px}.groups h2{margin-bottom:8px}
+h1.hidden,.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The lanes (the lanes template): the canvas a frame of the window's height
+   whose lanes each scroll on their own, the listing alone or 22rem beside the
+   reader, the reader its content and its 340px property aside. Under 80rem
+   the aside follows the content in one scroll; under 64rem the lanes stack
+   and the page scrolls, an open document lying over its listing, which
+   Escape or the close link returns to. */
+.shell-canvas:has(>.lanes){height:calc(100vh - 88px);padding:0;gap:0;overflow:hidden;background:none;border-radius:0;box-shadow:none}
+.lanes{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--lane-gap);height:100%;min-height:0}
+.shell:has(.lanes){padding-right:8px}
+/* The listing, and the front's or the meetings' content, is a white lane
+   card; an open item is one mid-grey card, Linear's, its words on it
+   uncarded and its aside a column of white cards, each lane scrolling on
+   its own. */
+.lane-list,section.lane-content{background:var(--lane-ground);border-radius:var(--lane-radius);corner-shape:round;box-shadow:var(--lane-shadow)}
+.lane-reader:has(>article.lane-content){background:var(--reader-ground);border-radius:var(--lane-radius);corner-shape:round;box-shadow:var(--lane-shadow)}
+.lanes-beside{grid-template-columns:22rem minmax(0,1fr)}
+.lane{min-width:0;min-height:0;box-sizing:border-box}
+.lane-list{display:flex;flex-direction:column;overflow:hidden}
+.lane-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;box-sizing:border-box;padding:0 16px;border-bottom:1px solid var(--rule)}.lane-head h1{font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lane-head .steps{flex:none;flex-wrap:nowrap;gap:4px}
+/* The head's second word: the meetings' month or week, beside the title, and
+   in a 22rem lane in its place; a listing's count, moved up from the tool
+   row there. The meetings' steps are round icons, 28px as the tool row's. */
+.lane-sub{flex:0 1 auto;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted)}.lane-sub.cal-label{font-weight:600;color:var(--ink)}
+.lane-sub-count,.lanes-beside .lane-tools .lane-count{display:none}.lanes-beside .lane-sub-count{display:inline}
+.lanes-beside .lane-head:has(.cal-label) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lane-head .step{width:28px;height:28px;border:0;border-radius:50%;corner-shape:round;background:none;color:var(--muted)}.lane-head .step:hover{background:var(--surface-hover);color:var(--ink)}
+@media (max-width:640px){.lane-head .step{width:var(--control);height:var(--control)}}
+.lane-tools{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:44px;padding:4px 16px}
+.lane-count{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lane-tool-set{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:2px}.lane-tool-set>.search{margin-right:6px}
+/* Beside an item the search takes the tool row the count left, its input
+   keeping 9rem in the 22rem lane; the ? is the last tool, after Display. */
+.lanes-beside .search{flex:1 1 auto}.lanes-beside .ask:not([data-filled]) .query-clear{display:none}
+.ask .syntax>summary{border:0;width:24px}
+/* The Filter and Display menus (filter-menu): a round tool opening a popover
+   of rows, a property's values in its own details, each a link with a tick
+   and a count. */
+.menu{position:relative;flex:none}.menu>summary{list-style:none}.menu>summary::-webkit-details-marker,.menu-prop>summary::-webkit-details-marker{display:none}
+.menu-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:28px;height:28px;box-sizing:border-box;padding:0 7px;border-radius:999px;corner-shape:round;font-size:13px;color:var(--muted)}.menu-button .icon{margin:0}.menu-button .num{font-size:12px;font-weight:600;color:var(--ink)}
+@media (max-width:640px){.menu-button,.menu-item{min-height:var(--control)}.chip-clear{min-width:var(--control);min-height:var(--control);margin:-10px -2px}}
+.menu-button:hover,.menu[open]>.menu-button{background:var(--surface-hover);color:var(--ink)}
+.menu-panel{width:16rem;max-width:calc(100vw - 2rem);padding:4px}.menu-panel ul{list-style:none;margin:0;padding:0}
+.menu-head{margin:4px 8px 2px;font-size:12px;color:var(--muted)}
+.menu-prop>summary{list-style:none}.menu-prop>summary .icon{margin:0;color:var(--muted)}.menu-prop[open]>summary .icon{transform:rotate(90deg)}.menu-prop>ul{padding-left:8px}
+.menu-item{display:flex;align-items:center;gap:8px;min-height:28px;padding:0 8px;border-radius:var(--radius);color:var(--ink);font-size:13px;text-decoration:none;cursor:pointer}.menu-item:hover,.menu-item:focus-visible{background:var(--surface-hover);outline:0}
+.menu-word{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu-item .num{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.menu-tick{flex:none;width:12px;height:12px;box-sizing:border-box;border:1px solid var(--line);border-radius:3px}[role=menuitemradio]>.menu-tick{border-radius:50%;corner-shape:round}
+[aria-checked=true]>.menu-tick{border:4px solid var(--brand-text)}[role=menuitemcheckbox][aria-checked=true]>.menu-tick{border-width:6px}
+.menu .topic-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;corner-shape:round;background:var(--topic-ground);color:var(--topic-ink)}
+/* The active filters, one chip a property, under the tool row. */
+.filter-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0 16px 8px}
+.filter-chip{display:inline-flex;align-items:center;gap:4px;height:24px;box-sizing:border-box;padding:0 2px 0 8px;border:1px solid var(--line);border-radius:var(--radius);font-size:12px;max-width:100%}
+.chip-word{color:var(--muted)}.chip-values{min-width:0;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-clear{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;color:var(--muted);text-decoration:none}.chip-clear:hover{background:var(--surface-hover);color:var(--ink)}
+/* A popover opens over 120ms, rising 4px; under reduced motion it fades only. */
+@media (prefers-reduced-motion:no-preference){details[open]>.popover{animation:popover-in 120ms cubic-bezier(.2,0,0,1)}}
+@media (prefers-reduced-motion:reduce){details[open]>.popover{animation:popover-fade 120ms cubic-bezier(.2,0,0,1)}}
+@keyframes popover-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes popover-fade{from{opacity:0}}
+/* With an item open the listing lane is narrow: a row is its title, its
+   count where it has one (a session's turns, a meeting's attendees), and its date. */
+.lanes-open .lane-list .row-meta:not(.row-count){display:none}.row-count{flex:none;display:inline-flex;align-items:center;gap:4px}.row-count .icon{margin:0}
+.lane-body{flex:1;min-height:0;overflow-y:auto;padding:8px 16px 24px;display:flex;flex-direction:column;gap:16px}
+/* The reader's close sits in the card's top-right corner, level with the
+   title, the aside beneath it; the words take the full height beside them. */
+.lane-reader{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:0 var(--lane-gap);min-height:0}.lane-reader:not(:has(>.lane-aside)){grid-template-columns:minmax(0,1fr)}
+.lane-reader>.lane-content{grid-column:1;grid-row:1/-1}.lane-reader>.lane-close{grid-column:-2;grid-row:1;justify-self:end;position:relative;z-index:1;margin:14px 12px 0 0}
+.lane-reader>.lane-aside{grid-column:-2;grid-row:2}
+/* The content lane paints nothing past its own box, so while the rail
+   narrows its words never pass under the aside. */
+.lane-content{overflow-y:auto;padding:16px 24px 32px;display:flex;flex-direction:column;gap:20px;contain:paint}
+.lane-aside{overflow-y:auto;padding:4px 16px 16px 4px}
+/* The words lie on the card uncarded, the player apart; the aside's
+   sections are white cards on it. */
+.show-main>.card{padding:0;border-radius:0;background:none;box-shadow:none}
+.show-side>.card{padding:16px;border-radius:var(--lane-radius);corner-shape:round;background:var(--card);box-shadow:var(--lane-shadow)}
+/* Stacked, the close heads the card and the aside's cards join the reader's
+   column: its actions and its Record above the words, which a long meeting
+   would otherwise push out of reach, the rest after them. */
+@media (max-width:80rem){.lane-reader{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px;overflow-y:auto}.lane-reader:has(>.lane-aside){padding:0 16px 16px}.lane-reader>.lane-content,.lane-reader>.lane-close{grid-column:auto;grid-row:auto}.lane-reader>.lane-close{order:-3;justify-self:end}.lane-content,.lane-aside{overflow:visible}.lane-reader>.lane-aside{display:contents}.lane-aside>.card{order:1}.lane-aside>.actions{order:-2}.lane-aside>.actions+.card{order:-1}}
+@media (max-width:64rem){.shell-canvas:has(>.lanes){height:auto;overflow:visible}.lanes{display:flex;flex-direction:column;height:auto}.lane-body,.lane-reader{overflow:visible}.lanes-open>.lane-list{display:none}}
+/* With an item open the rail gives its width to the lanes: its counts and
+   ages fade and fold and it narrows to its labels; closing the item brings
+   them back. Below 768px the rail's own rules already hold. */
+.shell-count{max-width:8ch}.shell-meta{max-height:1.5em}
+@media (min-width:768px){.shell:has(.lanes-open){grid-template-columns:150px minmax(0,1fr)}.shell:has(.lanes-open) :is(.shell-count,.shell-meta){opacity:0;min-width:0;max-width:0;max-height:0}}
+@media (prefers-reduced-motion:no-preference){.shell{transition:grid-template-columns 250ms ease-out}.shell-count,.shell-meta{transition:opacity 200ms ease-out,max-width 250ms ease-out,max-height 250ms ease-out}}
+/* A lane opening or closing eases its width over 350ms, so the listing
+   visibly keeps its place; under reduced motion it is instant. Only the
+   lanes are captured, never the root, and each lane's new content replaces
+   its old at once: its box moves, no old page is ghosted over the new. */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+:root{view-transition-name:none}
+.shell-rail{view-transition-name:shell-rail}.lane-list{view-transition-name:lane-list}.lane-content{view-transition-name:lane-content}.lane-aside{view-transition-name:lane-aside}
+::view-transition-group(*){animation-duration:350ms;animation-timing-function:ease-out;overflow:clip}
+::view-transition-old(*){animation:none;opacity:0}
+::view-transition-new(*){animation:none;width:auto;height:100%;object-fit:none;object-position:left top}
+}
+.reading .about summary{font-size:15px;font-weight:600;color:var(--ink)}.reading .about p{font-size:14px}
+/* The reader's summary is a model's, theirs alone: a dashed inferred rule
+   and a sans paragraph, never the source summary's card and pre. */
+.reading{display:flex;flex-direction:column;gap:12px;padding-left:16px;border-left:1px dashed var(--line)}.reading>.section-head{margin:0}
+.reading .attribution{margin:0;font-size:13px;color:var(--muted)}
+.reading-text{white-space:pre-wrap;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.reading .about p{margin:8px 0 0}
+/* The whole card is the drop zone, its input the plain native one, which a
+   drag stretches invisibly over the card so the drop lands in it unread. */
+.drop{position:relative}.drop input[type=file]{font-size:13px;color:var(--muted)}
+.drop[data-over]{outline:2px dashed var(--brand-text);outline-offset:-4px;background:var(--brand-tint)}.drop[data-over] input[type=file]{position:absolute;inset:0;opacity:0}
+.summary pre,pre{background:var(--page);padding:16px;border:0;border-radius:8px;white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
+/* The meetings: a week or a month, a day a column. */
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.step{width:var(--control);height:var(--control);box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none}
+.step:hover{background:var(--surface-hover)}
+.cal{overflow-x:auto;padding:0}
+.cal-grid{min-width:840px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+/* A week draws its work days, and its weekend only where a meeting is on it. */
+.cal:not(.cal-month) .cal-grid{min-width:600px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.cal:not(.cal-month) .day:last-child{border-right:0}
+.dow{font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cal-grid>.dow{padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+.day{min-width:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}.day:nth-child(7n){border-right:0}
+.day.today{background:var(--brand-tint)}.day.today .dow,.day.today .day-num{color:var(--brand-text)}
+/* A day outside the month is its ground and a muted number, never an opacity
+   its meetings, links all, read through. */
+.day.out{background:var(--page)}.day.out .day-num{color:var(--muted);font-weight:400}
+.day-head{padding:14px 12px 10px;display:flex;align-items:baseline;gap:6px;border-bottom:1px solid var(--line)}
+.day-num{font-size:18px;font-weight:700}
+.day-events{padding:10px 8px 16px;display:flex;flex-direction:column;gap:8px;min-height:320px}
+.cal-month .day-head{padding:8px 10px 0;border:0}.cal-month .day-num{font-size:14px}.cal-month .day-events{min-height:72px;padding:6px 6px 10px;gap:6px}
+.event{padding:10px;border-radius:8px;background:var(--page);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.event:hover{background:var(--surface-hover);color:var(--ink)}
+.event-untimed{background:var(--card)}
+.event .when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px}
+.event-title{font-size:12px;line-height:1.3;font-weight:600}.event-title.untitled{font-weight:400;font-style:italic;color:var(--muted)}
+.event-people{font-size:12px;color:var(--muted)}
+/* A day column is too narrow to share a row with the meta, which would take the auto column and crush the time. */
+.event{column-gap:6px;grid-template-areas:"when source" "title title" "label label" "meta meta"}.event .slot-title{margin-top:2px}.event .slot-label,.event .slot-meta{margin-top:4px}.event-sources{display:flex;flex-wrap:wrap;gap:4px}.event .slot-meta{justify-content:flex-start}
+.event .state-pending{align-self:flex-start}
+.cal-month .event{padding:6px 8px}
+.quarantine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 20px;border-radius:12px;background:var(--failed-ground);color:var(--failed-ink);font-size:13px}
+.quarantine h3{font-size:14px}.quarantine div{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.quarantine a{min-height:var(--control);display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;corner-shape:round;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.switch{font-size:14px;font-weight:600}
+/* A month's agenda: each dated day, newest first, a one-line date over its
+   meetings in the one list's 36px rows, written as every date is ("Mon, Nov 23"). */
+.cal-agenda{display:flex;flex-direction:column;gap:16px}
+.agenda-day h2{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--muted)}.agenda-day.today h2{color:var(--brand-text)}
+.cal-agenda .row-empty{margin:0}
+/* One document: a head, its words, and its record beside them. */
+.doc-head{display:flex;align-items:flex-start;gap:12px}.doc-head h1{flex:1;min-width:0;font-size:22px;overflow-wrap:anywhere}
+.lane-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--control);height:var(--control);border-radius:var(--radius);color:var(--muted);font-size:20px;line-height:1;text-decoration:none}.lane-close:hover{background:var(--surface-hover);color:var(--ink)}
+.conversation{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.turn{padding:2px 0;min-width:0}
+.turn-person{align-self:flex-end;margin-left:15%;max-width:85%;padding:10px 14px;border-radius:var(--lane-radius);corner-shape:round;background:var(--card);box-shadow:var(--lane-shadow)}
+.turn-agent .turn-head{font-size:12px}
+.turn-more{margin-top:-10px;position:relative}.turn-more .prose{margin-top:0}
+.turn-at{position:absolute;top:2px;right:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.turn-more>.prose{padding-right:44px}
+.turn-part{margin-top:6px;padding-left:10px;border-left:1px solid var(--line)}.turn-part>summary{font-size:12px;color:var(--muted)}
+.turn-head{display:flex;align-items:baseline;gap:10px;font-size:13px;color:var(--muted)}
+.turn-who{font-weight:600}
+.minimap{display:none}
+/* The session minimap sits at the content lane's right edge, beside the aside,
+   where that lane scrolls on its own. */
+.lane-reader{position:relative}.lane-reader:has(>.lane-aside)>.minimap{right:calc(340px + var(--lane-gap) + 4px)}
+@media (min-width:80.01rem){.minimap{display:block;position:absolute;top:16px;bottom:16px;right:4px;width:10px;z-index:2}.minimap>*{position:absolute;left:0;right:0;min-height:2px;padding:0;border:0;cursor:pointer}.minimap .mark-person{background:var(--brand-text);min-height:3px;right:-2px;left:-2px}.minimap .mark-speaker{min-height:3px}.minimap .mark-assistant{background:var(--line)}.minimap .mark-agent,.minimap .mark-tool{background:var(--rule);opacity:.6}.minimap .mark-view{background:var(--surface-hover);border:1px solid var(--line);pointer-events:none;z-index:-1}.lane-reader:has(>.minimap)>.lane-content{padding-right:40px}}
+.turn-head time{font-variant-numeric:tabular-nums;margin-left:auto}
+.turn .prose{margin-top:4px}.turn details>summary{cursor:pointer}
+.turn-calls{margin-top:6px;font-size:13px;color:var(--muted)}.turn-calls ul{margin:6px 0 0;padding-left:18px}.turn-calls li{overflow-wrap:anywhere}
+.show-main,.show-side{min-width:0;display:flex;flex-direction:column;gap:12px}.show-main{gap:24px}
+.show-side h2{font-size:16px}.show-side .card{display:flex;flex-direction:column;gap:12px}
+article.card{overflow-wrap:anywhere}article.card>:first-child{margin-top:0}
+dl.metadata{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 16px;margin:0;font-size:14px;align-items:baseline}
+dl.metadata dt{color:var(--muted);font-weight:400}dl.metadata dt::first-letter{text-transform:uppercase}dl.metadata dd{margin:0;overflow-wrap:anywhere;min-width:0}
+/* A link's address is one line, cut with an ellipsis, whole in its title. */
+dl.metadata a.clamp-1{display:block}
+/* An abstract is four lines until its own Show more opens it, with no script. */
+.abstract{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}dd:has(>.more[open])>.abstract{display:block}
+.more>summary{list-style:none;cursor:pointer;margin-top:4px;font-size:13px;color:var(--muted)}.more>summary::-webkit-details-marker{display:none}.more>summary:hover{color:var(--ink)}.more-open,.more[open] .more-closed{display:none}.more[open] .more-open{display:inline}
+.copy{display:flex;align-items:center;gap:4px;min-width:0;cursor:pointer}.copy code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.copy .icon{margin:0;color:var(--muted)}.copied .icon{color:var(--ok)}
+/* A copy says what happened in words, page.js's status saying it to a screen
+   reader too; a filter form sending itself says it is updating. */
+.id code{font-size:12px}.id .icon-tick{display:none;color:var(--ok)}.id.copied .icon-copy{display:none}.id.copied .icon-tick{display:block}.id.copied::after{content:none}
+/* A publication is one line, cut with an ellipsis where its place is narrow
+   (a row's meta, a menu value), never mid-word without one. */
+.publication{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.publication .favicon{margin:0 4px 0 0;vertical-align:-3px}
+.copied::after{content:"Copied";margin-left:4px;font-size:12px;font-weight:600;color:var(--ok-ink)}.copy-failed::after{content:"Copy failed";margin-left:4px;font-size:12px;font-weight:600;color:var(--failed-ink)}
+.copy-status{position:absolute;top:0;left:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.source{white-space:nowrap}.source+.source{margin-left:8px}
+/* The aside opens with its actions, no card: one plain row each, its own
+   glyph and its words, whatever the kind. */
+.show-side>.actions{display:flex;flex-direction:column;gap:2px}.actions form{display:contents}
+.action{display:flex;align-items:center;gap:8px;width:100%;height:32px;box-sizing:border-box;padding:0 8px;border:0;border-radius:var(--radius);background:none;color:var(--ink);font:500 13px var(--sans);text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}.action:hover{background:var(--surface-hover);color:var(--ink)}.action .icon{flex:none;margin:0;color:var(--muted)}
+.show-main>.player{border-radius:var(--lane-radius);corner-shape:round;background:var(--on-brand);color:var(--on-player);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.player .meta{color:inherit;opacity:.8;font-family:var(--mono);font-size:12px}
+#recording{display:block;width:100%;max-width:none;border-radius:var(--lane-radius)}
+.show-main>.player:has(>video){padding:0;overflow:hidden;position:relative}.player-source{position:absolute;top:10px;right:10px;display:inline-flex;padding:6px;border-radius:8px;background:var(--card);box-shadow:var(--elevation-card)}.player:has(>audio)>.player-source{position:static;align-self:flex-end}.player.playing>.player-source{display:none}
+.summary-source{display:inline-flex;margin-left:auto;align-self:center}
+.seek{min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-decoration:underline}.seek:hover{box-shadow:none;color:inherit}
+.rows>li.proposal{flex-direction:row;align-items:baseline;gap:8px;padding:8px 0}.proposal>.row-title{flex:1 1 auto;min-width:0;font-size:14px;font-weight:500}.proposal>.assignee{flex:none}.proposal>.action{flex:none;width:auto;margin-left:auto}
+/* Reading text, a source's words, is 16px and 17px where the column is
+   wide, never the page's 15px chrome nor larger; a line stops near 72ch. */
+.prose{font-size:var(--reading);line-height:1.65;max-width:72ch;overflow-wrap:anywhere}.prose pre,.prose code{font-size:13px}.prose table{font-size:14px}
+@media (min-width:1280px){.prose{font-size:var(--reading-wide)}}
+.conversation .prose,.notes .prose{font-size:14px}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.notes>li+li{border-top:1px solid var(--line);padding-top:12px}.notes .prose>:first-child{margin-top:0}.notes .prose>:last-child{margin-bottom:0}
+article.card.prose{max-width:none}article.card.prose>*{max-width:72ch}
+.transcript p:has(> strong:first-child){white-space:pre-line;margin:0 0 14px}.transcript p > strong:first-child{font-size:13px;color:var(--brand-text)}
+.receipts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.receipts>li{padding:12px 16px;border-radius:var(--radius-container);background:var(--page)}
+.receipt{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}.receipt dt{color:var(--muted)}.receipt dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.receipt-links{display:flex;gap:4px;margin:8px 0 0}.receipt-links>.action{width:auto}
+/* A hash in a receipt or a correction is drawn whole, wrapping anywhere,
+   never cut short: here it is the thing being read. */
+.receipt .copy code,.corrections .copy code{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.corrections{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.corrections li{padding:12px 16px;border-radius:8px;background:var(--warn-ground);color:var(--warn-ink);border:1px dashed var(--warn);font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+/* A meeting's people, one tag each in the ink: their dot in their speaker
+   colour, and a red centre in it where no attendee list puts them there, the
+   evidence's words beside it for assistive technology and on hover. */
+.people{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.person{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:2px 0;color:var(--ink);font-size:12px;overflow-wrap:anywhere;text-decoration:none}
+.person::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;corner-shape:round;background:var(--who)}
+.ev-speaker::before,.ev-heard::before,.ev-filer::before{background:radial-gradient(circle,var(--failed-ink) 0 35%,var(--who) 40%)}
+/* On a phone each link standing alone is a 44px target, as a control is. */
+@media (max-width:640px){.switch,.section-head a,.action,.tag,.sources a,.row-title a,a.row-title,.meta>a:only-child{display:inline-flex;align-items:center;min-height:var(--control)}.copy{min-height:var(--control)}}
+video{max-width:100%}
+iframe{width:100%;height:80vh;border:1px solid var(--line);border-radius:8px}
+/* On paper a form and the chrome go whatever else draws them: a component's
+   display (.search, .menu, .show-side .card) outranks a bare selector. */
+@media print{
+form,.chrome,.menu{display:none!important}
+.lanes-open>.lane-list{display:none}
+.shell-canvas:has(>.lanes){height:auto;overflow:visible}.lanes{display:block}.lane-body,.lane-reader,.lane-content,.lane-aside{overflow:visible}.lane-list,.lane-content,.lane-reader,.show-side>.card{box-shadow:none}
+body{display:block;background:#fff;color:#000;font:11pt/1.5 var(--sans)}
+.shell-canvas{padding:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}
+pre,table,blockquote{break-inside:avoid;page-break-inside:avoid}
+p{orphans:3;widows:3}
+}
+{{end}}
+{{/* source-icon is a source's mark, the shell rail's glyph for it, so a page and its
+   sidebar draw a source alike: an external system as its colour logo. */}}
+{{define "source-icon"}}{{template "glyph" .}}{{end}}
+{{define "people-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13.5a4.5 4.5 0 0 1 9 0M10.5 3.2a2.5 2.5 0 0 1 0 4.6M12 9.6a4.5 4.5 0 0 1 2.5 3.9"/></svg>{{end}}
+{{/* view-icon is a calendar view's: a week's row of days, a month, a grid or an agenda. */}}
+{{define "view-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{if eq . "week"}}<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M5.5 3v10M10.5 3v10"/>{{else if eq . "month"}}<rect x="1.5" y="2.5" width="13" height="12" rx="1.5"/><path d="M1.5 6h13M5 1v3M11 1v3"/>{{else if eq . "grid"}}<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>{{else}}<path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.5" cy="4" r=".5"/><circle cx="2.5" cy="8" r=".5"/><circle cx="2.5" cy="12" r=".5"/>{{end}}</svg>{{end}}
+{{define "back-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>{{end}}
+{{define "today-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></svg>{{end}}
+{{define "next-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>{{end}}
+{{define "out-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M13 3 7 9M11 9.5V13H3V5h3.5"/></svg>{{end}}
+{{/* copy is an identifier drawn whole to select, cut short with an ellipsis
+   to fit, and copied on click where page.js runs. */}}
+{{define "copy"}}<span class="copy" data-copy="{{.}}" title="{{.}}" role="button" tabindex="0" aria-label="Copy {{.}}"><code>{{.}}</code>{{template "copy-icon"}}</span>{{end}}
+{{/* id is an identifier for a machine, not a reader (a session, a locator,
+   a hash): its last eight characters, the whole value copied on click, the
+   copy icon a tick for a moment after. DOI and citation stay whole (copy). */}}
+{{define "id"}}<span class="copy id" data-copy="{{.}}" title="{{.}}" role="button" tabindex="0" aria-label="Copy {{.}}"><code>{{idTail .}}</code>{{template "copy-icon"}}<svg class="icon icon-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>{{end}}
+{{/* publication is a feed's one badge, its publisher's icon and its name,
+   wherever it is drawn; a caller not inside a link or label links it to
+   the feeds listing filtered by it. */}}
+{{define "publication"}}<span class="publication">{{with .Icon}}{{template "site-icon" .}}{{end}}{{.Label}}</span>{{end}}
+{{/* provenance is a meeting's receipt as cards in its aside: the record's
+   claims, a reader's corrections, the captures kept, then the correction
+   form. A receipt binds only what custody holds of a capture, each absent
+   fact said as not recorded and none supplied; custody is immutable, so
+   nothing here edits or undoes, and a correction is a later record, an
+   operator's assertion kept apart from the record's measured, derived and
+   inferred claims. A capture the reader may not read is absent here as it
+   is everywhere, neither counted nor named. */}}
+{{define "provenance"}}{{$doc := .Document}}{{$meta := .Document.Metadata}}<section class="card" id="provenance"><h2>Provenance</h2><dl class="receipt">
+<dt>Claim</dt><dd>{{template "known-claim" $meta.Claim}}</dd>
+<dt>Date</dt><dd>{{with $meta.Date}}{{template "date" (moment . $meta.Clock)}} {{template "known-claim" $meta.DateClaim}} <span class="meta">{{with $meta.DateSource}}from {{if eq . "source-provided"}}source{{else if eq . "filename-parsed"}}filename{{else if eq . "operator-asserted"}}a correction{{else}}{{.}}{{end}}{{else}}source not recorded{{end}}</span>{{else}}<span class="meta">No date held</span>{{end}}</dd>
+{{with $meta.Named}}<dt>Named</dt><dd>{{template "named-claim" .}}</dd>
+{{end}}{{if $meta.NeedsTranscript}}<dt>Transcript</dt><dd>{{template "pending" "Pending"}} <span class="meta">A recording is held; its transcript has not arrived.</span></dd>
+{{end}}<dt>Locator</dt><dd>{{template "id" $doc.Locator}}</dd></dl></section>
+{{with .Overrides}}<section class="card" id="overrides"><h2>Corrections by a reader{{with .InForce}} <span class="pill pill-warn"><span class="num">{{len .}}</span> in force</span>{{end}}</h2><p class="meta">Each is an {{template "claim" "asserted"}}, recorded by a person: never read from a source, computed or inferred, and it changes no capture.</p>
+{{if .Unread}}{{template "error" "The overrides in force could not be read."}}{{else}}{{with .InForce}}<ul class="corrections">{{range .}}<li>{{template "claim" "asserted"}} <b>{{.Kind}}{{if .Date}} {{template "date" (moment .Date .Time)}}{{end}}</b> {{template "id" .Hash}}{{with .Reason}} Reason: {{.}}{{end}}{{with .AssertedBy}} · by {{.}}{{end}}{{with .Revokes}} · revokes <code>{{.}}</code>{{end}}</li>{{end}}</ul>{{else}}{{template "empty" "None in force."}}{{end}}{{end}}</section>
+{{end}}<section class="card" id="kept"><h2>Captures kept as received{{with .Kept}} · <span class="num">{{len .}}</span>{{end}}</h2>
+{{with .Kept}}<ol class="receipts">{{range .}}<li><dl class="receipt">
+<dt>Kind</dt><dd>{{with .Kind}}{{.}}{{else}}<span class="meta">not recorded</span>{{end}}</dd>
+<dt>Source</dt><dd>{{with .Source}}<span class="chip">{{template "source-icon" .}}{{$.Label .}}</span>{{else}}<span class="meta">not recorded</span>{{end}}</dd>
+<dt>Captured</dt><dd>{{if .CapturedAt.IsZero}}<span class="meta">not recorded</span>{{else}}{{template "date" (moment .CapturedAt)}}{{end}}</dd>
+<dt>Content hash</dt><dd>{{template "id" .ContentHash}}</dd></dl>
+<p class="receipt-links"><a class="action" href="view?key={{.Key}}&amp;locator={{$doc.Locator}}">{{template "file-icon"}}View</a><a class="action" href="download?key={{.Key}}">{{template "download-icon"}}Download</a></p></li>
+{{end}}</ol>
+{{else}}{{if not $meta.Inputs}}{{template "empty" "This record names no capture it was assembled from."}}{{else if .HeldRead}}{{template "empty" "No capture you may read is held for this record."}}{{else}}{{template "error" "Which captures are held was not read here."}}{{end}}
+{{end}}</section>
+{{end}}
+{{/* known-claim draws a claim only as one of the three kinds there are; any
+   other value, an empty one included, is said as unknown in words and drawn
+   with no mark, rather than as a mark with no word. */}}
+{{define "named-claim"}}{{if eq .Claim "inferred"}}{{template "claim" "inferred"}}<span class="meta">proposed by {{.Model}}, confirmed by the filer</span>{{else}}<span class="claim claim-asserted"><span class="claim-glyph" aria-hidden="true"></span>filer's assertion</span>{{end}}{{end}}
+{{define "known-claim"}}{{if eq (print .) "measured" "derived" "inferred"}}{{template "claim" .}}{{else}}<span class="meta">claim unknown</span>{{end}}{{end}}
+{{/* An action's glyphs, none drawn twice in one group: a held file to open,
+   to download, selecting it, a session's resume command, and hiding it. */}}
+{{define "select-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5.5 8 2 2 3-4"/></svg>{{end}}
+{{define "file-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5L9 1.5zM9 1.5V5h3.5"/></svg>{{end}}
+{{define "file-down-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5L9 1.5zM8 7.5v4.5M6 10l2 2 2-2"/></svg>{{end}}
+{{define "share-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.25"/><path d="M1.75 13.5c.6-2.3 2.2-3.5 4.25-3.5s3.65 1.2 4.25 3.5"/><path d="M10.75 3.5a2.25 2.25 0 0 1 0 4.25M12.25 10.25c1 .6 1.7 1.7 2 3.25"/></svg>{{end}}
+{{define "terminal-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m4.5 6 2 2-2 2M8.5 10.5h3"/></svg>{{end}}
+{{define "refetch-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.5H11"/></svg>{{end}}
+{{define "hide-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.75"/><path d="m2.5 13.5 11-11"/></svg>{{end}}
+{{define "download-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>{{end}}
+{{define "copy-icon"}}<svg class="icon icon-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg>{{end}}
+{{/* person is one of a meeting's people as a tag, a link to their meetings
+   only where the attendee list holds them, the one list a filter reads. */}}
+{{define "person"}}<a class="person ev-{{.Evidence}}" style="--who:{{speakerColour .Label}}" href="meetings?participant={{or .Participant .Label}}" title="{{.Says}}"><span class="vh">{{.Says}}: </span>{{.Label}}</a>{{end}}
+{{/* here is a section's title, the back link's word for where it goes. */}}
+{{/* row is every listing's one row, whatever its kind: one line, the whole
+   of it the link, a mark at its start, the title exactly as held, one faint
+   fact the record states (RowMeta) and the day it is ordered by, in one
+   right-hand column. A meeting serve --excluded shows says so in words. */}}
+{{define "row"}}<li><a class="row" href="{{.Href}}"{{if .Open}} aria-current="true"{{end}}>{{if .Lead}}{{with .Brand}}<span class="row-lead" title="{{$.MarkTitle}}">{{template "agent-icon" .}}</span>{{else}}<span class="row-lead" title="{{.Glyph}}">{{template "glyph" .Glyph}}</span>{{end}}{{end}}<span class="row-title">{{with .RowHeading}}{{.}}{{else}}<span class="untitled">No title held</span>{{end}}</span>{{with .Excluded}}{{template "excluded" .}}{{end}}{{with .PublicationBadge}}<span class="row-meta">{{template "publication" .}}</span>{{else}}{{with .RowPeople}}<span class="row-meta row-count" title="{{.}} attendee{{if ne . 1}}s{{end}}">{{template "people-icon"}}<span class="num">{{.}}</span></span>{{else}}{{with .RowMeta}}<span class="row-meta{{if $.Session}} row-count{{end}}">{{.}}</span>{{end}}{{end}}{{end}}<span class="row-date">{{with .RowDate}}{{template "date" (moment .)}}{{else}}undated{{end}}</span></a><input class="pick" type="checkbox" value="{{.Locator}}" aria-label="Select {{with .Title}}{{.}}{{else}}untitled item{{end}}"></li>{{end}}
+{{/* agent-icon is a harness maker's mark: OpenAI's knot for Codex, Anthropic's spark for Claude Code. */}}
+{{define "agent-icon"}}{{if eq . "openai"}}<svg class="icon icon-openai" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.52 2.9A5.98 5.98 0 0 0 13.26 24a6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.75-7.07zm-9.02 12.61a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.79.79 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5zm-9.66-4.13a4.47 4.47 0 0 1-.53-3.01l.14.09 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.08.08 0 0 1-.03.06L9.74 19.95a4.5 4.5 0 0 1-6.14-1.65zM2.34 7.9a4.49 4.49 0 0 1 2.37-1.97v5.67a.77.77 0 0 0 .39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.87zm16.6 3.86L13.1 8.36l2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.68a.79.79 0 0 0-.4-.67zm2.01-3.02-.14-.09-4.77-2.78a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66zM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08L8.7 5.46a.79.79 0 0 0-.39.68zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5z"/></svg>{{else if eq . "anthropic"}}<svg class="icon icon-anthropic" viewBox="0 0 16 16" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"/></svg>{{end}}{{end}}
+{{define "turn-head"}}<span class="turn-who">{{with .Brand}}{{template "agent-icon" .}}{{end}}{{.Who}}</span>{{with .Stamp}}<time datetime="{{.}}" title="{{(moment .).Full}}">{{end}}{{.Clock}}{{if .Stamp}}</time>{{end}}{{end}}
+{{define "turn"}}<li class="turn turn-{{.Class}}{{if .More}} turn-more{{end}}"{{if .Picked}} id="picked"{{end}}>{{if .Folded}}<details><summary class="turn-head">{{template "turn-head" .}}</summary>{{range .Parts}}<details class="turn-part"><summary class="turn-head">{{template "turn-head" .}}</summary><div class="prose">{{.HTML}}</div></details>{{else}}<div class="prose">{{.HTML}}</div>{{end}}</details>{{else if .More}}{{with .Stamp}}<time class="turn-at" datetime="{{.}}" title="{{(moment .).Full}}">{{$.Clock}}</time>{{end}}{{with .HTML}}<div class="prose">{{.}}</div>{{end}}{{with .Calls}}<details class="turn-calls"><summary>{{len .}} tool call{{if ne (len .) 1}}s{{end}}</summary><ul>{{range .}}<li><code>{{.Name}}</code> {{.Summary}}</li>{{end}}</ul></details>{{end}}{{else}}<div class="turn-head">{{template "turn-head" .}}</div>{{with .HTML}}<div class="prose">{{.}}</div>{{end}}{{with .Calls}}<details class="turn-calls"><summary>{{len .}} tool call{{if ne (len .) 1}}s{{end}}</summary><ul>{{range .}}<li><code>{{.Name}}</code> {{.Summary}}</li>{{end}}</ul></details>{{end}}{{end}}</li>
+{{end}}{{define "site-icon"}}<img class="favicon" src="icon?host={{.}}" alt="" width="16" height="16">{{end}}
+{{/* excluded: a meeting serve --excluded shows that every other reader is
+   not shown, its tag in words and the exclude's reason on hover. */}}
+{{define "excluded"}}<span class="pill pill-warn" title="{{.Reason}}">{{.Tag}}</span>{{end}}
+{{/* search is the listing lane's one line: free words search what the
+   listing holds, field tokens narrow it, each narrowing a chip beside it that
+   links to the listing without it. It is sent to the listing it is drawn in,
+   that listing's state riding along hidden, so a search keeps its scope and
+   its lane. The mode is the toggle at the line's end, a submit button whose
+   value is the other mode, pressed while searching by meaning; the hidden
+   mode after it carries the current one when Enter sends the line, which the
+   first button, a hidden Search, answers. The ? after it is the syntax.
+   data-palette and data-fields are page.js's palette's, inert without it. */}}
+{{define "search"}}<form action="{{.ListPath}}" method="get" class="search" role="search"><div class="ask"><button class="search-submit" aria-label="Search" title="Search">{{template "search-icon"}}</button><input name="query" value="{{.Query}}" placeholder="Search" aria-label="Search this listing" data-palette="{{.PaletteDiscovery}}" data-fields="{{.PaletteFields}}"><button class="mode-toggle" name="mode" value="{{if eq .Mode "meaning"}}exact{{else}}meaning{{end}}" aria-pressed="{{if eq .Mode "meaning"}}true{{else}}false{{end}}" aria-label="Search by meaning" title="{{if eq .Mode "meaning"}}Searching by meaning, inferred by a model: press for exact words{{else}}Searching exact words: press to search by meaning{{end}}">{{template "meaning-icon"}}</button></div><input type="hidden" name="mode" value="{{.Mode}}">{{range .SearchKeeps}}<input type="hidden" name="{{index . 0}}" value="{{index . 1}}">{{end}}</form>{{end}}
+{{define "search-icon"}}<svg class="icon search-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>{{end}}
+{{define "meaning-icon"}}<svg class="icon icon-meaning" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 6.5c1.4-1.3 2.7-1.3 4 0s2.6 1.3 4 0 2.6-1.3 3 0M2.5 10.5c1.4-1.3 2.7-1.3 4 0s2.6 1.3 4 0 2.6-1.3 3 0"/></svg>{{end}}
+{{/* syntax-help is the line's fields, one example each, from the parser's
+   own list: a ? opening a popover, a details element, so it opens without
+   the script. */}}
+{{define "syntax-help"}}<details class="syntax"><summary class="tool" aria-label="Query syntax" title="Query syntax">?</summary><div class="popover"><dl>{{range .}}<dt><code>{{.Example}}</code></dt><dd>{{.Says}}</dd>{{end}}<dt><code>words "a phrase"</code></dt><dd>free text, searched; a minus before a field excludes it</dd></dl></div></details>{{end}}
+{{/* filter-menu is the Filter menu (menus.go): a native details, so it
+   opens without script, each property a details of its values, each value a
+   link toggling it; display-menu the Display menu's orders and groupings,
+   each a link; chips one per active property, its × the listing without it. */}}
+{{define "filter-menu"}}{{with .Facets}}<details class="menu"><summary class="menu-button" aria-haspopup="menu" title="Filter">{{template "filter-icon"}}<span class="vh">Filter</span>{{with $.FilterCount}} <span class="num">{{.}}</span>{{end}}</summary><div class="popover menu-panel" role="menu">{{range .}}<details class="menu-prop"{{if .On}} open{{end}}><summary class="menu-item"><span class="menu-word">{{.Word}}{{if .Inferred}} {{template "claim" "inferred"}}{{end}}</span>{{with .On}}<span class="num">{{.}}</span>{{end}}{{template "next-icon"}}</summary><ul>{{range .Values}}<li><a class="menu-item" role="menuitemcheckbox" aria-checked="{{.On}}" href="{{.Href}}"><span class="menu-tick" aria-hidden="true"></span>{{with .Topic}}{{if .Icon}}<span class="topic-icon topic-{{.Colour}}" aria-hidden="true">{{.Icon}}</span>{{end}}{{end}}<span class="menu-word">{{with .Badge}}{{template "publication" .}}{{else}}{{.Word}}{{end}}</span><span class="num">{{.Count}}</span></a></li>{{end}}</ul></details>{{end}}</div></details>{{end}}{{end}}
+{{define "display-menu"}}{{with .Display}}<details class="menu"><summary class="menu-button" aria-haspopup="menu" title="Display">{{template "display-icon"}}<span class="vh">Display</span></summary><div class="popover menu-panel" role="menu">{{with .Orders}}<p class="menu-head">Ordering</p><ul>{{range .}}<li><a class="menu-item" role="menuitemradio" aria-checked="{{.On}}" href="{{.Href}}"><span class="menu-tick" aria-hidden="true"></span><span class="menu-word">{{.Word}}</span></a></li>{{end}}</ul>{{end}}{{with .Groups}}<p class="menu-head">Grouping</p><ul>{{range .}}<li><a class="menu-item" role="menuitemradio" aria-checked="{{.On}}" href="{{.Href}}"><span class="menu-tick" aria-hidden="true"></span><span class="menu-word">{{.Word}}</span></a></li>{{end}}</ul>{{end}}</div></details>{{end}}{{end}}
+{{define "chips"}}{{with .Chips}}<ul class="filter-chips" aria-label="Filters">{{range .}}<li class="filter-chip"><span class="chip-word">{{.Word}}{{if .Inferred}} {{template "claim" "inferred"}}{{end}}</span><span class="chip-values">{{.Values}}</span><a class="chip-clear" href="{{.Href}}" aria-label="Clear the {{.Word}} filter" title="Clear">×</a></li>{{end}}</ul>{{end}}{{end}}
+{{define "filter-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>{{end}}
+{{define "display-icon"}}<svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7"/><circle cx="11" cy="4.5" r="1.5"/><circle cx="5" cy="11.5" r="1.5"/></svg>{{end}}
+{{/* The meetings drawn as a listing: its steps in the lane's head, the
+   agenda (a month's or a week's) as its rows, and the grid, where asked or a
+   week is drawn, beside it while no meeting is open. */}}
+{{define "cal-steps"}}<div class="steps"><a class="step" href="{{.Prev}}" aria-label="Previous {{.Unit}}">{{template "back-icon"}}</a>{{with .Today}}<a class="step" href="{{.}}" aria-label="Today" title="Today">{{template "today-icon"}}</a>{{end}}<a class="step" href="{{.Next}}" aria-label="Next {{.Unit}}">{{template "next-icon"}}</a><a class="step" href="{{.Switch}}" aria-label="{{.SwitchTo}} view" title="{{.SwitchTo}} view">{{template "view-icon" .SwitchTo}}</a>{{if ne .Unit "week"}}<a class="step" href="{{.Present}}" aria-label="{{.PresentAs}}" title="{{.PresentAs}}">{{template "view-icon" .PresentAs}}</a>{{end}}</div>{{end}}
+{{define "cal-agenda"}}{{with .Quarantined}}<section class="quarantine"><h3>Quarantined · <span class="num">{{len .}}</span></h3><span>No date could be established, so these are never placed on one.</span><div>{{range .}}<a href="{{.Href}}">{{with .Title}}{{.}}{{else}}Untitled meeting{{end}}{{with .People}}<span class="row-count" title="{{.}} attendee{{if ne . 1}}s{{end}}">{{template "people-icon"}}<span class="num">{{.}}</span></span>{{end}}{{with .Named}} · {{.}} named by the filer{{end}}{{with .Origin}} · {{.}}{{end}}</a>{{end}}</div></section>
+{{end}}
+<div class="cal-agenda">{{range .Agenda}}<div class="agenda-day{{if .Today}} today{{end}}"><h2><time datetime="{{.Date}}">{{.Weekday}}, {{.Month}} {{.Day}}</time></h2><ul class="list">{{range .Events}}{{template "event-row" .}}{{end}}</ul></div>
+{{else}}<p class="row-state row-empty">No meeting you may read is dated in {{.Label}}. That is not proof none was held.</p>{{end}}</div>{{end}}
+{{define "cal-grid"}}<div class="card cal{{if ne .Unit "week"}} cal-month{{end}}"><div class="cal-grid">{{if ne .Unit "week"}}<span class="dow">Mon</span><span class="dow">Tue</span><span class="dow">Wed</span><span class="dow">Thu</span><span class="dow">Fri</span><span class="dow">Sat</span><span class="dow">Sun</span>{{end}}
+{{range $w, $week := .Weeks}}{{range $i, $day := $week}}<div class="day{{if not .InMonth}} out{{end}}{{if .Today}} today{{end}}"><div class="day-head">{{if eq $.Unit "week"}}<span class="dow">{{if eq $i 0}}Mon{{else if eq $i 1}}Tue{{else if eq $i 2}}Wed{{else if eq $i 3}}Thu{{else if eq $i 4}}Fri{{else if eq $i 5}}Sat{{else}}Sun{{end}}</span>{{end}}<span class="day-num num">{{.Day}}</span></div><div class="day-events">{{range .Events}}{{template "event" .}}{{end}}</div></div>{{end}}
+{{end}}</div></div>{{end}}
+{{/* event-row is an agenda meeting drawn as the one row: its title, what it awaits, its attendees counted short, its time. The Meetings tab already says its kind, so it draws no mark. */}}
+{{define "event-row"}}<li><a class="row{{with .Kind}} event-{{.}}{{end}}" href="{{.Href}}"{{if .Open}} aria-current="true"{{end}}><span class="row-title">{{with .Title}}{{.}}{{else}}<span class="untitled">Untitled meeting</span>{{end}}</span>{{if eq .Kind "pending"}}{{template "pending" "Needs transcript"}}{{end}}{{with .Excluded}}{{template "excluded" .}}{{end}}{{if eq .Kind "derived"}}{{template "claim" .Kind}}{{end}}{{with .People}}<span class="row-meta row-count" title="{{.}} attendee{{if ne . 1}}s{{end}}">{{template "people-icon"}}<span class="num">{{.}}</span></span>{{else}}{{with .Named}}<span class="row-meta"><span class="num">{{.}}</span> named by the filer</span>{{end}}{{end}}<span class="row-date">{{if .Time}}{{if .Approximate}}~{{end}}{{.Time}}{{else}}date only{{end}}</span></a><input class="pick" type="checkbox" value="{{.Locator}}" aria-label="Select {{with .Title}}{{.}}{{else}}untitled meeting{{end}}"></li>{{end}}
+{{define "event"}}<a class="event slots{{if not .Time}} event-untimed{{end}}{{with .Kind}} event-{{.}}{{end}}" href="{{.Href}}"><span class="when slot-when">{{if eq .Kind "derived"}}{{template "claim" .Kind}}{{end}}{{if .Time}}<span class="num">{{if .Approximate}}~{{end}}{{.Time}}</span>{{else}}date only{{end}}</span>{{if or .Origin .Sources}}<span class="slot-source">{{with .Origin}}<span class="source-label" title="The origin its transcript's filer recorded">{{template "source-icon" .}}{{.}}</span>{{end}}{{with .Sources}}<span class="event-sources" title="The sources it was assembled from">{{range .}}<span class="source-label" title="{{.}}" aria-label="{{.}}">{{template "source-icon" .}}</span>{{end}}</span>{{end}}</span>{{end}}{{with .Title}}<span class="event-title slot-title">{{.}}</span>{{else}}<span class="event-title slot-title untitled">Untitled meeting</span>{{end}}{{if or (eq .Kind "pending") .Excluded}}<span class="slot-label">{{if eq .Kind "pending"}}{{template "pending" "Needs transcript"}}{{end}}{{with .Excluded}}{{template "excluded" .}}{{end}}</span>{{end}}{{if or .People .Named}}<span class="slot-meta">{{with .People}}<span class="event-people"><span class="num">{{.}}</span> attendee{{if ne . 1}}s{{end}}</span>{{end}}{{with .Named}}<span class="event-people"><span class="num">{{.}}</span> named by the filer</span>{{end}}</span>{{end}}</a>{{end}}
+{{define "main"}}{{if .Math}}<link rel="stylesheet" href="{{.KaTeX}}katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous"><script src="{{.KaTeX}}katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" defer></script>{{end}}<script src="/page.js" defer></script>
+{{template "lanes" .}}
+{{end}}
+{{/* lanes is every page, the front, the meetings and the reviews too: the
+   listing lane, its head, its tool row and its rows, and beside it, where one
+   is (Beside), the reader lane: the open document's words and its record, or
+   with none open the front's summary or the meetings' grid. Each lane
+   scrolls on its own; the URL names the listing's state and the open item,
+   so a reload draws both and Back is the listing. */}}
+{{define "lanes"}}<div class="lanes{{if .Beside}} lanes-beside{{end}}{{if or .Document .Reviewing}} lanes-open{{end}}">
+{{if .FilesMeeting}}<div class="lane-stack">{{end}}<section class="lane lane-list" aria-labelledby="lane-title">{{if not (or .Listing .Front.Calendar)}}<h1 id="lane-title" class="vh">Everything</h1>{{else}}<div class="lane-head"><h1 id="lane-title">{{if .Listing}}{{.Listing.Title}}{{else}}Meetings{{end}}</h1>{{with .Front.Calendar}}<span class="lane-sub cal-label">{{.Label}}</span>{{template "cal-steps" .}}{{else}}{{if not (or .Terms .Meaning)}}{{with .Listing}}<span class="lane-sub lane-sub-count num">{{.Total}}</span>{{end}}{{end}}{{end}}</div>{{end}}
+{{/* The tool row, one line however narrow the lane: the count in words,
+   then the tools, the search and the Filter and Display menus; under it the
+   active filters' chips. The meetings' month or week is the head's. */}}
+<div class="lane-tools"><span class="lane-count">{{if .SearchFailed}}{{else if .Meaning}}{{with .Meaning}}{{if .Consulted}}<span class="num">{{len .Hits}}</span> passages near “{{.Query}}”{{end}}{{end}}{{else if .Terms}}<span class="num">{{len .Hits}}</span> hits for “{{.Terms}}”{{else}}{{with .Listing}}<span class="section-count">{{.Total}}</span> {{if eq .Total 1}}item{{else}}items{{end}}{{end}}{{end}}</span><div class="lane-tool-set">{{template "search" .}}{{template "filter-menu" .}}{{template "display-menu" .}}{{template "syntax-help" .SyntaxHelp}}</div></div>
+{{template "chips" .}}
+<div class="lane-body">{{with .Filter.Refused}}<p class="banner" role="status"><b>Not a filter.</b>{{range .}} {{.}}.{{end}}</p>
+{{end}}{{if .Meaning}}{{template "meaning-hits" .}}{{else if .Terms}}{{template "exact-hits" .}}{{else if .Listing}}{{template "listing" .}}{{else}}{{with .Front.Calendar}}{{template "cal-agenda" .}}
+{{else}}{{with .Front.Recent}}<ul class="list" aria-label="Everything you may read, newest first">{{range .}}{{template "row" ($.Row .)}}{{end}}</ul>
+{{with $.Front.More}}<a class="more" href="{{.}}">More</a>{{end}}
+{{else}}{{template "empty" "Nothing here you may read. An empty page is not proof that nothing exists."}}
+{{end}}{{end}}{{end}}</div></section>
+{{if .FilesMeeting}}<section class="card-apart drop"><h2>Add missing meeting</h2>
+<form action="/transcript" method="post" enctype="multipart/form-data" class="fields"><input type="file" name="transcript" aria-label="A transcript to read: drop it here or choose it" required><button class="control control-primary">Read</button></form></section></div>
+{{end}}{{if .Beside}}<div class="lane-reader">{{if or .Reviewing .Document}}<a class="lane-close chrome" href="{{.CloseHref}}" aria-label="Close" title="Close (Esc)">×</a>{{end}}{{template "reader" .}}</div>{{end}}
+</div>{{end}}
+{{define "meaning-hits"}}{{with .Meaning}}{{if .Consulted}}<p class="banner"><b>Inferred.</b> Found by {{range $i, $m := $.Models}}{{if $i}}, {{end}}<b>{{$m}}</b>{{else}}an embedding model{{end}}: a model's reading of what is near “{{.Query}}”, weighed with your words and listed in the search's own order.</p>
+{{with .Hits}}<ol class="list hits">{{range .}}<li><a class="row" href="{{$.OpenHref .Locator}}"{{if eq .Locator $.Open}} aria-current="true"{{end}}><span class="row-lead" title="{{$.Label .Source}}">{{template "source-icon" .Source}}</span><span class="row-title">{{.HeadingHTML}}</span>{{template "claim" "inferred"}}</a><input class="pick" type="checkbox" value="{{.Locator}}" aria-label="Select {{.Heading}}"><p class="excerpt clamp-2">{{.Passage}}</p></li>
+{{end}}</ol>
+{{else}}{{template "empty" "No passage came near."}}
+{{end}}{{else}}<p class="banner"><b>Meaning search did not run.</b> Nothing was asked of it, so this is not a search that found nothing. <a href="{{$.ModeHref "exact"}}">Search exact words instead</a></p>
+{{end}}{{end}}{{end}}
+{{define "exact-hits"}}{{if .SearchFailed}}{{template "error" "The search could not be read. Nothing was answered, so how many documents match is unknown: this is neither zero hits nor a search that did not run."}}
+{{else}}{{with .Hits}}<ol class="list hits" aria-label="Hits for {{$.Terms}}">{{range .}}<li><a class="row" href="{{$.OpenHref .Locator}}"{{if eq .Locator $.Open}} aria-current="true"{{end}}><span class="row-lead" title="{{$.Label .Source}}">{{template "source-icon" .Source}}</span><span class="row-title">{{.HeadingHTML}}</span></a><input class="pick" type="checkbox" value="{{.Locator}}" aria-label="Select {{.Heading}}"><p class="excerpt clamp-2"><span class="excerpt-from">Source words</span>{{range .Pieces}}{{if .Marked}}<mark>{{.Text}}</mark>{{else}}{{.Text}}{{end}}{{end}}</p></li>
+{{end}}</ol>
+{{else}}{{template "empty" "No document you may read contains these words. That is not proof none does."}}
+{{end}}{{end}}{{end}}
+{{/* reader is the lanes beside the listing: the open document, its words in
+   the content lane with the way back to the listing, its record in the
+   property aside; with none open, the front's summary or the meetings' grid. */}}
+{{define "reader"}}{{if .Reviewing}}{{template "review" .}}{{else}}{{with .Document}}<article class="lane lane-content"><div class="doc-head"><h1>{{if $.Session}}{{.Title}}{{else}}{{with .Entry.RowHeading}}{{.}}{{else}}<span class="untitled">No title held</span>{{end}}{{end}}</h1></div><div class="show-main">
+{{if $.Recording}}{{with $.Recording}}<section class="card player" aria-label="Recording">{{if eq .Kind "audio"}}<audio id="recording" controls preload="metadata" src="media?key={{.Key}}"></audio>{{else}}<video id="recording" controls preload="metadata" src="media?key={{.Key}}"></video>{{end}}{{with .Source}}<span class="player-source" title="Recorded by {{$.Label .}}">{{template "source-icon" .}}<span class="vh">Recorded by {{$.Label .}}</span></span>{{end}}</section>
+{{end}}{{end}}{{with $.SummaryHTML}}<section class="card summary" aria-labelledby="source-summary"><div class="section-head"><h2 id="source-summary">Summary</h2>{{with $.Document.Metadata.SummaryBy}}<span class="summary-source" title="Written by {{$.Label .}}, the source">{{template "source-icon" .}}<span class="vh">Written by {{$.Label .}}, the source</span></span>{{else}}<span class="summary-source" title="Written by the source, which this record does not name">{{template "source-icon" ""}}<span class="vh">Written by the source, which this record does not name</span></span>{{end}}</div><div class="prose">{{.}}</div></section>
+{{end}}{{if .Metadata}}{{with $.Proposals}}<section class="card" id="proposed-issues" aria-labelledby="proposed-issues-head"><div class="section-head"><h2 id="proposed-issues-head">Proposed issues</h2></div>
+{{if .Unread}}{{template "error" "The issues proposed from this meeting could not be read."}}{{else}}{{if .NoTeam}}<p class="meta">No Linear team is configured here ([serve] linear_team), so none is linked.</p>{{end}}
+<ul class="rows proposals">{{range .Items}}<li class="proposal"><span class="row-title">{{.Title}}</span>{{with .Assignee}}<span class="tag assignee" style="color:{{speakerColour .Name}}" title="Assignee as Jamie named them: {{.Said}}">{{.Name}}</span>{{end}}{{with .File}}<a class="action ext" rel="external noopener" target="_blank" href="{{.}}" title="Proposed by Jamie from this meeting, unverified: opens Linear's new-issue form, prefilled; nothing is filed until you create it there">{{template "glyph" "linear"}}Linear</a>{{end}}</li>
+{{end}}</ul>{{end}}</section>
+{{end}}<section class="card"><div class="section-head"><h2>Transcript</h2></div>
+<article class="transcript prose">{{$.Rendered}}</article></section>
+{{else if $.Session}}<section class="card"><div class="section-head"><h2>Conversation</h2></div>
+{{with $.Session.Lead}}<div class="prose meta">{{.}}</div>{{end}}<ol class="conversation">{{range $.Session.Turns}}{{template "turn" .}}{{end}}</ol></section>
+{{else if $.Thread}}<section class="card"><div class="section-head"><h2>Conversation</h2></div>
+<ol class="conversation">{{range $.Thread}}{{template "turn" .}}{{end}}</ol></section>
+{{else}}<article class="card prose">{{$.Rendered}}</article>
+{{end}}</div></article>
+<aside class="lane lane-aside show-side" aria-label="Evidence">
+<section class="actions chrome" aria-label="Actions"><button class="action pick-open" type="button" value="{{.Locator}}" aria-pressed="false" data-key="x" title="Select for a pack (x)">{{template "select-icon"}}<span class="pick-word">Select</span></button><a class="action copy-md" href="/download?locator={{.Locator}}" data-copy="{{.Markdown}}" data-key="m" title="Copy the canonical Markdown (m)">{{template "copy-icon"}}Copy as Markdown</a>{{with $.Versions}}<a class="action copy-prompt" href="/prompt?locator={{$.Document.Locator}}" data-copy-from title="Copy {{if eq . 1}}this meeting's one transcript{{else}}its {{.}} transcripts{{end}} with an instruction to reconcile them, for a model you choose">{{template "copy-icon"}}Copy as prompt</a>{{end}}<a class="action" href="/download?locator={{.Locator}}" download data-key="d" title="Download the canonical Markdown (d)">{{template "download-icon"}}Download markdown</a>{{with .Citation}}{{$c := .}}{{with .File}}<a class="action" href="/view?key={{.}}" title="The {{$c.FileLabel}} cappy holds">{{template "file-icon"}}{{$c.FileLabel}}</a><a class="action" href="/download?key={{.}}" title="Download the {{$c.FileLabel}} cappy holds">{{template "file-down-icon"}}Download {{$c.FileLabel}}</a>{{end}}{{end}}{{with $.Session}}{{with .Resume}}<span class="action" role="button" tabindex="0" data-copy="{{.}}" title="{{.}}">{{template "terminal-icon"}}Copy resume command</span>{{end}}{{end}}{{if $.CanHide}}<form action="/hide" method="post"><input type="hidden" name="item" value="{{$.Document.Locator}}"><button class="action" title="Hide from me">{{template "hide-icon"}}Hide</button></form>{{end}}{{if $.CanRefetch}}<form action="/jamie/refetch" method="post"><input type="hidden" name="meeting" value="{{$.Document.Locator}}"><button class="action" title="Replace cappy's copy with Jamie's current answer, for everyone who reads it">{{template "refetch-icon"}}Fetch again from Jamie</button></form>{{end}}{{if $.CanShare}}<form action="/share" method="post"><input type="hidden" name="item" value="{{$.Document.Locator}}">{{if $.Shared}}<input type="hidden" name="shared" value="0"><button class="action" title="Make this session yours alone again">{{template "share-icon"}}Stop sharing</button>{{else}}<input type="hidden" name="shared" value="1"><button class="action" title="Let everyone on the team open this session">{{template "share-icon"}}Share with team</button>{{end}}</form>{{end}}</section>
+<section class="card"><h2>Record</h2><dl class="metadata">
+{{range $.Properties}}{{if eq .Key "notes"}}{{else if eq .Draw "source"}}<dt>Source</dt><dd>{{with $.Document.Metadata}}{{range .Sources}}<span class="source">{{template "source-icon" .}}{{$.Label .}}</span>{{else}}<span class="source">{{template "source-icon" $.Document.Source}}{{$.Label $.Document.Source}}</span>{{end}}{{with .Origin}} <span class="tag" title="The origin its transcript's filer recorded: a label, granting nothing">{{if eq . "granular"}}Granular{{else}}{{.}}{{end}}</span>{{end}}{{else}}<span class="source">{{template "source-icon" $.Document.Source}}{{$.Label $.Document.Source}}</span>{{end}}</dd>
+{{else}}<dt>{{.Label}}</dt><dd>{{if .Field}}{{with .Field}}{{if .Identifier}}{{template "copy" .Value}}{{else if .People}}{{range $i, $p := .People}}{{if $i}}; {{end}}<a href="/{{$.Here}}?participant={{$p.Href}}">{{$p.Label}}</a>{{end}}{{else if .Facets}}<span class="labels">{{range .Facets}}<a class="tag" href="{{.Href}}">{{.Label}}</a>{{end}}</span>{{else if eq .Name "abstract"}}<div class="abstract">{{.Value}}</div><details class="more"><summary><span class="more-closed">Show more</span><span class="more-open">Show less</span></summary></details>{{else if .Link}}<a class="clamp-1" href="{{.Value}}" title="{{.Value}}">{{.Short}}</a>{{else if .Dated}}{{template "date" (moment .Value)}}{{else}}{{.Value}}{{end}}{{end}}{{else if eq .Draw "state"}}{{with $.Document.Metadata}}{{if .NeedsTranscript}}{{template "pending" "Needs transcript"}}{{end}}{{with .Excluded}}{{template "excluded" .}}{{end}}{{end}}{{else if eq .Draw "meeting-date"}}{{with $.Document.Metadata}}{{template "date" (moment .Date .Clock)}}{{end}}{{else if eq .Draw "attendees"}}{{with $.People}}<ul class="people">{{range .}}<li>{{template "person" .}}</li>{{end}}</ul>{{else}}<span class="meta">Unknown: no list names anybody</span>{{end}}{{with $.Document.Metadata}}{{with .Attribution}}{{with .Unnamed}} <span class="meta">{{.}} unnamed speaker{{if ne . 1}}s{{end}}</span>{{end}}{{end}}{{end}}{{else if eq .Draw "publication"}}{{with $.Publication}}<a href="/feeds?feed={{.Name}}">{{template "publication" .}}</a>{{end}}{{else if eq .Draw "agent"}}{{with $.Session}}{{with .Brand}}{{template "agent-icon" .}}{{end}}{{.Agent}}{{end}}{{else if eq .Draw "session-date"}}{{with $.Session}}{{template "date" (moment .Started)}}{{end}}{{else if eq .Draw "id"}}{{template "id" .Value}}{{else if eq .Draw "copy"}}{{template "copy" .Value}}{{else if eq .Draw "num"}}<span class="num">{{.Value}}</span>{{else if .Href}}<a href="{{.Href}}"{{with .Title}} title="{{.}}"{{end}}>{{.Value}}</a>{{else}}{{.Value}}{{end}}</dd>
+{{end}}{{end}}
+</dl></section>
+{{range $.Properties}}{{if eq .Key "notes"}}{{with .Field.Notes}}<section class="card" aria-labelledby="notes-head"><h2 id="notes-head">Notes</h2><ul class="notes">{{range .}}<li class="prose">{{.}}</li>{{end}}</ul></section>
+{{end}}{{end}}{{end}}{{with .Citation}}{{with .Attachments}}<section class="card" id="annotations"><details class="annotations"><summary>Annotations</summary>{{range .}}<h4>{{with .Title}}{{.}}{{else}}Untitled attachment{{end}}</h4><ul>{{range .Annotations}}{{$a := .}}<li><span class="annotation-type">{{.Type}}</span>{{with .Page}} <span class="num">p. {{.}}</span>{{end}}{{with .Color}} {{with $a.Swatch}}<span class="swatch" style="{{.}}"></span> {{end}}<span class="num">{{.}}</span>{{end}}{{with .Text}}<blockquote>{{.}}</blockquote>{{end}}{{with .Comment}}<p>{{.}}</p>{{end}}</li>{{end}}</ul>{{end}}</details></section>
+{{end}}{{end}}{{with .Metadata}}{{template "provenance" $}}{{end}}{{if .Metadata}}{{with $.Overrides}}<section class="card chrome" id="override-form"><h2>Record a correction</h2>
+<form action="/override" method="post" class="fields"><input type="hidden" name="meeting" value="{{.Meeting}}">
+<label>Kind<select name="kind">{{range .Kinds}}<option value="{{.Name}}">{{.Label}}</option>{{end}}</select></label>
+<fieldset><legend>Its captures</legend>{{range .Inputs}}<label class="pick-capture"><input type="checkbox" name="anchor" value="{{.Hash}}"><span class="tag">{{with .Kind}}{{.}}{{else}}capture{{end}}</span>{{template "id" .Hash}}</label>{{end}}</fieldset>
+{{with .Into}}<label>File under, for link<select name="into"><option value="">none</option>{{range .}}<option value="{{.Locator}}">{{.Label}}</option>{{end}}</select></label>
+{{end}}
+<label>Day, for date<input name="date" type="date" value="{{.Date}}"></label>
+<label>Start, for date, optional<input name="time" type="time"></label>
+{{with .InForce}}<label>Supersedes, or for withdraw takes back<select name="revokes"><option value="">none</option>{{range .}}<option value="{{.Hash}}">{{.Kind}}{{if .Date}} {{(moment .Date .Time).Pretty}}{{end}}{{with .Reason}}: {{.}}{{end}}</option>{{end}}</select></label>
+{{end}}<button class="control control-primary">Review</button></form></section>
+{{end}}{{end}}</aside>
+{{else}}<section class="lane lane-content">{{if $.FrontPage}}{{with $.Summary}}<section id="reading" class="card reading" aria-labelledby="reading-title">
+<div class="section-head"><h2 id="reading-title">Your summary</h2>{{template "claim" "inferred"}}<span class="section-hint">Yours alone</span></div>
+<p class="attribution">Written by a model over documents you may open: a reading of them, not their words, and not any source's own summary.</p>
+<div class="reading-text">{{.Text}}</div>
+<details class="about"><summary>About this reading · <span class="num">{{len .Inputs}}</span> source document{{if ne (len .Inputs) 1}}s{{end}}</summary>
+<p class="inferred">Inferred by a model from <span class="num">{{len .Inputs}}</span> document{{if ne (len .Inputs) 1}}s{{end}} you may open{{if not .GeneratedAt.IsZero}}, generated {{template "date" (moment .GeneratedAt)}}{{end}}. A reading of them, not their words.</p>
+{{with .Inputs}}<p class="inferred">Built from: {{range $i, $e := .}}{{if $i}} · {{end}}<a href="{{$.OpenHref $e.Locator}}">{{$e.Title}}</a>{{end}}</p>{{end}}
+</details>
+</section>{{end}}{{else}}{{with $.Front.Calendar}}{{template "cal-grid" .}}{{end}}{{end}}</section>{{end}}{{end}}{{end}}
+{{/* review is what a review, a write's receipt or a held capture's viewer
+   draws beside the listing in an open document's place: the item in the
+   content lane, what it names in the aside. */}}
+{{define "review"}}{{with .Viewer}}<article class="lane lane-content" aria-labelledby="review-title"><div class="doc-head"><h1 id="review-title">{{.Name}}</h1></div><div class="show-main"><span class="eyebrow">Held capture</span>
+{{if eq .As "audio"}}<audio controls preload="metadata" src="media?key={{.Key}}"></audio>
+{{else if eq .As "video"}}<video controls preload="metadata" src="media?key={{.Key}}"></video>
+{{else if eq .As "pdf"}}<iframe src="media?key={{.Key}}" title="{{.Name}}"></iframe>
+{{else if eq .As "markdown"}}<article class="card">{{.Rendered}}</article>
+{{else if eq .As "text"}}<pre>{{.Text}}</pre>
+{{else if .TooLarge}}{{template "empty" "Too large to draw here; download it."}}
+{{else}}<p class="row-state row-empty">No viewer for {{with .MediaType}}{{.}}{{else}}an unrecorded media type{{end}}; download it.</p>
+{{end}}</div></article>
+<aside class="lane lane-aside show-side" aria-label="Held capture"><section class="actions chrome" aria-label="Actions"><a class="action" href="download?key={{.Key}}">{{template "download-icon"}}Download</a></section>
+<section class="card"><h2>Record</h2><dl class="metadata">{{range .Record}}<dt>{{.Label}}</dt><dd>{{if eq .Draw "source"}}<span class="source">{{template "source-icon" .Value}}{{$.Label .Value}}</span>{{else if eq .Draw "date"}}{{template "date" (moment .Value)}}{{else if eq .Draw "id"}}{{template "id" .Value}}{{else if eq .Draw "num"}}<span class="num">{{.Value}}</span>{{else}}{{.Value}}{{end}}</dd>{{end}}</dl></section></aside>
+{{else}}{{with .Said}}<article class="lane lane-content" aria-labelledby="review-title"><div class="doc-head"><h1 id="review-title">{{if $.Done}}Done{{else}}Not done{{end}}</h1></div><div class="show-main"><section class="card receipt-card" role="{{if $.Done}}status{{else}}alert{{end}}"><span class="eyebrow">{{if $.Done}}Receipt{{else}}Not done{{end}}</span>
+<p class="said{{if $.Done}} said-done{{end}}">{{.}}</p>
+<p class="review-actions"><a class="control control-secondary" href="{{with $.BackTo}}/show?locator={{.}}{{else}}./{{end}}">{{if $.BackTo}}Back to the meeting{{else}}Back to the corpus{{end}}</a></p></section></div></article>
+{{else}}{{with .Transcript}}<article class="lane lane-content" aria-labelledby="review-title"><div class="doc-head"><h1 id="review-title">File {{.Name}}?</h1></div><div class="show-main">
+<section class="card review" aria-labelledby="review-title"><span class="eyebrow">Transcript intake · review</span>
+{{with .Refused}}<p class="said" role="alert">Not filed: {{.}}</p>
+{{end}}<div><h2 class="eyebrow">What it does</h2><p>Takes custody of the file's bytes exactly as uploaded. {{if .Meeting}}The meeting key is read from custody.{{else}}No meeting holds it yet: with no meeting key it is filed as a meeting of its own on the date you confirm, your assertion, and readable only by whoever its attendee list names.{{end}}</p>
+<p class="inferred">Participants, date and origin are inferred by a model{{with .Declined}}, which proposed none: {{.}}{{end}}. Confirm or edit them below.</p></div>
+<form action="/transcript/file" method="post" enctype="multipart/form-data" class="fields">
+<input name="meeting" type="hidden" value="{{.Meeting}}">
+<input name="name" type="hidden" value="{{.Name}}">
+<input name="body" type="hidden" value="{{.Body}}">
+{{with .MeetingThread}}<input name="meeting_thread" type="hidden" value="{{.}}">{{end}}{{with .OrganizerOID}}<input name="organizer_oid" type="hidden" value="{{.}}">{{end}}
+<label>Meeting key<input name="key" value="{{.Key}}"></label>
+<label>Participants, comma-separated<input name="participants" value="{{.Participants}}"></label>
+<label>Date<input name="date" value="{{.Date}}"></label>
+<label>Origin<input name="origin" value="{{.Origin}}"></label>
+<div class="review-actions"><a class="control control-secondary" href="{{if .Meeting}}/show?locator={{.Meeting}}{{else}}./{{end}}">Cancel</a><button class="control control-primary">File transcript</button></div></form></section></div></article>
+<aside class="lane lane-aside show-side" aria-label="Under review"><section class="card"><h2>Record</h2><dl class="metadata review-object"><dt>File</dt><dd>{{.Name}}</dd>{{with .Detected}}<dt>Read as</dt><dd>{{.}}</dd>{{end}}<dt>Meeting</dt><dd>{{with .Meeting}}{{template "id" .}}{{else}}none holds it yet{{end}}</dd></dl></section>
+<section class="card review-unchanged"><h2 class="eyebrow">What it does not change</h2><p>The transcript's words are filed verbatim and never edited. What was proposed is recorded beside the transcript as inferred, never in its record, and a transcript custody already holds is refused, nothing overwritten.</p></section></aside>
+{{else}}{{with .Override}}<article class="lane lane-content" aria-labelledby="review-title"><div class="doc-head"><h1 id="review-title">Record this {{.Kind}} override?</h1></div><div class="show-main">
+<section class="card review" aria-labelledby="review-title"><span class="eyebrow">Operator assertion · review</span>
+{{with .Refused}}<p class="said" role="alert">{{.}}</p>
+{{end}}<div><h2 class="eyebrow">What it does</h2><p class="assertion">{{template "claim" "asserted"}} An override is your assertion, never an inference: it records what you state, and the meetings it touches are rebuilt from custody.</p></div>
+<form action="/override/record" method="post" class="fields">
+<input type="hidden" name="meeting" value="{{.Meeting}}"><input type="hidden" name="kind" value="{{.Kind}}">{{range .Anchors}}<input type="hidden" name="anchor" value="{{.}}">{{end}}<input type="hidden" name="date" value="{{.Date}}"><input type="hidden" name="time" value="{{.Time}}"><input type="hidden" name="reason" value="{{.Reason}}"><input type="hidden" name="revokes" value="{{.Revokes}}">
+<label>Type y to record it<input name="confirm" pattern="y" maxlength="1" autocomplete="off" required autofocus></label>
+<div class="review-actions"><a class="control control-secondary" href="{{if .Meeting}}/show?locator={{.Meeting}}#provenance{{else}}./{{end}}">Cancel</a><button class="control control-primary">Record override</button></div></form></section></div></article>
+<aside class="lane lane-aside show-side" aria-label="Under review"><section class="card"><h2>Record</h2><dl class="metadata review-object"><dt>Kind</dt><dd>{{.Kind}}</dd>{{range .Anchors}}<dt>Capture</dt><dd>{{template "id" .}}</dd>{{end}}{{if .Date}}<dt>Date</dt><dd>{{template "date" (moment .Date .Time)}}</dd>{{end}}{{with .Revokes}}<dt>{{if eq $.Override.Kind "withdraw"}}Withdraws{{else}}Revokes{{end}}</dt><dd>{{template "id" .}}</dd>{{end}}{{with .Reason}}<dt>Reason</dt><dd>{{.}}</dd>{{end}}</dl></section>
+<section class="card review-unchanged"><h2 class="eyebrow">What it does not change</h2><p>Nothing is edited or deleted: every capture stays in custody as received, and a change of mind is a later record.</p></section></aside>
+{{end}}{{end}}{{end}}{{end}}{{end}}
+{{/* listing is one section's rows, newest first or grouped. */}}
+{{define "listing"}}{{with .Listing}}{{if not .Entries}}{{template "empty" "Nothing here you may read."}}
+{{else if .Groups}}<div class="groups">{{range .Groups}}<section><h2>{{.Name}} <span class="num">{{len .Entries}}</span></h2><ul class="list">{{range .Entries}}{{template "row" ($.Row .)}}{{end}}</ul></section>{{end}}</div>
+{{else}}<ul class="list">{{range .Entries}}{{template "row" ($.Row .)}}{{end}}</ul>
+{{end}}{{with .Older}}<p class="older"><a href="{{.}}">Older</a></p>
+{{end}}{{end}}{{end}}

@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "channels": [
+    {"id": "C0INTAKE", "name": "intake", "is_channel": true, "is_private": false, "is_archived": false, "is_member": true},
+    {"id": "C0TRIALS", "name": "trials", "is_channel": true, "is_private": false, "is_archived": false, "is_member": true}
+  ],
+  "response_metadata": {"next_cursor": ""}
+}

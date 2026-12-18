@@ -1,0 +1,125 @@
+[
+    {
+        "key": "K3W7QZ2D",
+        "version": 2171,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/K3W7QZ2D",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/K3W7QZ2D",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "application/json"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "numChildren": 0
+        },
+        "csljson": {
+            "id": "23493360/K3W7QZ2D",
+            "type": "document",
+            "title": "Reading notes"
+        },
+        "data": {
+            "key": "K3W7QZ2D",
+            "version": 2171,
+            "parentItem": "8SYZHBBC",
+            "itemType": "note",
+            "note": "<h1>Reading notes</h1>\n<p>R10 spans <strong>715 230</strong> bacterial genomes; see the <a href=\"https://gtdb.ecogenomic.org\">GTDB site</a>.</p>",
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-10-19T13:55:40Z",
+            "dateModified": "2026-10-30T09:12:44Z"
+        }
+    },
+    {
+        "key": "Q8M2XK4T",
+        "version": 2172,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/Q8M2XK4T",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/Q8M2XK4T",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/FULBD8YN",
+                "type": "application/json"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            }
+        },
+        "csljson": {
+            "id": "23493360/Q8M2XK4T",
+            "type": "document",
+            "title": "species clusters"
+        },
+        "data": {
+            "key": "Q8M2XK4T",
+            "version": 2172,
+            "parentItem": "FULBD8YN",
+            "itemType": "annotation",
+            "annotationType": "underline",
+            "annotationText": "species clusters",
+            "annotationComment": "compare with R9",
+            "annotationColor": "#2ea8e5",
+            "annotationPageLabel": "4",
+            "annotationSortIndex": "00003|000412|00118",
+            "annotationPosition": "{\"pageIndex\":3,\"rects\":[[72.1,118.0,190.4,128.6]]}",
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-10-30T09:14:02Z",
+            "dateModified": "2026-10-30T09:14:02Z"
+        }
+    }
+]

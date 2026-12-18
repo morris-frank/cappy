@@ -1,0 +1,1 @@
+{"error":{"json":{"message":"This endpoint requires a user-scoped API key","code":-32003,"data":{"code":"FORBIDDEN","httpStatus":403,"path":"me/meetings.list"}}}}

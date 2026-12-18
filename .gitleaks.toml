@@ -1,0 +1,56 @@
+# The default rule set, plus one exemption.
+#
+# `mise run check`'s gitleaks scans the working directory rather than the index, because
+# a secret is dangerous the moment it is on disk in the checkout. The one place
+# a secret is *supposed* to be on disk is `.env`, which is how mise loads the
+# Graph client secret `cappy-corpus meetings` needs, and which `.gitignore` excludes —
+# so it cannot reach a commit, which is what the scan exists to prevent. Its
+# mise twin, `mise.local.toml`, is gitignored for the same reason.
+#
+# Without this, `mise run check` fails on every machine configured to run the
+# tool at all, which trains an operator to stop reading the scan.
+#
+# There are two, and the second arrived with a store that holds a real
+# credential: internal/agentrun/adapter/secretstore. Anything else the scan
+# reports is a finding: fix the file, do not add a path here.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "anthropic-oauth-token"
+description = "A Claude subscription's OAuth access or refresh token"
+# The default rules know sk-ant-api03 and sk-ant-admin01 and not the sk-ant-oat01
+# and sk-ant-ort01 a Claude login mints, which is the Anthropic credential an
+# agent session on this machine is most likely to have read. Its length is not
+# published, so the rule asks for the length of an api03 key or more rather
+# than exactly it; the short fixtures under internal/ stay below it.
+regex = '''\b(sk-ant-o(?:at|rt)01-[a-zA-Z0-9_\-]{80,})'''
+entropy = 3
+keywords = ["sk-ant-oat01", "sk-ant-ort01"]
+
+[[allowlists]]
+description = "Local credential files, excluded by .gitignore and never committed"
+paths = ['''^\.env(\.local)?$''', '''^mise\.local\.toml$''']
+
+[[allowlists]]
+description = "The subscription secret store, when its data root is the checkout"
+# internal/agentrun/adapter/secretstore keeps one owner-only JSON file per
+# subscription under <CAPPY_DATA_DIR>/subscriptions/. On a developer box that
+# root defaults to ~/.local/share/mario, which this scan never walks — the
+# exemption is for the operator who points CAPPY_DATA_DIR at the checkout, and
+# whose real Claude token would otherwise fail `mise run check` on every run.
+# `.gitignore` excludes the same directory, so an exempted file cannot reach a
+# commit; that pairing is what makes exempting a credential safe.
+#
+# Measured on gitleaks 8.30.1 rather than assumed: the default `anthropic-api-key`
+# rule matches sk-ant-api03 keys and does NOT match the sk-ant-oat OAuth token
+# this store actually holds. The anthropic-oauth-token rule above learned that
+# shape, which is what made this entry load-bearing; `.gitignore` is still the
+# guard that keeps the file out of a commit.
+#
+# It is anchored at the scan root deliberately and matches no nested path. A
+# fixture at internal/.../testdata/subscriptions/personal.json is therefore
+# still a finding, which is the case worth failing on: a real token committed
+# as test data is the failure a per-name exemption would have hidden.
+paths = ['''^subscriptions/[^/]+\.json$''']

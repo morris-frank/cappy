@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "since": "1763200000000000000-0123456789abcdef",
+  "cursor": "1763203600000000000-fedcba9876543210",
+  "reset": false,
+  "more": true,
+  "next": "1763200000000000000-0123456789abcdef~1763203600000000000-fedcba9876543210~2",
+  "files": [
+    {
+      "path": "library/Soil carbon.md",
+      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+      "data": "YQ==",
+      "source": "zotero",
+      "kind": "pdf",
+      "capturedAt": "2026-11-14T09:30:00Z",
+      "date": "2026-11-01"
+    },
+    {
+      "path": "meetings/2026-11-14 Weekly.md",
+      "digest": "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+      "data": "Yg=="
+    },
+    {
+      "path": "Slack/2026-11-14 general.md",
+      "digest": "sha256:2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+      "data": "Yw==",
+      "source": "slack",
+      "kind": "message",
+      "capturedAt": "2026-11-14T09:30:00Z",
+      "date": "2026-11-14"
+    },
+    {
+      "path": "sessions/2026-11-30 Soil nitrogen 0f9e8d7c.jsonl",
+      "digest": "sha256:18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4",
+      "data": "ZA==",
+      "source": "sessions",
+      "kind": "claude-code",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "date": "2026-11-30"
+    }
+  ],
+  "removed": ["conversations/slack C1 1.2.md", "news/Old item.md"]
+}

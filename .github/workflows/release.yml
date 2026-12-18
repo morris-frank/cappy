@@ -1,0 +1,463 @@
+name: Release
+
+# Three jobs and two hand-offs. release-please reads the conventional commits
+# on main, keeps a release pull request open with the changelog and the next
+# version in it, and — when that pull request merges — cuts the tag. A build
+# matrix then produces one asset per target on that target's own runner, and a
+# third job attaches them together.
+#
+# One version line for the whole repository, tagged `v*`. That is not a
+# concession: every binary here is built from one module and links most of the
+# same tree, so per-binary versions would name bytes that had changed without
+# the version moving. See AGENTS.md's "Releases" section.
+#
+# Nothing about the deployment's infrastructure is written here: it is the
+# repository's Actions variables, read as vars.NAME. ENTRA_TENANT,
+# ENTRA_AUDIENCE, HOSTED_WORKER_URL and HOSTED_CORPUS_URL are stamped into
+# cappy with -X beside main.version, the build failing first when
+# any is empty; RELEASE_GCP_PROJECT, RELEASE_WIF_PROVIDER,
+# RELEASE_SERVICE_ACCOUNT, RELEASE_SHARE_BUCKET and RELEASE_SHARE_HOST are the
+# share host the attach job publishes to, RELEASE_DIST_BUCKET its private
+# mirror. The GCP_* variables are the image deploy's and stale here; never
+# read them.
+
+on:
+  push:
+    branches: [main]
+  # The recovery lever. A tag that was cut without its binaries — because the
+  # hand-off below failed, which is exactly what happened to v0.1.0 — cannot be
+  # fixed by re-running the release: release-please finds the release already
+  # made and reports nothing released, so the build job skips again. Naming the
+  # tag here builds and attaches to it directly, and re-running is safe because
+  # the upload clobbers.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Attach binaries to this existing tag. Leave empty otherwise."
+        required: false
+        type: string
+
+# Every other workflow here is contents: read. This one is the exception and it
+# is the exception deliberately: release-please has to push tags, create
+# releases, and open and update a pull request. Nothing else in the repository
+# holds write authority, so this file is the whole of the blast radius.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # A manual run naming a tag is attaching binaries to a release that already
+    # exists, and re-reading main's commits at that point would be noise.
+    if: inputs.tag == ''
+    outputs:
+      # Two spellings for the same fact, because guessing one of them cost a
+      # release. release-please prefixes its manifest outputs with the package
+      # path, so a root package is "." — but it also publishes the unprefixed
+      # names, and only the unprefixed ones proved to be set for v0.1.0. Both
+      # are read so that neither spelling changing silently skips the build,
+      # and the step below prints what was actually set so the next surprise
+      # is diagnosable rather than invisible.
+      released: ${{ steps.release.outputs.releases_created || steps.release.outputs['.--release_created'] }}
+      tag: ${{ steps.release.outputs.tag_name || steps.release.outputs['.--tag_name'] }}
+    steps:
+      - name: Compute the release
+        id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # The identity that opens the release pull request, and the reason
+          # CI has ever run on one. With the default GITHUB_TOKEN the pull
+          # request is opened by `github-actions[bot]`, which is not a
+          # collaborator here, so Actions holds every run it opens for manual
+          # approval: 60 of the 65 runs that branch has produced created zero
+          # jobs. The measurement and the two states it produces are at the
+          # trigger block in ci.yml. A PAT or GitHub App installation token
+          # held as RELEASE_PLEASE_TOKEN opens the pull request as an identity
+          # whose runs are not gated, and that is the whole fix.
+          #
+          # The fallback is deliberate and it is not a silent one: with the
+          # secret unset this is exactly the behaviour of the last 65 runs —
+          # releases still cut, and CI still never runs on the release pull
+          # request. Failing the release instead would trade a check that has
+          # never run for the thing that ships the binaries.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+
+      # A wrong output key reads as "nothing was released", which is also what
+      # a quiet push looks like. This is the line that tells the two apart.
+      #
+      # The JSON reaches the shell through env: rather than through the run:
+      # body, and that is the whole point: an expression interpolated into a
+      # run: script is substituted into the source before bash parses it, so
+      # release-please's pull request body — which quotes the commit subjects
+      # from main — becomes shell syntax. It already did. Run 35084672644 on
+      # 4799b4b died with `line 5: syntax error near unexpected token '('`:
+      # an apostrophe in one subject — "a lane branch's slash" — closed the
+      # single-quoted word this echo used to sit in, and the parentheses of
+      # the next subject's conventional-commit scope then reached bash as
+      # syntax. Both halves are ordinary here, so this was never unlikely.
+      # Through env: the value is bytes in the environment that bash
+      # never parses, so what somebody wrote in a commit subject cannot become
+      # a command in the one workflow here holding contents: write.
+      - name: Report what release-please decided
+        env:
+          RELEASE_OUTPUTS: ${{ toJSON(steps.release.outputs) }}
+        run: echo "$RELEASE_OUTPUTS"
+
+
+  binaries:
+    # Only when something was actually tagged. A push to main that released
+    # nothing — most of them — stops here.
+    needs: release-please
+    # always(), because a manual run skips release-please entirely and a job
+    # that merely needs a skipped job would skip with it.
+    if: always() && (needs.release-please.outputs.released == 'true' || inputs.tag != '')
+    # One runner per target, each building its own platform natively. It was
+    # one Linux runner cross-compiling both, and that cost the darwin asset the
+    # hardware it exists for: the desk's adapters — the hotkey, the recorder,
+    # the menu bar — are `darwin && cgo`, a darwin binary built on Linux has
+    # CGO_ENABLED=0 forced on it, and the released asset linked the stubs.
+    # Worse than a wrong message — a stub answers exactly as the real adapter
+    # does for an absent device, so on the one platform where the device
+    # exists, the desk told an operator it was missing from a build that could
+    # never have seen it. Nothing reported it: `go build` succeeded and the
+    # asset ran.
+    #
+    # CGO_ENABLED is per target rather than one setting for the workflow,
+    # because the two targets want opposite answers. darwin/arm64 built on
+    # macOS links that platform's own libSystem and the frameworks beside it,
+    # so cgo costs the asset nothing. linux/amd64 stays at 0 deliberately:
+    # enabling it on the Linux runner would dynamically link that asset against
+    # the runner's glibc, which is how a released binary stops running on the
+    # machines that were downloading it.
+    strategy:
+      # Both legs run out. Cancelling the survivor on the first failure would
+      # change nothing about what gets published — the attach job below needs
+      # the whole matrix — and would throw away the log that says whether the
+      # other target was fine.
+      fail-fast: false
+      matrix:
+        include:
+          - runner: blacksmith-6vcpu-macos-15
+            goos: darwin
+            goarch: arm64
+            cgo: "1"
+          - runner: blacksmith-4vcpu-ubuntu-2404
+            goos: linux
+            goarch: amd64
+            cgo: "0"
+    runs-on: ${{ matrix.runner }}
+    # Neither leg publishes anything. The write authority is the attach job's.
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install locked toolchain
+        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          cache: true
+      - name: Download Go modules without changing dependency intent
+        run: go mod download
+
+      # An unstamped value builds a cappy that reaches nothing with nothing
+      # set, exit 4 naming the variable; a release is never that build.
+      - name: The stamped values must be set
+        env:
+          ENTRA_TENANT: ${{ vars.ENTRA_TENANT }}
+          ENTRA_AUDIENCE: ${{ vars.ENTRA_AUDIENCE }}
+          HOSTED_WORKER_URL: ${{ vars.HOSTED_WORKER_URL }}
+          HOSTED_CORPUS_URL: ${{ vars.HOSTED_CORPUS_URL }}
+        run: |
+          for name in ENTRA_TENANT ENTRA_AUDIENCE HOSTED_WORKER_URL HOSTED_CORPUS_URL; do
+            [ -n "${!name}" ] || { echo "the Actions variable $name is empty: nothing to stamp" >&2; exit 1; }
+          done
+
+      # Built here rather than reusing `mise run build`, because a release
+      # binary is stamped and a development one is not: -X main.version is the
+      # only difference, and it is the difference between `cappy --version`
+      # answering "dev" and answering something a dev can report.
+      #
+      # cappy is attached for every target: it is the desk client a dev
+      # installs, and it holds no credential. cappy-worker is attached for no
+      # target: no workstation runs it (the operator's 2026-10-31 decision), and
+      # the worker VM's is `mise run deploy`'s, from the operator's checkout.
+      # cappy-corpus is deployed as an image whose digest already identifies it.
+      - name: Build cappy for ${{ matrix.goos }}/${{ matrix.goarch }}
+        env:
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+          CGO_ENABLED: ${{ matrix.cgo }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          # macos-latest's SDK otherwise stamps its own release as the minimum,
+          # and Finder refuses the app on any older Mac. The menu bar's newer
+          # calls are @available-guarded.
+          CGO_CFLAGS: -O2 -g -mmacosx-version-min=13.0
+          CGO_LDFLAGS: -mmacosx-version-min=13.0
+          ENTRA_TENANT: ${{ vars.ENTRA_TENANT }}
+          ENTRA_AUDIENCE: ${{ vars.ENTRA_AUDIENCE }}
+          HOSTED_WORKER_URL: ${{ vars.HOSTED_WORKER_URL }}
+          HOSTED_CORPUS_URL: ${{ vars.HOSTED_CORPUS_URL }}
+        run: |
+          mkdir -p dist
+          # -s -w alongside the stamp: a third of a Go binary is a symbol table
+          # and DWARF, and nothing downstream of a release asset reads either.
+          # Panic tracebacks come from pclntab, which -s -w retains, so function
+          # names and line numbers survive in a crash report from a machine that
+          # is not this one.
+          go build -trimpath \
+            -ldflags "-s -w -X main.version=${TAG#v} -X main.defaultEntraTenant=$ENTRA_TENANT -X main.defaultEntraAudience=$ENTRA_AUDIENCE -X main.hostedWorker=$HOSTED_WORKER_URL -X main.hostedCorpus=$HOSTED_CORPUS_URL" \
+            -o "dist/cappy-${GOOS}-${GOARCH}" ./cmd/cappy
+
+      # The gap this matrix exists to close is invisible everywhere else: a
+      # build with no hotkey in it compiles, runs, and reports none. `otool -L` is where the two builds differ — the cgo adapters
+      # name their frameworks, and the stubs link nothing but libSystem,
+      # CoreFoundation, Security and libresolv — so the asset is asked before
+      # anybody downloads it. Measured on 2026-09-13 against both builds of
+      # this same commit; the grep is absent from the CGO_ENABLED=0 one.
+      #
+      # It is several frameworks and not one, because each is a way for this
+      # asset to be a working binary that can never reach the desk it was
+      # built for. Carbon is the desk hotkeys, whose stub answers
+      # ErrNoHotkey exactly as an already-taken chord does. Every one of
+      # those is a sentence an operator would read as a fact about their desk
+      # rather than about this build, which is why each is asserted rather
+      # than left to be discovered. AppKit is the menu bar.
+      # ApplicationServices went with select-to-explain, a drop on the icon
+      # (AppKit) its replacement.
+      # UserNotifications is Cappy.app's notification centre, whose stub falls
+      # back to osascript exactly as an unbundled cappy does. CoreMIDI went
+      # with the Launchpad, to morris-frank/launchpad-status-grid.
+      - name: The darwin asset must carry the real hardware adapters
+        if: matrix.goos == 'darwin'
+        run: |
+          for framework in Carbon AppKit UserNotifications; do
+            otool -L "dist/cappy-darwin-arm64" | grep -q "$framework.framework" || {
+              echo "cappy-darwin-arm64 links no $framework.framework: this build stubbed it" >&2
+              exit 1
+            }
+          done
+
+      # The linux asset is cappy with cgo off: the desk's adapters are stubs
+      # there, and nothing is linked dynamically. ldd on the runner that built
+      # it, by the same script `mise run check` runs over the worker.
+      - name: The linux asset must link nothing dynamically
+        if: matrix.goos == 'linux'
+        run: bash scripts/check-static.sh "dist/cappy-linux-amd64"
+
+      # Cappy.app: the notification centre and every TCC grant are keyed by a
+      # bundle identity, and a bare binary has none. Developer ID signing and
+      # notarisation each run only when their secrets are present, and each
+      # says in one line when it is skipped: the release still ships, signed
+      # ad hoc (scripts/bundle.sh's header says what that costs), until the
+      # operator adds them. A secret present but wrong fails the leg, since a
+      # half-configured identity is a mistake and not a choice.
+      - name: Import the Developer ID certificate
+        id: identity
+        if: matrix.goos == 'darwin'
+        env:
+          P12: ${{ secrets.APPLE_DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$P12" ] || [ -z "$P12_PASSWORD" ] || [ -z "$TEAM_ID" ]; then
+            echo "Developer ID signing skipped: APPLE_DEVELOPER_ID_P12, APPLE_DEVELOPER_ID_P12_PASSWORD and APPLE_TEAM_ID are not all set; Cappy.app is signed ad hoc"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(openssl rand -hex 16)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          umask 077
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/id.p12"
+          security import "$RUNNER_TEMP/id.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          # codesign --keychain still resolves the identity through the user
+          # search list, so without this it says "no identity found".
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          # Signed by hash, after asking the keychain for the team's own
+          # Developer ID Application identity, so a certificate for another
+          # team or of another kind fails here and not at notarisation.
+          hash=$(security find-identity -v -p codesigning "$keychain" | grep "Developer ID Application: .*($TEAM_ID)" | head -n 1 | awk '{print $2}')
+          [ -n "$hash" ] || { echo "the certificate is no Developer ID Application identity of team $TEAM_ID" >&2; exit 1; }
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
+
+      - name: Bundle Cappy.app
+        if: matrix.goos == 'darwin'
+        env:
+          CODESIGN_IDENTITY: ${{ steps.identity.outputs.hash }}
+          CODESIGN_KEYCHAIN: ${{ steps.identity.outputs.keychain }}
+        run: bash scripts/bundle.sh dist/cappy-darwin-arm64 dist
+
+      - name: Notarise Cappy.app
+        if: matrix.goos == 'darwin'
+        env:
+          SIGNED: ${{ steps.identity.outputs.hash }}
+          APPLE_ID: ${{ secrets.APPLE_NOTARY_APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_NOTARY_PASSWORD }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$SIGNED" ]; then
+            echo "notarisation skipped: Cappy.app is not Developer ID signed"
+            exit 0
+          fi
+          if [ -z "$APPLE_ID" ] || [ -z "$APPLE_PASSWORD" ]; then
+            echo "notarisation skipped: APPLE_NOTARY_APPLE_ID and APPLE_NOTARY_PASSWORD are not both set"
+            exit 0
+          fi
+          ditto -c -k --keepParent dist/Cappy.app "$RUNNER_TEMP/notarise.zip"
+          # The status is read rather than the exit code trusted: an Invalid
+          # submission is a finished wait.
+          status=$(xcrun notarytool submit "$RUNNER_TEMP/notarise.zip" --wait --output-format json \
+            --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$APPLE_PASSWORD" | jq -r .status)
+          [ "$status" = Accepted ] || { echo "notarisation answered $status" >&2; exit 1; }
+          xcrun stapler staple dist/Cappy.app
+
+      # Two assets from one bundle. The bare executable is what `cappy
+      # upgrade` installs, over a bundle's executable or a bare binary: its
+      # signature names Info.plist and an empty seal, which every release's
+      # bundle shares, so it stays valid in an installed Cappy.app. The zip is
+      # how a dev installs the bundle the first time.
+      - name: Take the darwin assets from the bundle
+        if: matrix.goos == 'darwin'
+        run: |
+          cp dist/Cappy.app/Contents/MacOS/cappy dist/cappy-darwin-arm64
+          ditto -c -k --keepParent dist/Cappy.app dist/Cappy-darwin-arm64.zip
+          rm -rf dist/Cappy.app
+
+      # Zipped by the action, which drops the executable bit. Nothing notices:
+      # a GitHub release asset does not carry one either, so a download is
+      # chmod'd by whoever downloads it whichever way this went.
+      - name: Hand the asset to the attach job
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: cappy-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  attach:
+    # Both assets or neither, which used to be a property of one shell and is
+    # now a property of this job: it needs the whole matrix, so a target that
+    # failed to build leaves the release carrying nothing rather than the half
+    # that compiled. A one-asset release is what the old fail-fast matrix
+    # produced and the reason the single job replaced it.
+    needs: [release-please, binaries]
+    # always() for the same reason the matrix has it — release-please is
+    # skipped on a manual run — and the explicit success check because
+    # always() would otherwise publish after a failed build.
+    if: always() && needs.binaries.result == 'success'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # id-token: write on this job alone: it mints the GitHub OIDC token that
+    # Workload Identity Federation trades for the share-bucket publisher in
+    # RELEASE_GCP_PROJECT, which is how Cappy reaches a public URL with no JSON key.
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Collect what the matrix built
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          pattern: cappy-*
+          merge-multiple: true
+          path: dist
+
+      # The manifest `cappy upgrade` trusts, signed with minisign: its public
+      # key is compiled into cappy (cmd/cappy/upgrade.go), and the secret
+      # half is this repository secret and nowhere else. Keyless cosign was
+      # rejected because verifying it means sigstore-go and its trust roots in
+      # the binary; see internal/platform/selfupdate's release.go. A missing
+      # secret fails the job, so no release ships binaries cappy would refuse.
+      - name: Sign the checksum manifest
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+        run: |
+          [ -n "$MINISIGN_SECRET_KEY" ] || { echo "MINISIGN_SECRET_KEY is not set: nothing can sign SHA256SUMS" >&2; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends minisign
+          umask 077
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$RUNNER_TEMP/release.key"
+          cd dist
+          sha256sum cappy-darwin-arm64 Cappy-darwin-arm64.zip cappy-linux-amd64 > SHA256SUMS
+          minisign -S -s "$RUNNER_TEMP/release.key" -m SHA256SUMS -t "mario $TAG"
+          rm "$RUNNER_TEMP/release.key"
+
+      # No checkout: nothing in this job reads the tree, and gh takes the
+      # repository from GH_REPO rather than from a git remote.
+      - name: Attach both to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+        run: |
+          gh release upload "$TAG" \
+            dist/cappy-darwin-arm64 \
+            dist/Cappy-darwin-arm64.zip \
+            dist/cappy-linux-amd64 \
+            dist/SHA256SUMS \
+            dist/SHA256SUMS.minisig \
+            --clobber
+
+      # cappy is private, so the release above is no download for a non-dev.
+      # The darwin zip and its manifest also go to RELEASE_SHARE_HOST's cappy/,
+      # under the tag and under latest/, after the release succeeded and
+      # clobbering on a re-run. Never the linux asset: the share
+      # host is public the moment an object lands. Provider and account are
+      # stacks/core/static's `mario_release_publisher` output in
+      # the deployment's Terraform; the grant covers cappy/ alone and denies listing,
+      # which even `gcloud storage cp` to a named object needs, so each object
+      # goes up through the JSON API's media upload.
+      - name: Authenticate to the share bucket
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: ${{ vars.RELEASE_GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.RELEASE_WIF_PROVIDER }}
+          service_account: ${{ vars.RELEASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Publish Cappy to the share host
+        env:
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+          BUCKET: ${{ vars.RELEASE_SHARE_BUCKET }}
+          HOST: ${{ vars.RELEASE_SHARE_HOST }}
+        run: |
+          [ -n "$BUCKET" ] || { echo "the Actions variable RELEASE_SHARE_BUCKET is empty" >&2; exit 1; }
+          token=$(gcloud auth print-access-token)
+          for prefix in "$TAG" latest; do
+            for asset in Cappy-darwin-arm64.zip SHA256SUMS SHA256SUMS.minisig; do
+              curl -fsS -o /dev/null -X POST --data-binary "@dist/$asset" \
+                -H "Authorization: Bearer $token" -H "Content-Type: application/octet-stream" \
+                "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&name=cappy/$prefix/$asset"
+            done
+          done
+          echo "published https://$HOST/cappy/$TAG/Cappy-darwin-arm64.zip"
+
+      # The linux asset and its signed manifest go to RELEASE_DIST_BUCKET's
+      # cappy/, under the tag and under latest/: the private release mirror
+      # mario-corpus serves behind IAP at /dist/cappy/ (cmd/cappy-corpus's
+      # serve_dist.go), which is how a shared worker with no GitHub seat
+      # installs a pinned cappy. Never public. The same publisher, granted
+      # cappy/ of that bucket by the deployment's Terraform core/corpus. Unset, the
+      # step says it skipped, since the GitHub release above already shipped.
+      - name: Publish cappy's linux asset to the release mirror
+        env:
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+          BUCKET: ${{ vars.RELEASE_DIST_BUCKET }}
+        run: |
+          if [ -z "$BUCKET" ]; then
+            echo "release mirror skipped: the Actions variable RELEASE_DIST_BUCKET is empty"
+            exit 0
+          fi
+          token=$(gcloud auth print-access-token)
+          for prefix in "$TAG" latest; do
+            for asset in cappy-linux-amd64 SHA256SUMS SHA256SUMS.minisig; do
+              curl -fsS -o /dev/null -X POST --data-binary "@dist/$asset" \
+                -H "Authorization: Bearer $token" -H "Content-Type: application/octet-stream" \
+                "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&name=cappy/$prefix/$asset"
+            done
+          done
+          echo "mirrored gs://$BUCKET/cappy/$TAG/cappy-linux-amd64"

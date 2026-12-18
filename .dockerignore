@@ -1,0 +1,9 @@
+# deploy/job/Dockerfile copies the repository root; only the Go source belongs
+# in that context. The sherpa-onnx cache alone filled the builder's disk.
+.git
+.cache
+.claude
+!.claude/agents
+dist
+/cappy-worker
+/cappy-corpus

@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "subtype": "huddle_thread",
+      "user": "U0OTTO",
+      "text": "",
+      "ts": "1756728100.000200",
+      "thread_ts": "1756728100.000200",
+      "room": {
+        "id": "R0OLDHUDDLE",
+        "call_family": "huddle",
+        "has_ended": true,
+        "date_start": 1756728100,
+        "date_end": 1756728400,
+        "transcript_file_id": null,
+        "participant_history": ["U0OTTO"],
+        "participants": [],
+        "recording": {"can_record_summary": "unavailable"}
+      }
+    },
+    {
+      "type": "message",
+      "subtype": "bot_message",
+      "bot_id": "B0ALERTS",
+      "text": "Pipeline run finished.",
+      "ts": "1756729000.000600"
+    },
+    {
+      "type": "message",
+      "subtype": "huddle_thread",
+      "user": "U0OTTO",
+      "text": "",
+      "ts": "1756729500.000650",
+      "thread_ts": "1756729500.000650",
+      "reply_count": 1,
+      "room": {
+        "id": "R0NOTEDHUDDLE",
+        "call_family": "huddle",
+        "has_ended": true,
+        "date_start": 1756729500,
+        "date_end": 1756729800,
+        "transcript_file_id": "F0NOTES",
+        "participant_history": ["U0OTTO", "U0TILLY"],
+        "participants": [],
+        "recording": {"can_record_summary": "available", "transcript": true, "summary": true}
+      }
+    },
+    {
+      "type": "message",
+      "subtype": "channel_topic",
+      "user": "U0OTTO",
+      "text": "set the channel topic",
+      "ts": "1756729999.000700"
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {"next_cursor": ""}
+}

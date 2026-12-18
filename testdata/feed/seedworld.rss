@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+xmlns:podcast="https://podcastindex.org/namespace/1.0"
+xmlns:rawvoice="https://blubrry.com/developer/rawvoice-rss/"
+ xmlns:media="http://search.yahoo.com/mrss/" >
+
+<channel>
+	<title>Seed World</title>
+	<atom:link href="https://www.seedworld.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.seedworld.com/</link>
+	<description></description>
+	<lastBuildDate>Fri, 02 Oct 2026 15:09:26 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.0.6</generator>
+
+<image>
+	<url>https://seedworld.com/cdn/wp-content/uploads/20240118215452/cropped-SWFavicon-32x32.png</url>
+	<title>Seed World</title>
+	<link>https://www.seedworld.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image>
+	<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />
+	<podcast:locked>True</podcast:locked>
+	<itunes:author>Seed World</itunes:author>
+	<itunes:explicit>false</itunes:explicit>
+	<itunes:image href="https://www.seedworld.com/wp-content/plugins/powerpress/itunes_default.jpg" />
+	<podcast:medium>podcast</podcast:medium>
+	<image>
+		<title>Seed World</title>
+		<url>https://www.seedworld.com/wp-content/plugins/powerpress/rss_default.jpg</url>
+		<link>https://www.seedworld.com</link>
+	</image>
+	<podcast:podping usesPodping="true" />
+	<item>
+		<title>Euroseeds Urges Focus on Variety Performance in Organic Breeding Rules</title>
+		<link>https://www.seedworld.com/europe/2026/10/02/organic-breeding-rules-variety-choice/</link>
+
+		<dc:creator><![CDATA[Seed World Staff]]></dc:creator>
+		<pubDate>Fri, 02 Oct 2026 15:04:05 +0000</pubDate>
+				<category><![CDATA[Europe]]></category>
+		<category><![CDATA[News]]></category>
+		<category><![CDATA[Industry]]></category>
+		<category><![CDATA[Innovation]]></category>
+		<category><![CDATA[Organics]]></category>
+		<category><![CDATA[Seed World Europe]]></category>
+		<guid isPermaLink="false">https://www.seedworld.com/?p=127708</guid>
+
+					<description><![CDATA[<a href="https://www.seedworld.com/europe/2026/10/02/organic-breeding-rules-variety-choice/" title="Euroseeds Urges Focus on Variety Performance in Organic Breeding Rules" rel="nofollow"><img width="767" height="434" src="https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-767x434.jpeg" class="webfeedsFeaturedVisual wp-post-image" alt="Agricultural research farm showing diverse crop trials" style="display: block; margin: auto; margin-bottom: 5px;max-width: 100%;" link_thumbnail="1" decoding="async" srcset="https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-767x434.jpeg 767w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-300x169.jpeg 300w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-150x84.jpeg 150w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-333x187.jpeg 333w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-318x179.jpeg 318w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-492x277.jpeg 492w, https://seedworld.com/cdn/wp-content/uploads/20261002100346/AdobeStock_2053758886-173x97.jpeg 173w" sizes="(max-width: 767px) 100vw, 767px" /></a><p>Euroseeds is urging EU policymakers to keep organic breeding rules focused on variety performance, warning that additional breeding-process requirements could raise costs, reduce genetic access and limit farmers’ variety choice.</p>
+<p>The post <a href="https://www.seedworld.com/europe/2026/10/02/organic-breeding-rules-variety-choice/">Euroseeds Urges Focus on Variety Performance in Organic Breeding Rules</a> appeared first on <a href="https://www.seedworld.com">Seed World</a>.</p>
+]]></description>
+
+
+
+
+	</item>
+<item>
+		<title>Better Genetics Are Running Into an Infrastructure Problem</title>
+		<link>https://www.seedworld.com/canada/2026/10/01/better-genetics-are-running-into-an-infrastructure-problem/</link>
+
+		<dc:creator><![CDATA[Marc Zienkiewicz - Seed World Canada Senior Editor]]></dc:creator>
+		<pubDate>Thu, 01 Oct 2026 23:06:47 +0000</pubDate>
+				<category><![CDATA[Canada]]></category>
+		<category><![CDATA[News]]></category>
+		<category><![CDATA[Research]]></category>
+		<category><![CDATA[Uncategorized]]></category>
+		<category><![CDATA[Industry]]></category>
+		<category><![CDATA[Innovation]]></category>
+		<category><![CDATA[Seed World Canada]]></category>
+		<guid isPermaLink="false">https://www.seedworld.com/?p=127702</guid>
+
+					<description><![CDATA[<a href="https://www.seedworld.com/canada/2026/10/01/better-genetics-are-running-into-an-infrastructure-problem/" title="Better Genetics Are Running Into an Infrastructure Problem" rel="nofollow"><img width="767" height="434" src="https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-767x434.jpg" class="webfeedsFeaturedVisual wp-post-image" alt="" style="display: block; margin: auto; margin-bottom: 5px;max-width: 100%;" link_thumbnail="1" decoding="async" srcset="https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-767x434.jpg 767w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-300x169.jpg 300w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-150x84.jpg 150w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-333x187.jpg 333w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-318x179.jpg 318w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-492x277.jpg 492w, https://seedworld.com/cdn/wp-content/uploads/20261001180526/SeedWorld-Canada_-Marcs-Take-173x97.jpg 173w" sizes="(max-width: 767px) 100vw, 767px" /></a><p>As breeding tools become more powerful, Canada’s testing, delivery and funding systems are becoming just as important as the science itself</p>
+<p>The post <a href="https://www.seedworld.com/canada/2026/10/01/better-genetics-are-running-into-an-infrastructure-problem/">Better Genetics Are Running Into an Infrastructure Problem</a> appeared first on <a href="https://www.seedworld.com">Seed World</a>.</p>
+]]></description>
+
+
+
+
+		<media:thumbnail url="https://seedworld.com/cdn/wp-content/uploads/20240604122034/Marc-Z-head-shot-1-150x150.jpg" />
+		<media:content url="https://seedworld.com/cdn/wp-content/uploads/20240604122034/Marc-Z-head-shot-1.jpg" medium="image">
+			<media:title type="html">Marc-Z-head-shot</media:title>
+			<media:description type="html">Marc Zienkiewicz is senior editor for Seed World Canada</media:description>
+			<media:thumbnail url="https://seedworld.com/cdn/wp-content/uploads/20240604122034/Marc-Z-head-shot-1-150x150.jpg" />
+		</media:content>
+	</item>
+</channel>
+</rss>

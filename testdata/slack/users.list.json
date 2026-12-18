@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "members": [
+    {
+      "id": "U0TILLY",
+      "team_id": "T0ACME",
+      "name": "tilly",
+      "deleted": false,
+      "color": "9f69e7",
+      "real_name": "Tilly Example",
+      "tz": "Europe/Amsterdam",
+      "tz_label": "Central European Summer Time",
+      "tz_offset": 7200,
+      "profile": {
+        "avatar_hash": "ge3b51ca72de",
+        "status_text": "",
+        "status_emoji": "",
+        "real_name": "Tilly Example",
+        "display_name": "tilly",
+        "real_name_normalized": "Tilly Example",
+        "display_name_normalized": "tilly",
+        "team": "T0ACME"
+      },
+      "is_admin": true,
+      "is_owner": false,
+      "is_primary_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": false,
+      "updated": 1502138686,
+      "is_app_user": false,
+      "has_2fa": false
+    }
+  ],
+  "cache_ts": 1498777272,
+  "response_metadata": {"next_cursor": "dXNlcjpVMEc5V0ZYTlo="}
+}

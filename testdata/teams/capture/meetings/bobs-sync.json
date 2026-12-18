@@ -1,0 +1,1 @@
+{"id":"bobs-sync","subject":"Bob's sync","startDateTime":"2026-10-20T09:00:00Z","joinWebUrl":"https://teams.microsoft.example/l/meetup-join/bobs-sync","participants":{"organizer":{"upn":"bob@acme.test","identity":{"user":{"displayName":"bob@acme.test"}}},"attendees":[{"upn":"ada@acme.test","identity":{"user":{"displayName":"ada@acme.test"}}}]}}

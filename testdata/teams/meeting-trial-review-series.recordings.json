@@ -1,0 +1,13 @@
+{
+  "value": [
+    {
+      "id": "recording-trial-review",
+      "meetingId": "meeting-trial-review-series",
+      "callId": "call-trial-review-0804",
+      "contentCorrelationId": "pair-trial-review-0804",
+      "createdDateTime": "2026-08-04T10:41:31.62Z",
+      "recordingContentUrl": "GRAPH/users/user-fraser/onlineMeetings/meeting-trial-review-series/recordings/recording-trial-review/content",
+      "meetingOrganizerId": "user-fraser"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "artifact": {
+    "contentHash": "sha256:46ad5881c1054803a988e50392004a3074c41b69107934f56e1191653f49d4f2",
+    "kind": "message",
+    "mediaType": "application/json"
+  },
+  "association": {
+    "occurredAt": "2025-09-01T12:00:00.0001Z",
+    "occurredAtPrecision": "datetime",
+    "occurredAtSource": "source-provided",
+    "participants": [
+      {
+        "displayName": "tilly",
+        "handle": "U0TILLY",
+        "role": "sender"
+      }
+    ],
+    "seriesKey": "C0INTAKE"
+  },
+  "capturedAt": "2026-09-01T13:21:19.093335735Z",
+  "intakeId": "01a05d21-9cf7-7338-9f8b-d1dbb9451ee7",
+  "runId": "01a05d21-9cf5-7271-adc5-9f323a4add25",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "slack",
+    "locator": "slack/channels/C0INTAKE/messages/1756728000.000100"
+  }
+}

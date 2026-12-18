@@ -1,0 +1,591 @@
+# golangci-lint v2 aggregates a small, intentional policy instead of enabling noise.
+version: "2"
+
+run:
+  timeout: 5m
+  # Each checkout has its own cache (mise.toml), so parallel worktrees are safe.
+  allow-parallel-runners: true
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - depguard
+    - errcheck
+    - errorlint
+    - govet
+    - ineffassign
+    - noctx
+    - sqlclosecheck
+    - staticcheck
+    - unused
+  settings:
+    # These rules are the machine-enforced form of AGENTS.md's dependency law.
+    # Every rule below is proved to actually fire by `scripts/lint-boundaries.sh`,
+    # which lints the boundaryfixture packages under the `lintfixture` build tag
+    # and fails if a deliberate violation goes unreported. A boundary rule with
+    # no test proving it fires is how the original glob came to match zero files.
+    #
+    # `depguard`'s two halves match differently, and the difference shapes every
+    # rule below: `files` is a real glob (`**`, and `!` to exclude), while a
+    # `deny` entry's `pkg` is matched by prefix only. A `*`, `?` or `{a,b}` in
+    # `pkg` matches nothing at all and reports nothing — verified against
+    # golangci-lint 2.12.2. So "any context's adapter" cannot be written as a
+    # pattern here, and the enumerations below are not laziness; what keeps them
+    # complete is scripts/lint-boundaries.sh, which derives the set of contexts
+    # from the tree and fails when one of them is missing from a list here.
+    #
+    # What a binary may *link* is not here: depguard sees a cmd/ file's direct
+    # imports only, and a binary links its imports' imports too. That is
+    # TestBinaryLinks (binary_links_test.go), over `go list -deps`.
+    depguard:
+      rules:
+        # Domain code stays portable and cannot absorb UI or infrastructure
+        # concerns. The glob is "**/internal/**/domain/**" rather than
+        # "**/internal/*/domain/**/*.go": the latter matched nothing at all, and
+        # a single "*" would also miss nested contexts like
+        # internal/transform/dictate/domain.
+        #
+        # The one platform path a domain may import is the shared kernel,
+        # internal/platform/kernel: values several contexts genuinely share,
+        # held to the `kernel` rule below so that what a domain gains by it is
+        # a value and never a capability. `lax` makes the longer of an allow and
+        # a deny win, which is how the kernel is carved out of the platform
+        # deny; a domain fixture's kernel import is proved never reported.
+        domain:
+          list-mode: lax
+          files:
+            - "**/internal/**/domain/**"
+          allow:
+            - "github.com/morris-frank/cappy/internal/platform/kernel"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/platform"
+              desc: "domain packages must not import platform code, save the shared kernel under internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/gen"
+              desc: "domain packages must not import generated interchange types; that is a contract or adapter package's job"
+            - pkg: "charm.land"
+              desc: "domain packages must not depend on the terminal UI"
+            - pkg: "github.com/charmbracelet"
+              desc: "domain packages must not depend on the terminal UI"
+            - pkg: "github.com/spf13/cobra"
+              desc: "domain packages must not depend on the CLI framework"
+            - pkg: "github.com/go-git/go-git"
+              desc: "domain packages must not depend on a vendor client; that is an adapter's job"
+            - pkg: "net/http"
+              desc: "golden rule 3: business behavior stays independent of networks"
+            - pkg: "os"
+              desc: "golden rule 3: business behavior stays independent of filesystems"
+            - pkg: "os/exec"
+              desc: "golden rule 3: business behavior stays independent of deployment runtimes"
+
+        # Application layers own their ports; they never reach for the
+        # implementations of those ports, never speak generated interchange
+        # types, and never touch the terminal.
+        # One entry per context that has adapters, including the context's own —
+        # an app importing the adapter that implements its port is the same
+        # defect whoever owns the adapter. lint-boundaries.sh fails when a
+        # context with an `adapter/` directory is missing from this list.
+        app:
+          files:
+            - "**/internal/**/app/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/agentrun/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/automation/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/extract/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/launchpad/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/linear/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/llm/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/meeting/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/publish/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/runlog/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/search/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/surface/corpus/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/surface/menubar/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/surface/notification/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/surface/slack/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/transform/dictate/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/transform/speak/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/transform/transcribe/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/teamvault/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/workloop/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/workspace/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/gen"
+              desc: "app packages declare ports in their own domain types; mapping generated interchange types is a contract or adapter package's job"
+            - pkg: "charm.land"
+              desc: "app packages must not depend on the terminal UI"
+            - pkg: "github.com/charmbracelet"
+              desc: "app packages must not depend on the terminal UI"
+            - pkg: "github.com/spf13/cobra"
+              desc: "app packages must not depend on the CLI framework"
+
+        # Contexts collaborate through narrow application APIs, versioned
+        # contracts, or the shared kernel — never another context's adapter,
+        # where its persistence lives, nor its domain, which holds its own
+        # invariants. A value several contexts genuinely share is not imported
+        # from whichever domain held it first: it moves to
+        # internal/platform/kernel (the `kernel` rule), which every context may
+        # import. One rule per context, each excluding the context that owns
+        # the package — a generic "same context" concept is not something
+        # depguard can express.
+        foreign-agentrun-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/agentrun/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/agentrun/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/agentrun/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # Added by the unit that creates internal/automation, under the same rule
+        # internal/publish arrived with: a unit creating a bounded context owns
+        # that context's depguard family and its fixture, because rules that
+        # arrive after the thing they constrain ship matching zero files.
+        #
+        foreign-automation-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/automation/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/automation/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-intake-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/intake/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/intake/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # What is left of the Launchpad context — the desk's focus and host
+        # load adapters — is reached through its app API like any other; the
+        # board and its device left for morris-frank/launchpad-status-grid.
+        foreign-launchpad-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/launchpad/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/launchpad/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # Added by the unit that creates internal/extract. What another context
+        # may have of an extraction is the projection it wrote, through
+        # extract's app API; its converters and the rule for which captures
+        # convert are nobody else's.
+        foreign-extract-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/extract/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/extract/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/extract/adapter"
+              desc: "another context's adapter is never a collaboration point: convert through extract's app port and let cmd/* supply the converter"
+        # Added by the unit that creates internal/linear, under the rule
+        # internal/publish, internal/automation and internal/llm arrived with: a
+        # unit creating a bounded context owns that context's depguard family
+        # and its fixture.
+        #
+        # There is no `domain` clause because there is no domain package: what
+        # crosses this boundary is a task's slug, title and words, and the
+        # context's one invariant — the marker a projection is found by — lives
+        # beside the use case that writes it. A domain added later needs a line
+        # here on the same day.
+        #
+        # The deny is worth reading as what it protects rather than as a
+        # formality: this adapter is the one thing in the tree that writes into
+        # somebody else's system of record, and a context reaching for it
+        # directly would be a second writer nothing composed.
+        foreign-linear-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/linear/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/linear/adapter"
+              desc: "another context's adapter is never a collaboration point: project a task through linear's app port and let cmd/* supply the tracker"
+        # Added by the unit that creates internal/llm, under the rule
+        # internal/publish and internal/automation arrived with: a unit creating
+        # a bounded context owns that context's depguard family and its fixture,
+        # because rules that arrive after the thing they constrain ship matching
+        # zero files.
+        #
+        # There is no `domain` clause because there is no domain package: what
+        # crosses this boundary is text, and the context's invariants are two
+        # length bounds living beside the use case that enforces them. A domain
+        # added later needs a line here on the same day.
+        foreign-llm-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/llm/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/llm/adapter"
+              desc: "another context's adapter is never a collaboration point: ask for a completion through llm's app port and let cmd/* supply the provider"
+        # internal/search holds the match `cappy-corpus corpus search` runs over the
+        # projectors' markdown, and a reader's summary over the same documents.
+        # A composition root calls it; a context that wanted it would be a
+        # second search nothing scoped.
+        foreign-search-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/search/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/search/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+        foreign-meeting-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/meeting/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/meeting/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/meeting/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # Added by the unit that creates internal/publish, under workplan
+        # decision 64: a unit creating a bounded context owns that context's
+        # depguard family and its fixture, because rules that arrive after the
+        # thing they constrain ship matching zero files.
+        #
+        # The `adapter` clause arrived with the adapter, in the change that moved
+        # the note store into internal/publish/adapter/vault — which is why it
+        # was a stated absence here rather than a rule matching nothing. It is
+        # what keeps the collaboration honest at the one edge that has a caller:
+        # internal/meeting's note projection names publish's *app* API and lets
+        # cmd/* supply the store, because the alternative is a bounded context
+        # importing another context's adapter.
+        #
+        # No `domain` clause, because publish has no domain package: its
+        # vocabulary — Type, Outcome — is its app API, defined there once.
+        foreign-publish-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/publish/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/publish/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-runlog-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/runlog/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/runlog/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/runlog/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-dictate-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/transform/dictate/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/transform/dictate/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-speak-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/transform/speak/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/transform/speak/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-transcribe-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/transform/transcribe/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/transform/transcribe/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # The team vault's: its remote holds the deploy key and its checkout
+        # spends a reader's token, and neither is anybody else's to call.
+        foreign-teamvault-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/teamvault/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/teamvault/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/teamvault/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        # The work loop's own family. It imports no other context on purpose —
+        # what launches an agent is agentrun's, what reads a quota is
+        # agentrun's, and a wave declares ports for both — so this rule is the
+        # statement of the other direction: nothing reaches into the loop's
+        # rules or its git adapter to run half a wave of its own.
+        foreign-workloop-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/workloop/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/workloop/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/workloop/adapter"
+              desc: "another context's adapter is never a collaboration point"
+        foreign-workspace-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/workspace/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/workspace/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/workspace/adapter"
+              desc: "another context's adapter is never a collaboration point"
+
+        # A surface is a driving adapter — it calls application APIs, and
+        # nothing calls into it. That makes the `foreign-*-internals` shape do
+        # double duty here: excluding only the owning surface means a *sibling*
+        # surface is foreign too, so each rule is both "no context imports
+        # this surface" and the surface-crosstalk rule. One rule per surface;
+        # lint-boundaries.sh fails when a surface under internal/surface has
+        # none.
+        #
+        # It is stated as a whole-prefix deny rather than domain+adapter,
+        # because a surface has no app API worth calling from outside: two
+        # surfaces meet at the console catalogue, never at each other.
+        # The notification surface draws every Notice a run sends, which is
+        # exactly the crosstalk this family exists to refuse: it is told them
+        # through agentrun/app's Notifier port, joined by `cappy-worker watch`, and
+        # never by importing another surface or being imported by it.
+        surface-crosstalk-notification:
+          files:
+            - "**/internal/**"
+            - "!**/internal/surface/notification/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/surface/notification"
+              desc: "one surface never imports another, and no context imports a surface: surfaces meet at the console catalogue"
+
+        # The fourth member, and the first cappy-corpus serves: the public
+        # corpus over REST and a page, started by `cappy-corpus serve`. Its two
+        # catalogue surfaces share one directory because they share one
+        # listener and one set of answers; to every other package it is one
+        # surface with no inbound edges.
+        surface-crosstalk-corpus:
+          files:
+            - "**/internal/**"
+            - "!**/internal/surface/corpus/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/surface/corpus"
+              desc: "one surface never imports another, and no context imports a surface: surfaces meet at the console catalogue"
+
+        # The fifth member: the worker's API, which `cappy-worker watch` starts
+        # beside the read-only surface. It writes, which is a reason for fewer
+        # inbound edges and not more.
+        surface-crosstalk-api:
+          files:
+            - "**/internal/**"
+            - "!**/internal/surface/api/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/surface/api"
+              desc: "one surface never imports another, and no context imports a surface: surfaces meet at the console catalogue"
+
+        # The sixth member: Cappy.app's menu bar item, which `cappy watch`
+        # draws on the main thread while the desk serves beside it.
+        surface-crosstalk-menubar:
+          files:
+            - "**/internal/**"
+            - "!**/internal/surface/menubar/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/surface/menubar"
+              desc: "one surface never imports another, and no context imports a surface: surfaces meet at the console catalogue"
+
+        # Slack's surface meets the others at backlog-add's row and nowhere
+        # else: its drafting pass is the tasks tab's, bound by cmd/cappy-worker,
+        # never by importing another surface.
+        surface-crosstalk-slack:
+          files:
+            - "**/internal/**"
+            - "!**/internal/surface/slack/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/surface/slack"
+              desc: "one surface never imports another, and no context imports a surface: surfaces meet at the console catalogue"
+
+        # The websocket is Socket Mode's, and a binding rather than a
+        # vocabulary: it stays in the Slack surface's adapter, whose package doc says why it
+        # is coder/websocket, so nothing else dials a socket through it.
+        slack-websocket:
+          files:
+            - "**"
+            - "!**/internal/surface/slack/adapter/**"
+          deny:
+            - pkg: "github.com/coder/websocket"
+              desc: "the websocket is Socket Mode's, in internal/surface/slack/adapter; everything else uses app's ports"
+
+        # No file under cmd/ constructs a style: every colour a composition root
+        # draws, its own sprite's included, is internal/platform/theme's, so a
+        # composition root holds wiring and never a hex value. Test files too,
+        # because a test that builds its own style asserts a colour theme does
+        # not own.
+        cmd-styles:
+          files:
+            - "**/cmd/**"
+          deny:
+            - pkg: "charm.land/lipgloss"
+              desc: "cmd/ constructs no style; a colour belongs to internal/platform/theme"
+
+        # The boundary cmd/cappy-corpus exists for, in the direction that actually
+        # earns it: **nothing but the capture binary may link a tenant
+        # connector.** The operator's Graph sign-in, CAPPY_HUBSPOT_TOKEN, CAPPY_SLACK_TOKEN,
+        # CAPPY_ZOTERO_API_KEY and CAPPY_JAMIE_API_KEY are resolved by these eight
+        # packages and nowhere else, so with them
+        # denied here "the binary that launches agents cannot sweep the tenant"
+        # is a property of the import graph rather than of which `main` a file
+        # happens to sit in.
+        #
+        # This is the rule the boundary actually consists of, and it is the last
+        # negation left standing. Without it the split is eleven files somebody
+        # moved, and one import undoes it in silence — which is exactly what
+        # happened to the speech split's guarantee when `no-speech-vendors` was
+        # deleted with cmd/noteblock. That deletion was a decision; this rule
+        # staying is the other half of it.
+        #
+        # Negated rather than enumerated, because the subject is a set of
+        # packages and the object is every composition root the estate grows, so
+        # a fourth binary is covered the day it exists rather than the day
+        # somebody remembers it.
+        #
+        # teams and onedrive hold no credential of their own and are denied
+        # anyway: they build Graph calls on msgraph's client, so a binary that
+        # can construct the sweep is one import from the secret. The intake
+        # adapters that are *not* denied are as much of the decision — artifactstore
+        # and idgen reach no network and every binary that records a
+        # run legitimately reads them.
+        no-tenant-connectors:
+          files:
+            - "**/cmd/**"
+            - "!**/cmd/cappy-corpus/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/msgraph"
+              desc: "msgraph holds the operator's Graph sign-in: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/teams"
+              desc: "the Teams sweep is Graph with a different path: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/onedrive"
+              desc: "the OneDrive sweep is Graph with a different path: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/hubspot"
+              desc: "hubspot resolves CAPPY_HUBSPOT_TOKEN and reads the conversations inbox: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/slack"
+              desc: "slack resolves CAPPY_SLACK_TOKEN and reads the configured channels: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/zotero"
+              desc: "zotero resolves CAPPY_ZOTERO_API_KEY and reads the team's group library: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/jamie"
+              desc: "jamie resolves CAPPY_JAMIE_API_KEY and reads its owner's recorded meetings: only cmd/cappy-corpus may link it"
+            - pkg: "github.com/morris-frank/cappy/internal/intake/adapter/literature"
+              desc: "literature resolves CAPPY_NCBI_API_KEY and is the capture of the saved literature queries: only cmd/cappy-corpus may link it"
+
+        # A terminal UI is a driving adapter: it renders what an application API
+        # gives it and owns no infrastructure of its own.
+        #
+        # Deliberate absence: the retired daemon's copy of this rule also denied `os/exec`,
+        # and cappy's board legitimately holds one — `openInBrowser` hands a URL
+        # to the platform opener, which is documented at that line as the board's
+        # only outward action and deliberately not an HTTP call. Denying it here
+        # would have meant weakening that code to satisfy a rule rather than the
+        # other way round. A second `exec` in a UI is what should bring it back.
+        tui:
+          files:
+            - "**/internal/**/tui/**"
+          deny:
+            - pkg: "database/sql"
+              desc: "a UI renders from an application API; it never opens a database"
+
+        # The shared kernel: values several contexts genuinely share, which
+        # neither may own for the other — an agent session's identity and its
+        # Turn, and the one parser of the two files a session is kept in. It is
+        # what replaced "no context shares a type", which had grown four
+        # decoders of one vendor format and three Turns that drifted silently.
+        #
+        # A kernel is held to a domain's law and then some, because every
+        # context imports it: no other platform package, no generated contract,
+        # no filesystem, network, process or terminal. It is handed bytes and
+        # answers values; where a file is, is its caller's. The `platform` rule
+        # already keeps every context out of it. Tests may open fixtures.
+        kernel:
+          list-mode: lax
+          files:
+            - "**/internal/platform/kernel/**"
+            - "!$test"
+          allow:
+            - "github.com/morris-frank/cappy/internal/platform/kernel"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/platform"
+              desc: "a kernel is values every context imports; it leans on no other platform package"
+            - pkg: "github.com/morris-frank/cappy/internal/gen"
+              desc: "a kernel is below every contract; mapping it to generated interchange types is a context's contract or adapter package's job"
+            - pkg: "charm.land"
+              desc: "a kernel must not depend on the terminal UI"
+            - pkg: "github.com/charmbracelet"
+              desc: "a kernel must not depend on the terminal UI"
+            - pkg: "github.com/spf13/cobra"
+              desc: "a kernel must not depend on the CLI framework"
+            - pkg: "net/http"
+              desc: "a kernel is handed bytes; it never fetches them"
+            - pkg: "os"
+              desc: "a kernel is handed bytes; where a file is, is its caller's"
+            - pkg: "database/sql"
+              desc: "a kernel is handed bytes; it never opens a database"
+
+        # internal/platform holds shared technical capabilities. It sits below
+        # every context, so it must never reach back up into one.
+        platform:
+          files:
+            - "**/internal/platform/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/agentrun"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/automation"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/extract"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/intake"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/launchpad"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/linear"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/llm"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/meeting"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/publish"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/query"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/runlog"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/search"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/surface"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/teamvault"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/workloop"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/transform"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/workspace"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

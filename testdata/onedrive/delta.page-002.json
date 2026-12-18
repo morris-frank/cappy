@@ -1,0 +1,45 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)",
+  "@odata.deltaLink": "GRAPH/drives/b!fixture-drive/root/delta?token=fixture-delta",
+  "value": [
+    {
+      "@odata.type": "#microsoft.graph.driveItem",
+      "createdDateTime": "2026-08-07T13:01:01Z",
+      "eTag": "\"{10ACA701-01AD-42C9-B50D-A17C5C51BA1A},11\"",
+      "id": "01S7LZVMABU6WBBLIBZFBLKDNBPROFDOQ2",
+      "lastModifiedDateTime": "2026-08-07T14:49:03Z",
+      "name": "Acme++-20260807_130101UTC-Meeting Recording.mp4",
+      "cTag": "\"c:{10ACA701-01AD-42C9-B50D-A17C5C51BA1A},2\"",
+      "file": {
+        "fileExtension": ".mp4",
+        "hashes": {
+          "quickXorHash": "F7GdnvHy/MrZVPN3DH5e7cUpgsk="
+        },
+        "mimeType": "video/mp4"
+      },
+      "fileSystemInfo": {
+        "createdDateTime": "2026-08-07T13:01:01Z",
+        "lastModifiedDateTime": "2026-08-07T14:49:03Z"
+      },
+      "size": 562327991,
+      "video": {
+        "audioBitsPerSample": 16,
+        "audioChannels": 1,
+        "audioSamplesPerSecond": 16000,
+        "bitRate": 641866,
+        "duration": 6301632,
+        "fourCC": "H264",
+        "frameRate": 16.0,
+        "height": 1080,
+        "width": 1920
+      },
+      "parentReference": {
+        "driveType": "business",
+        "driveId": "b!fixture-drive",
+        "id": "folder-recordings",
+        "path": "/drives/b!fixture-drive/root:/Aufnahmen"
+      },
+      "webUrl": "https://tenant-my.sharepoint.example/personal/organizer/Documents/Aufnahmen/Acme%2B%2B-20260807_130101UTC-Meeting%20Recording.mp4"
+    }
+  ]
+}

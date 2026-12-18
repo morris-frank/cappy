@@ -1,0 +1,30 @@
+{
+  "finishedAt": "2026-08-21T09:35:04Z",
+  "gitRefs": [
+    {
+      "branch": "tasks-tg-18",
+      "commit": "a1296e8f0d9c4b6e2f7a5d3c8b1e409f6a2c7d54",
+      "repoPath": "/srv/agent/projects/tasks-tg-18"
+    },
+    {
+      "repoPath": "/srv/agent/projects/vault"
+    }
+  ],
+  "id": "019fe200-1c40-7a55-9d21-6b0f4b5c8e10",
+  "inputs": [
+    {
+      "contentHash": "sha256:3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea",
+      "id": "019fe200-1c40-7c3a-8f77-2c8a1d4e7b02",
+      "kind": "task",
+      "location": "/srv/agent/data/queue/started/2026-08-21 tg-18.md",
+      "mediaType": "text/markdown"
+    }
+  ],
+  "invocation": {
+    "summary": "claude, task tg-18"
+  },
+  "outputs": [],
+  "startedAt": "2026-08-21T09:12:04Z",
+  "status": "completed",
+  "tool": "mario agent"
+}

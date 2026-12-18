@@ -1,0 +1,42 @@
+name: Audit
+
+# A separate workflow rather than a job in ci.yml, because `on:` is
+# workflow-wide: putting `schedule` there would either drag the whole `check`
+# suite onto the timer or need an `if: github.event_name` guard on every job to
+# stop it. This one runs the audit and only the audit.
+#
+# Weekly, Monday morning UTC. The Go vulnerability database is published on
+# business days, so a Monday run picks up whatever landed over the previous
+# week before the week's work starts. Minute 17 keeps the job off the top of the
+# hour, where GitHub's shared scheduler queues deepest and runs drift or drop.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# Read-only by default; individual steps receive no write authority.
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - name: Check out repository
+        uses: useblacksmith/checkout@v1 # v4
+      - name: Install locked toolchain
+        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          cache: true
+      - name: Download Go modules without changing dependency intent
+        run: go mod download
+      # The failure notification is GitHub's default one: it emails the account
+      # whose credentials the schedule runs under — the repository owner — when
+      # a scheduled workflow fails. That is the whole notification path, chosen
+      # rather than overlooked. A single-maintainer private repository has
+      # nowhere better to send it, and anything richer (an issue-opening action,
+      # a webhook) would need write permission or a secret this job does not
+      # otherwise want. If ownership ever spreads beyond one person, this is the
+      # line that has to change.
+      - name: Report reachable known vulnerabilities
+        run: govulncheck ./...

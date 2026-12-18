@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "harness": "claude-code",
+  "sessionId": "10de6f43-f8b2-4d87-b9a8-52c2e86f77b0",
+  "capture": {
+    "source": "local-file",
+    "harnessVersion": "2.1.281",
+    "startedAt": "2026-09-24T10:00:46.816Z",
+    "endedAt": "2026-09-24T10:01:15.83Z",
+    "turnCount": 6,
+    "tokens": {
+      "inputTokens": 6,
+      "outputTokens": 20,
+      "cacheReadTokens": 26696,
+      "cacheWriteTokens": 85164,
+      "reasoningTokens": 0
+    },
+    "localFile": {
+      "cwd": "/private/var/folders/xx/0000000000000000000000000000gn/T/tmp.AAAAAAAAAA",
+      "git": {
+        "branch": "HEAD"
+      },
+      "profileDir": "/Users/operator/.claude-profiles/rotation-b",
+      "contentHash": "sha256:fe19296ea4d6d25d8605a71fbb242217668d073b29819fc9f39afdf11c48a29b",
+      "redaction": {
+        "redactor": "hand",
+        "version": "1",
+        "ruleSet": "testdata/agentsession/README.md",
+        "findings": {
+          "home-path": 3
+        }
+      },
+      "client": {
+        "entrypoint": "sdk-cli"
+      }
+    }
+  }
+}

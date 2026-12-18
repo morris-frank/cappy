@@ -1,0 +1,264 @@
+# Copy to config.toml (gitignored) in cappy's data root — $CAPPY_DATA_DIR, else
+# $XDG_DATA_HOME/cappy, else ~/.local/share/cappy. That path is the only one
+# read: there is no environment variable that names this file somewhere else,
+# and both the terminal and the daemon read the same copy on purpose, because
+# two files would be two lists of the same projects. An absent file means no
+# project is configured rather than an error.
+#
+# Inherited from telegram-orchestrator's config.example.toml with [[roots]]
+# renamed to [[projects]], since a project is what a request resolves to.
+
+[service]
+poll_timeout_seconds = 30
+selector_timeout_seconds = 45
+
+[selector]
+command = ["llm"]
+# Leave empty to use the llm CLI default; choose a cheap structured-output model if desired.
+model = ""
+
+[[projects]]
+# Only path is required. Name defaults to the final folder name.
+# enabled_harnesses has NO default: config.Load fills nothing in, so an unset
+# one leaves agentrun's chooseHarness falling through to its hardcoded "claude".
+path = "/home/user/code/example-project"
+primary_branch = "main"
+# additional_folders = ["/home/user/code/example-project-secrets"]
+
+# Where cappy reads hosted custody, and what narrows it. `cappy capture render` reads
+# what your IAP identity may read from `cappy-corpus serve` at url, with
+# CAPPY_CORPUS_TOKEN as the bearer token IAP accepts. bucket is the hosted
+# bucket itself, which cappy-worker's Telegram lock reads directly, for whoever
+# holds bucket IAM — CAPPY_GCS_BUCKET is read only on the hosted job, because
+# there it also moves every other store onto the bucket — with application
+# default credentials (gcloud auth application-default login). prefix defaults
+# to "mario/"; "" is a bucket dedicated to cappy. sources, kinds and since
+# narrow the render. Unnarrowed, a render takes every source serve gives you:
+# your meetings, the public sources and HubSpot; Slack and sessions only
+# where sources names them.
+[fetch]
+url = "https://mario-corpus.example.run.app"
+bucket = "example-corpus"
+# prefix = "mario/"
+sources = ["teams"]
+kinds = ["transcript"]
+# exclude_kinds = ["recording", "audio", "video"]
+since = "2026-09-01"
+# How often `cappy watch` renders the new meetings you may read, as `cappy
+# capture render` does; never more often than every 900 seconds.
+# poll_seconds = 900
+# Send your running agent sessions as they stand, every five minutes; unset,
+# `cappy watch` sends each hourly once it ended.
+# live_sessions = true
+# How many days of notes `cappy capture render` keeps in the vault's news/ and
+# research/, by each document's date, deleting only notes it wrote and nobody
+# edited; unset, 30 and 90.
+# news_days = 30
+# research_days = 90
+
+# How the desk reaches each harness's session: "iterm2" selects
+# the pane in the session's directory or opens one running `claude -r <id>` /
+# `codex resume <id>`, "terminal" opens that in Terminal.app, "codex-desktop"
+# opens the thread in the Codex application, "claude-desktop" imports and opens
+# the session in the Claude application; anything else is a shell template
+# (%d directory, %t tool, %i id). CAPPY_LAUNCHPAD_FOCUS wins over both. open is
+# where every resumed session and every opened directory goes, never the
+# terminal that asked: "pane", split off it (the hotkey window `cappy launch`
+# runs in), or "window", a fresh normal iTerm2 window and the default.
+[focus]
+claude = "iterm2"
+codex = "codex-desktop"
+open = "window"
+
+# The one Google service account `cappy-corpus serve` admits beside the
+# workforce pool: verified by IAP's assertion, it may fetch the team vault at
+# /vault.git and nothing else — a push is refused, every other route 401. The
+# worker VM's own account, so it keeps its team vault checkout with no
+# credential of its own. Unset, no service account is admitted.
+[serve]
+# vault_reader = "mario-worker@example-project.iam.gserviceaccount.com"
+# The Linear team key a meeting's proposed issues link to Linear's new-issue
+# form under, for a person to file there. A key, not a credential: serve
+# calls no Linear API. Unset, the proposals are drawn unlinked.
+# linear_team = "ENG"
+
+# Hosted opt-in sign-in for Teams capture at serve's /teams, behind IAP.
+# Absent or partial, it is disabled. client_secret names a Secret Manager
+# secret in secrets_project; the credential itself is never written here.
+# [teams_signin]
+# tenant_id = "00000000-0000-0000-0000-000000000000"
+# client_id = "00000000-0000-0000-0000-000000000000"
+# redirect_url = "https://corpus.example.org/teams/callback"
+# secrets_project = "example-project"
+# client_secret = "mario-poltergust-teams-client-secret"
+# bucket = "example-graph-tokens"
+# kms_key = "projects/example-project/locations/europe-west1/keyRings/mario/cryptoKeys/graph-tokens"
+# revoke_sessions = false
+
+# The team members the hosted job summarises, each over the meetings and
+# conversations whose roster carries their address; serve shows each their
+# own, marked inferred. Absent or empty, no summary is built.
+[summaries]
+readers = []
+
+# Where a dispatched research question goes: a notes and context repository,
+# owner/name as the workspace walk names it, launchable while LOOP-DENY leaves
+# it so. Unset, research routing is off and every dispatch is resolved as work.
+[dispatch]
+knowledge_repository = "acme/notes"
+
+# The work loop. A wave starts no new agent while the best 5-hour window left
+# across the stored subscriptions is below quota_floor (a share, 0 to 1);
+# running agents are never stopped, and an unreadable quota leaves the burn
+# deciding. Absent or 0 is the default, 0.10.
+[loop]
+quota_floor = 0.10
+
+# The rotation's order, over CAPPY_CLAUDE_CONFIG_DIRS and CAPPY_CODEX_HOMES
+# measured live, codex homes always after Claude accounts. Each list
+# names entries by name (as `cappy-worker account show` draws them) or account. first and
+# last move a usable entry to either end whatever its headroom — keep the
+# account you are using interactively for last — and exclude leaves one out. A
+# pin never brings back an entry that is spent, spend-capped or seatless.
+[rotation]
+first = []
+last = []
+exclude = []
+
+# Whose seat each entry is, by name or account: the address whose quota card
+# in the desk's menu bar draws it. A stored token's is its owner and a Claude
+# profile's the account it states, so name codex homes and shared logins here;
+# an entry with no owner is on nobody's card and `cappy-worker account show` says so.
+[rotation.owners]
+# codex = "you@example.com"
+
+# Where cappy's own infrastructure is, which cappy does not default: each
+# command that needs one of these says so, exit 4, rather than guessing. The
+# values below are examples.
+#
+# [job] project is the Google Cloud project the hosted job runs in, which the
+# `cappy-corpus capture sweep` starts.
+[job]
+project = "example-project"
+
+# Owners whose repositories' headings the board draws in an ink of their own:
+# "accent" is the accent's text ink, "peer1" to "peer3" a peer colour. An owner
+# is a GitHub owner, or the directory a checkout sits in under the workspace
+# root; matched without case. Every owner not listed is drawn the same muted
+# heading, and with no entries nobody is branded.
+[[scopes]]
+owner = "acme"
+ink = "accent"
+
+[[scopes]]
+owner = "ada-example"
+ink = "peer1"
+
+# The workers cappy can send to, in the order `cappy worker` and the board's
+# header button step through. Which one is active is cappy's own choice, kept
+# beside this file and never in it; unlisted, the first. iap marks a worker behind IAP, the one kind sent CAPPY_WORKER_TOKEN.
+# CAPPY_WORKER_URL, where set, pins cappy to one worker and ignores the list.
+[[workers]]
+name = "local"
+url = "http://127.0.0.1:17082"
+
+[[workers]]
+name = "hosted"
+url = "https://worker.example.com"
+iap = true
+
+# Read on the worker VM alone: the repositories `mise run deploy` clones, or
+# fast-forwards, under its CAPPY_WORKSPACE_ROOT (the deployment's Terraform core/worker), as
+# owner/name, and nothing else of the org. On one line, because deploy.sh reads
+# it on the VM without a TOML parser. morris-frank/cappy is the project the loop's
+# passes run in, so a worker running the loop lists it.
+[worker]
+repositories = ["morris-frank/cappy"]
+
+# Who may make what happen on the worker, through its API and its chat alike.
+# Entra is the source of truth for who holds which entitlement; this mirrors
+# it by hand until the worker reads the claim. "operator" holds every row,
+# "speech" speak, explain, transcribe and dictate, and "work-loop" saving,
+# launching, resuming and answering its work, pacing it, and removing its
+# worktrees and branches; "employee" is what [employees] grants below. A row
+# nothing grants is the operator's, and a caller neither the roster nor
+# [employees] names reaches nothing; anyone chat allowlists still hears
+# its reports and saves tasks, recorded as theirs. name is how a surface
+# draws a member and grants nothing. No roster at all leaves the operator as
+# CAPPY_API_OPERATOR names them.
+# slack_id and slack_handle, where set, are the member's Slack user id and
+# handle (a huddle transcript's @name): cappy-corpus's serve and hosted sweep
+# let a Slack huddle participant either names read as this row's email, from
+# the roster as it stands when the meeting is read. A Slack identity no row
+# names reads nothing, nor does a display name, and two rows naming one is
+# refused.
+[[roster]]
+name = "Operator"
+email = "operator@example.com"
+entitlements = ["operator"]
+
+[[roster]]
+name = "Teammate"
+email = "teammate@example.com"
+slack_id = "U0TEAMMATE"
+slack_handle = "teammate"
+entitlements = ["speech", "work-loop"]
+
+# Every IAP-verified address at this domain the roster does not name holds the
+# employee's defaults on the worker's API: saving tasks, speech, and the desk's
+# upgrade, never starting or pacing the loop or reaching anybody else's work.
+# A roster row is the whole of what its member holds, so it still wins.
+# Unset, a caller the roster does not name reaches nothing.
+[employees]
+domain = "example.com"
+
+# The public RSS 2.0 and Atom feeds `cappy-corpus capture pull feeds` reads, and a bare
+# pull sweeps: no credential, so always consulted, and none listed reads none.
+# name keys a feed's custody and watermark, so renaming one starts it over.
+# fulltext = true also copies each new entry's linked article into custody:
+# copying a publisher's text is your decision, per feed, and never a default.
+# The task's starting feeds, verified 2026-10-04, left off until chosen:
+# [[feeds]]
+# name = "agfundernews"
+# url = "https://agfundernews.com/feed"
+#
+# [[feeds]]
+# name = "agnavigator"
+# url = "https://www.agnavigator.com/arc/outboundfeeds/rss/"
+#
+# [[feeds]]
+# name = "seedworld"
+# url = "https://seedworld.com/feed/"
+#
+# [[feeds]]
+# name = "agribusinessglobal"
+# url = "https://www.agribusinessglobal.com/feed/"
+#
+# [[feeds]]
+# name = "futurefarming"
+# url = "https://www.futurefarming.com/feed/"
+#
+# [[feeds]]
+# name = "agropages"
+# url = "https://news.google.com/rss/search?q=site:news.agropages.com&hl=en-US&gl=US&ceid=US:en"
+#
+# [[feeds]]
+# name = "euractiv-agrifood"
+# url = "https://news.google.com/rss/search?q=site:euractiv.com/section/agriculture-food&hl=en-US&gl=US&ceid=US:en"
+
+# The saved queries `cappy-corpus capture pull literature` asks, each under a name its
+# watermark is kept by: source "pubmed" with a query in PubMed's syntax, or
+# "biorxiv" with a category and keywords a preprint's title or abstract must
+# name. fulltext, off unless said, also holds an open-access paper's full text
+# under a licence that permits a copy. A first pass reads the last thirty days.
+# [[literature]]
+# name = "rhizosphere"
+# source = "pubmed"
+# query = "rhizosphere microbiome AND (maize OR wheat)"
+# fulltext = true
+#
+# [[literature]]
+# name = "soil-preprints"
+# source = "biorxiv"
+# category = "microbiology"
+# keywords = ["soil", "rhizosphere"]

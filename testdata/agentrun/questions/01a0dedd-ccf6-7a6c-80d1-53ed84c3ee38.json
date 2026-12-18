@@ -1,0 +1,16 @@
+{
+  "id": "01a0dedd-ccf6-7a6c-80d1-53ed84c3ee38",
+  "session": "01a0dedd-8731-790c-9d92-5093fc17d4ad",
+  "work_dir": "/Users/operator/code",
+  "agent": "claude",
+  "credential": "milo",
+  "text": "Which layout should cappy-worker use?",
+  "options": [
+    "A — traffic light, open items first",
+    "B — monospace table",
+    "C + D — decisions first, done items collapsed, progress bar header"
+  ],
+  "kind": "choice",
+  "asked": "2026-09-26T19:57:53.014912+02:00",
+  "source": "marked"
+}

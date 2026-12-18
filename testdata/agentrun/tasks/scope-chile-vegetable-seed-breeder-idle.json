@@ -1,0 +1,9 @@
+{
+  "created": "2026-11-04T10:12:40.118302+01:00",
+  "id": "scope-chile-vegetable-seed-breeder-idle",
+  "origin": "terminal:a@example.com",
+  "prompt": "Inventory the public soil, climate and imagery data that cover Chile's vegetable seed multiplication regions: coverage, resolution, licence and access route for each, no downloads at scale.",
+  "title": "Inventory public geodata for a Chilean seed breeder",
+  "idle": true,
+  "review": true
+}

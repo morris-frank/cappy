@@ -1,0 +1,45 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 108852681885,
+      "run_id": 36399170396,
+      "name": "release-please",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-28T08:44:31Z",
+      "completed_at": "2026-09-28T08:44:35Z",
+      "steps": []
+    },
+    {
+      "id": 108852706556,
+      "run_id": 36399170396,
+      "name": "loc-plot",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-09-28T08:44:36Z",
+      "completed_at": "2026-09-28T08:44:35Z",
+      "steps": []
+    },
+    {
+      "id": 108852706676,
+      "run_id": 36399170396,
+      "name": "attach",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-09-28T08:44:36Z",
+      "completed_at": "2026-09-28T08:44:35Z",
+      "steps": []
+    },
+    {
+      "id": 108852706736,
+      "run_id": 36399170396,
+      "name": "binaries",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-09-28T08:44:36Z",
+      "completed_at": "2026-09-28T08:44:35Z",
+      "steps": []
+    }
+  ]
+}

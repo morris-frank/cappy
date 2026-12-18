@@ -1,0 +1,28 @@
+{
+ "result": {
+  "data": {
+   "json": {
+    "id": "mtg_overlap",
+    "title": "Overlap meeting",
+    "generatedTitle": "",
+    "startTime": "2026-07-03T09:00:00.000Z",
+    "endTime": "2026-07-03T09:30:00.000Z",
+    "tags": [],
+    "participants": [
+     {
+      "name": "Mara Field <mara@example.com>",
+      "email": "mara@example.com"
+     }
+    ],
+    "summary": {
+     "short": "Short.",
+     "markdown": "## Summary"
+    },
+    "user": {
+     "email": "mara@example.com"
+    },
+    "transcript": "Mara Field <mara@example.com>\n###### 00:00 - 00:10\nFirst read.\n"
+   }
+  }
+ }
+}

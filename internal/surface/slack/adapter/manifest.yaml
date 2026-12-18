@@ -1,0 +1,86 @@
+# The "Cappy" Slack app: the Slack surface's, installed by a workspace admin
+# from this manifest (api.slack.com/apps → Create New App → From a manifest).
+# A separate app from the intake reader, whose CAPPY_SLACK_TOKEN only
+# cmd/cappy-corpus links.
+#
+# After installing, two tokens become two Secret Manager versions the worker
+# reads (cmd/cappy-worker's worker_secrets.go):
+#   - the Bot User OAuth Token (xoxb-…) → mario-worker-slack-bot-token,
+#     CAPPY_SLACK_BOT_TOKEN;
+#   - an app-level token with the connections:write scope (xapp-…, Basic
+#     Information → App-Level Tokens; a manifest cannot declare one) →
+#     mario-worker-slack-app-token, CAPPY_SLACK_APP_TOKEN.
+#
+# One app, two jobs:
+#   - the surface's: mentions and DMs over Socket Mode, with the four Web
+#     API calls' and two events' scopes;
+#   - n8n's: pipeline and deal-automation notifications, posted through an
+#     incoming webhook, plus the lookup scopes those workflows use
+#     (channels, files, calls, search, lists, team, emoji, mcp:connect, and
+#     the user-scoped file ones).
+# users:read.email comes in from the n8n side and is the one exception to the
+# rule that a roster is the only place a Slack user becomes an address: the
+# worker's is terraform's Slack roster secret (cmd/cappy-worker's rosterSlack),
+# cappy-corpus's its config.toml's [[roster]] (internal/platform/kernel/slackid).
+display_information:
+  name: Cappy
+  description: Posts pipeline and deal-automation notifications from n8n, and saves a shared task in cappy's library when you mention @cappy or send it a message.
+  background_color: "#29332e"
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: cappy
+    always_online: true
+oauth_config:
+  scopes:
+    user:
+      - calls:read
+      - channels:history
+      - channels:read
+      - files:read
+      - remote_files:read
+      - search:read.files
+    bot:
+      - app_mentions:read
+      - calls:read
+      - channels:history
+      - channels:join
+      - channels:read
+      - chat:write
+      - chat:write.public
+      - commands
+      - emoji:read
+      - files:read
+      - groups:history
+      - groups:read
+      - im:history
+      - im:read
+      - incoming-webhook
+      - links:read
+      - lists:read
+      - mcp:connect
+      - reactions:write
+      - remote_files:read
+      - search:read.public
+      - team:read
+      - users:read
+      - users.profile:read
+      - users:read.email
+  pkce_enabled: false
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      - message.im
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  # Socket Mode: the worker dials Slack, and Slack never calls a URL of ours
+  # (the adapter's package doc says why).
+  socket_mode_enabled: true
+  token_rotation_enabled: false
+  app_level_token_rotation_enabled: false
+  is_mcp_enabled: false

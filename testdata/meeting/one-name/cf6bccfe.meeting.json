@@ -1,0 +1,42 @@
+{
+  "attribution": [],
+  "availability": {
+    "recording": "present",
+    "transcript": "expected"
+  },
+  "date": "2026-09-21",
+  "datePrecision": "date",
+  "dateSource": "filename-parsed",
+  "evidence": [],
+  "occurredAt": null,
+  "overrides": [],
+  "participants": [],
+  "parts": [
+    {
+      "canonical": true,
+      "contentHash": "sha256:b4d5d8edb3f343e6150a2097656205a5afca5d4c93e4b33cc4863ad359687ff4",
+      "intakeId": "01a0c721-b5b2-7ae2-88ad-72a24ef852ea",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    },
+    {
+      "canonical": false,
+      "contentHash": "sha256:b4d5d8edb3f343e6150a2097656205a5afca5d4c93e4b33cc4863ad359687ff4",
+      "intakeId": "01a0c722-a09a-72a7-a09e-580258371b87",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    }
+  ],
+  "schemaVersion": 2,
+  "seriesKey": "series-3",
+  "sourceUrl": "https://teams.example/meeting-4",
+  "sources": [
+    "onedrive",
+    "teams"
+  ],
+  "speakers": [],
+  "status": "needs-transcript",
+  "summary": null,
+  "title": "Acme++",
+  "utterances": []
+}

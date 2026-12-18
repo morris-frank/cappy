@@ -1,0 +1,23 @@
+{
+  "id": "meeting-trial-review-series",
+  "subject": "Soil trial interpretation — Lower Saxony block",
+  "startDateTime": "2026-08-04T09:30:00Z",
+  "endDateTime": "2026-08-04T10:40:00Z",
+  "joinWebUrl": "https://teams.microsoft.example/l/meetup-join/meeting-trial-review-series",
+  "participants": {
+    "organizer": {
+      "upn": "fraser@acme.test",
+      "identity": { "user": { "id": "user-fraser", "displayName": "Mara Fraser" } }
+    },
+    "attendees": [
+      {
+        "upn": "vos@acme.test",
+        "identity": { "user": { "id": "user-vos", "displayName": "Tess Vos" } }
+      },
+      {
+        "upn": "agronomist@partner.example",
+        "identity": { "user": { "id": "user-partner", "displayName": "Partner Agronomist" } }
+      }
+    ]
+  }
+}

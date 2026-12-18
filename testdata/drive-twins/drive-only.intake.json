@@ -1,0 +1,22 @@
+{
+  "artifact": {
+    "contentHash": "sha256:2b382b88cd13a705f41993fc117133536910948447b4bf6946b4225dceff8f96",
+    "kind": "recording",
+    "mediaType": "video/mp4"
+  },
+  "association": {
+    "occurredAt": "2026-09-10T16:55:53+02:00",
+    "occurredAtPrecision": "date",
+    "occurredAtSource": "filename-parsed",
+    "sourceUrl": "https://tenant-my.sharepoint.example/personal/drive_owner_example_com/Documents/Recordings/Meeting%20with%20Avery%20Quill-20260910_165553-Meeting%20Recording.mp4",
+    "title": "Meeting with Avery Quill"
+  },
+  "capturedAt": "2026-09-10T23:28:02.117456Z",
+  "intakeId": "01a08da9-8036-7881-8d83-6c0fc7b3e5d3",
+  "runId": "01a08da6-5030-75c4-a1d5-64d69fca568e",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "onedrive",
+    "locator": "01EXAMPLEDRIVEONLY0000000000000000"
+  }
+}

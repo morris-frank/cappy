@@ -1,0 +1,46 @@
+{
+  "value": [
+    {
+      "id": "drive-recording-trial-review",
+      "name": "Soil trial interpretation — Lower Saxony block-20260804_113000-Meeting Recording.mp4",
+      "createdDateTime": "2026-08-04T10:45:02Z",
+      "webUrl": "https://acme.sharepoint.example/personal/fraser/Documents/Recordings/trial-review.mp4",
+      "file": {
+        "mimeType": "video/mp4"
+      }
+    },
+    {
+      "id": "drive-recording-partner-briefing",
+      "name": "Partner briefing — inoculant supply-20260806_150000-Besprechungsaufzeichnung.mp4",
+      "createdDateTime": "2026-08-06T16:02:11Z",
+      "webUrl": "https://acme.sharepoint.example/personal/fraser/Documents/Recordings/partner-briefing.mp4",
+      "file": {
+        "mimeType": "video/mp4"
+      }
+    },
+    {
+      "id": "drive-recording-late-leadership",
+      "name": "Weekly leadership-20260807_223000UTC-Meeting Recording.mp4",
+      "createdDateTime": "2026-08-07T23:04:18Z",
+      "webUrl": "https://acme.sharepoint.example/personal/fraser/Documents/Recordings/late-leadership.mp4",
+      "file": {
+        "mimeType": "video/mp4"
+      }
+    },
+    {
+      "id": "drive-field-notes",
+      "name": "Field notes Lower Saxony.docx",
+      "createdDateTime": "2026-08-06T16:04:40Z",
+      "webUrl": "https://acme.sharepoint.example/personal/fraser/Documents/Recordings/field-notes.docx",
+      "file": {
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      }
+    },
+    {
+      "id": "drive-archive-folder",
+      "name": "Archive",
+      "createdDateTime": "2026-08-06T16:04:40Z",
+      "webUrl": "https://acme.sharepoint.example/personal/fraser/Documents/Recordings/Archive"
+    }
+  ]
+}

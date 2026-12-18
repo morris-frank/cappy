@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/transcript-line.schema.json",
+  "title": "TranscriptLine",
+  "description": "One line of a transcript JSONL file: a single timed, attributed span of speech or text. Vocabulary is drawn from the TEI P5 spoken-transcription module (who, start/end, cert, resp, type/subtype, lang are TEI global attributes) flattened into one JSON object per line so a transcript can be produced, piped, and concatenated without any shared state between lines or files. type/subtype double as the line's envelope discriminator so a later, sibling schema for chat turns or trace spans can share this same JSONL convention.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier for this line, scoped to its own file (TEI xml:id), e.g. \"u1\". Not a UUIDv7: it exists for intra-file cross-referencing, not global identity — the file's own provenance is carried by source and by the runlog sidecar that already hashes it."
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What kind of line this is, e.g. \"utterance\". Left open rather than enumerated so future sibling line types (a chat turn, a trace span) can share this schema's envelope without a breaking change here."
+    },
+    "subtype": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional finer classification within type."
+    },
+    "who": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Speaker identifier(s) who produced this line. Empty for line types that have no speaker."
+    },
+    "toWhom": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Addressee identifier(s), when known. Most backends never populate this today."
+    },
+    "startMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Start of this line, milliseconds from the start of the source recording."
+    },
+    "endMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "End of this line, milliseconds from the start of the source recording."
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Usually endMs - startMs; kept as its own field only for when a source reports duration directly and it should be preserved as-is rather than recomputed."
+    },
+    "lang": {
+      "type": "string",
+      "minLength": 2,
+      "description": "BCP 47 language tag for this line's text, e.g. \"en\". Corresponds to TEI xml:lang."
+    },
+    "cert": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence in this line's text, 0-1. For backends that only report per-word confidence, this is a reduction (e.g. mean) over the line's words — callers should not assume finer precision than that."
+    },
+    "resp": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who or what is responsible for this line's text: a provider and model for machine-produced lines (e.g. \"assemblyai:universal-3-pro\"), or a person for a human correction. Corresponds to TEI resp."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifies the recording or document this line was produced from, e.g. an input path or its content hash."
+    },
+    "text": {
+      "type": "string",
+      "description": "The line's text content."
+    }
+  },
+  "required": ["id", "type", "who", "startMs", "endMs", "resp", "source", "text"],
+  "additionalProperties": false
+}

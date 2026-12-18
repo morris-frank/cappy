@@ -1,0 +1,6 @@
+{"capture":"local-file","role":"developer","timestamp":"2026-09-25T14:23:17.286Z","text":"## Memory\n[trimmed]","truncated":false}
+{"capture":"local-file","role":"user","timestamp":"2026-09-25T14:23:17.286Z","text":"<recommended_plugins>\n[trimmed]","truncated":false}
+{"capture":"local-file","role":"user","timestamp":"2026-09-25T14:23:17.548Z","text":"Run the shell command 'sleep 25' then reply done","truncated":false}
+{"capture":"local-file","role":"assistant","timestamp":"2026-09-25T14:23:22.048Z","text":"Running the requested command now.","toolCalls":[{"id":"call_G09QpTtgOUAtW0FFvjPab4P4","name":"exec","summary":"const r = await tools.exec_command({cmd:\"sleep 25\",workdir:\"/private/tmp/claude-501/-Users-operator-code-acme-org-cappy…"}],"model":"gpt-5.6-luna","usage":{"inputTokens":11543,"outputTokens":130,"cacheReadTokens":11008,"cacheWriteTokens":0,"reasoningTokens":21},"truncated":false}
+{"capture":"local-file","role":"tool","timestamp":"2026-09-25T14:23:47.613Z","text":"Script completed\nWall time 25.2 seconds\nOutput:\n","toolName":"exec","toolCallId":"call_G09QpTtgOUAtW0FFvjPab4P4","truncated":false}
+{"capture":"local-file","role":"assistant","timestamp":"2026-09-25T14:23:48.663Z","text":"done","model":"gpt-5.6-luna","usage":{"inputTokens":432,"outputTokens":5,"cacheReadTokens":22272,"cacheWriteTokens":0,"reasoningTokens":0},"truncated":false}

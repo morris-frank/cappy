@@ -1,0 +1,55 @@
+{{define "title"}}Merge review | cappy-corpus{{end}}
+{{define "brand"}}cappy-corpus{{end}}
+{{define "tagline"}}Possible duplicate meetings, for a person to decide{{end}}
+{{define "favicon"}}<link rel="icon" href="{{.Favicon}}">{{end}}
+{{define "style"}}{{.Tokens}}
+main{max-width:1200px}
+.keys{color:var(--muted)}
+.keys kbd,.decide kbd{font-family:var(--mono);border:1px solid var(--edge);border-radius:4px;padding:0 5px;background:var(--card)}
+.pair{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;margin:0 0 16px}
+.pair.focus{outline:3px solid var(--brand-text);outline-offset:2px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.side h3{margin:0 0 4px;font-size:16px}
+.side dl{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.side dt{color:var(--muted)}.side dd{margin:0}
+.side h4{margin:8px 0 2px;font-size:13px;color:var(--muted)}
+.side ol{margin:0;padding:0;list-style:none;font-size:14px}
+.side li b{font-weight:600}
+.decide{display:flex;gap:8px;align-items:center;margin-top:12px}
+.decide kbd{color:var(--ink)}
+.skipped{display:flex;gap:8px;align-items:center;margin:0 0 16px;color:var(--muted)}
+.decide small{color:var(--muted)}
+{{end}}
+{{define "main"}}{{template "said" .Said}}
+{{if .Asked}}
+<p class="keys"><kbd>j</kbd>/<kbd>k</kbd> move, <kbd>y</kbd> merges with a link override, <kbd>n</kbd> keeps them apart with a separate one, <kbd>s</kbd> skips, <kbd>u</kbd> brings the last skipped back. One key is the whole confirmation. Cappy never merges a pair on its own: only an answer here records one.</p>
+{{range $i, $pair := .Pairs}}
+<section class="pair" data-pair id="pair-{{$i}}">
+<p>{{range .Signals}}{{template "badge" .}} {{end}}</p>
+<div class="sides">{{template "merge-side" .A}}{{template "merge-side" .B}}</div>
+<form class="decide" method="post" action="{{$.DecidePath}}">
+<input type="hidden" name="a" value="{{.A.Hash}}"><input type="hidden" name="b" value="{{.B.Hash}}">
+<button class="control control-primary" name="decision" value="y" data-key="y"{{if not .Linkable}} disabled{{end}}><kbd>y</kbd> merge</button>
+<button class="control control-secondary" name="decision" value="n" data-key="n"><kbd>n</kbd> keep apart</button>
+<button class="control control-secondary" type="button" data-key="s"><kbd>s</kbd> skip</button>
+{{if not .Linkable}}<small>A link applies only between two captures dated on one day, an asserted day included, and these are not dated on one day.</small>{{end}}
+</form>
+</section>
+{{else}}
+<p>No pair is waiting for a decision.</p>
+{{end}}
+<script src="{{.ScriptPath}}" defer></script>
+{{end}}
+{{end}}
+{{define "merge-side"}}<div class="side">
+<h3>{{.Title}}</h3>
+<dl>
+<dt>When</dt><dd class="num">{{.Date}}{{with .Time}} {{.}}{{end}}</dd>
+<dt>Sources</dt><dd>{{.Sources}}</dd>
+<dt>People</dt><dd>{{range $i, $p := .Participants}}{{if $i}}, {{end}}{{$p}}{{else}}none named{{end}}</dd>
+</dl>
+<h4>Opening</h4>
+<ol>{{range .Opening}}<li><b>{{.Speaker}}</b>: {{.Text}}</li>{{else}}<li>No transcript is held.</li>{{end}}</ol>
+{{with .Excerpt}}<h4>Where the two agree</h4>
+<ol>{{range .}}<li><b>{{.Speaker}}</b>: {{.Text}}</li>{{end}}</ol>{{end}}
+</div>{{end}}

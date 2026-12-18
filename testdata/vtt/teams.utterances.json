@@ -1,0 +1,44 @@
+[
+  {
+    "speaker": "Mara Fraser",
+    "text": "Let's start with the trial interpretation for the Bavaria site.",
+    "startMs": 3378,
+    "endMs": 11018
+  },
+  {
+    "speaker": "Tess Vos",
+    "text": "The mint-treated plots came back with a higher effect size.",
+    "startMs": 12058,
+    "endMs": 15578
+  },
+  {
+    "speaker": "Mara Fraser",
+    "text": "Right.",
+    "startMs": 12378,
+    "endMs": 12938
+  },
+  {
+    "speaker": "Tess Vos",
+    "text": "Though the benchmark still only has four comparable sites, so I would not call that decision-grade yet.",
+    "startMs": 16578,
+    "endMs": 23100
+  },
+  {
+    "speaker": "Mara Fraser",
+    "text": "Agreed, we hold the recommendation.",
+    "startMs": 24938,
+    "endMs": 26858
+  },
+  {
+    "speaker": "Unknown",
+    "text": "Unattributed remark.",
+    "startMs": 27000,
+    "endMs": 28500
+  },
+  {
+    "speaker": "Tess Vos",
+    "text": "I will re-run the protocol check.",
+    "startMs": 60000,
+    "endMs": 64250
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "subtype": "file_share",
+      "user": "U0HUGO",
+      "text": "Metadata sheet for the trial, crop and cover per arm.",
+      "ts": "1756728400.000500",
+      "files": [{"id": "F0SHEET", "name": "trial-metadata.xlsx", "filetype": "xlsx"}],
+      "team": "T0ACME"
+    },
+    {
+      "type": "message",
+      "user": "U0HUGO",
+      "ts": ""
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {"next_cursor": ""}
+}

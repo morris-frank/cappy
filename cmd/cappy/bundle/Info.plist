@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Cappy.app's, copied verbatim by scripts/bundle.sh. No CFBundleVersion and
+     no CFBundleShortVersionString (bundle_test.go): kept from when `cappy
+     upgrade` replaced only the executable, which this file's bytes had to
+     match. It now replaces the bundle whole (upgrade_app.go's installApp), so
+     a version would break no seal; adding one is a choice, not a fix. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.maurice-frank.cappy</string>
+  <key>CFBundleName</key>
+  <string>Cappy</string>
+  <key>CFBundleExecutable</key>
+  <string>cappy</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <!-- An agent: no Dock icon and no menu bar, a desk that runs at login. -->
+  <key>LSUIElement</key>
+  <true/>
+</dict>
+</plist>

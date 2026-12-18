@@ -1,0 +1,14 @@
+{
+  "id": "01a0f817-6e2f-7b9e-a6ea-d90bb65177b6",
+  "work_dir": "/Users/operator/code/fences/feat-explanations-tab/morris-frank/cappy",
+  "agent": "claude",
+  "credential": "milo",
+  "text": "Nine tabs uses up the digit keys 1–9, so a tenth tab would need another way to jump to it.",
+  "options": [
+    "Yes",
+    "No"
+  ],
+  "kind": "yes-no",
+  "asked": "2026-10-01T17:31:19.743249+02:00",
+  "source": "inferred"
+}

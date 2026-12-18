@@ -1,0 +1,8 @@
+{
+  "created": "2026-11-05T14:02:31.118204Z",
+  "id": "add-the-staging-bucket-from-slack",
+  "origin": "slack:a@example.com",
+  "prompt": "Add a staging bucket for the trial exports, named like the production one.\n\nSlack thread: https://acme.slack.com/archives/C0123456789/p1762351351000100\n\nAs typed:\n<@U0AAAAAAA> wanted a staging bucket for the trial exports\n@mario add the staging bucket, named like prod",
+  "title": "Add the staging bucket for trial exports",
+  "shared": true
+}

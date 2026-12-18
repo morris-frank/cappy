@@ -1,0 +1,30 @@
+{
+  "id": "gen-1761990000-abc",
+  "object": "chat.completion",
+  "model": "mistralai/mistral-small-3.2-24b-instruct",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "length",
+      "message": {
+        "role": "assistant",
+        "content": "The",
+        "annotations": [
+          {
+            "type": "file",
+            "file": {
+              "hash": "5c1e0b7d2f",
+              "name": "paper.pdf",
+              "content": [
+                {"type": "text", "text": "<file name=\"paper.pdf\">\n# Rhizosphere nitrogen\n\nAbstract words."},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo="}},
+                {"type": "text", "text": "## Methods\n\nMore words.\n</file>"}
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {"prompt_tokens": 412, "completion_tokens": 1, "total_tokens": 413}
+}

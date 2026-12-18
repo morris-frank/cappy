@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "file": {
+    "id": "F0NOTES",
+    "created": 1756729805,
+    "name": "Huddle notes",
+    "title": ":headphones: Huddle notes: 01/09/2025 in <#C0TRIALS>",
+    "mimetype": "application/vnd.slack-docs",
+    "filetype": "quip",
+    "pretty_type": "Canvas",
+    "mode": "quip",
+    "is_huddle_canvas": true,
+    "is_modified_by_ai": true,
+    "is_ai_suggested": true,
+    "huddle_date_start": 1756729500,
+    "huddle_date_end": 1756729800,
+    "huddle_summary_id": "As0TRIALSSUMMARY",
+    "huddle_transcript_file_id": "F0TRANSCRIPT",
+    "url_private": "",
+    "permalink": "https://example.slack.com/docs/T0FIXTURE/F0NOTES"
+  }
+}

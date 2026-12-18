@@ -1,0 +1,18 @@
+Cappy-worker                                                                   Ψ
+                                                        live  to do ?  unknown ?
+
+ 1 cockpit  2 repos  3 tasks  4 plan  5 sessions  6 quota  7 log
+───────────━━━━━━━━━─────────────────────────────────────────────
+showing needs you · 3 repos · 7 branches · 2 PRs      live 1   blocked 1   act 3
+────────────────────────────────────────────────────────────────────────────────
+
+  running · 1
+▌ running  acme-example/mario full-status                                    now
+   live · claude running · 7 uncommitted · 3 unpushed
+  failing  acme-example/mario meetings-index                                  3h
+  error    acme/atlas         unreadable                                       -
+  behind   acme-example/mario main                                            1h
+
+────────────────────────────────────────────────────────────────────────────────
+
+↑↓ move · / find · f needs you · s band · a all · o open PR · r refresh …

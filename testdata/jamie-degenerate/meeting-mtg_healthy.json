@@ -1,0 +1,28 @@
+{
+ "result": {
+  "data": {
+   "json": {
+    "id": "mtg_healthy",
+    "title": "Trial readout: maize nitrogen",
+    "generatedTitle": "",
+    "startTime": "2026-07-02T09:00:00.000Z",
+    "endTime": "2026-07-02T09:00:00.000Z",
+    "tags": [],
+    "participants": [
+     {
+      "name": "Mara Field <mara@example.com>",
+      "email": "mara@example.com"
+     }
+    ],
+    "summary": {
+     "short": "Short summary.",
+     "markdown": "## Summary"
+    },
+    "user": {
+     "email": "mara@example.com"
+    },
+    "transcript": "Mara Field <mara@example.com>\n###### 00:00 - 00:14\nGood morning, shall we start with the readout?\n\nAda Example\n###### 00:14 - 01:02\nYes. The effect is there in two of the three sites."
+   }
+  }
+ }
+}

@@ -1,0 +1,32 @@
+Cappy-worker                                                                                       Ψ
+                                                                                     live   ?   ?
+
+ 1 cockpit  2 repos  3 tasks  4 plan  5 sessions  6 quota  7 log
+───────────━━━━━━━━━─────────────────────────────────────────────
+showing needs you · 3 repos · 7 branches · 2 PRs                          1    1    3    2    2
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  running · 1
+▌  running  acme-example/mario full-status                                                      now
+  other · 5
+   failing  acme-example/mario meetings-index                                                    3h
+   error    acme/atlas         unreadable                                                         -
+   behind   acme-example/mario main                                                              1h
+   review   acme-example/mario ↗ slack-window                                                    3h
+   ready    acme-example/mario intake-converge                                                   2d
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+full-status  in  acme-example/mario  worktree /code/acme-example/mario/.claude/worktrees/full-status
+status        live · claude running · 7 uncommitted · 3 unpushed
+pull request  none
+last commit   feat(status): rank the workspace board · 3 ahead, 0 behind origin/full-status
+agent         claude 610a6ecf · running · wrote just now · c prints a cd line · in /code/acme-examp…
+go to             resume        cd worktree
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+↑↓ move · / find · f needs you · s band · a all · o open PR · r refresh · x remove · p prune repo …

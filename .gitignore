@@ -1,0 +1,68 @@
+# Local OS and editor state never belongs in the repository.
+.DS_Store
+.idea/
+.vscode/
+
+# Build output is reproducible from source.
+dist/
+build/
+coverage.out
+# `mise run build` writes to dist/; a bare `go build ./cmd/<name>` writes here.
+/cappy-worker
+/cappy-corpus
+# The knowledge corpus index is a build artifact: `cappy-worker knowledge-index`
+# renders it from a vault checkout, deploy/knowledge bakes it into an image, and
+# it is ~35 MB of somebody's notes. It is reproducible from a named vault commit
+# and it must never be committed here.
+knowledge.db
+
+# mise's local cache is machine-specific; mise.lock is committed separately.
+.mise/
+
+# Secrets are loaded by mise and must remain local.
+.env
+.env.local
+
+# Keep per-session agent discoveries local until promoted into repository rules.
+AGENTS.local.md
+.claude/worktree-prune.log
+# Agent worktrees are checkouts of this repository living inside it. Left
+# untracked they get swept up by `git add -A` as embedded repositories, which
+# is how three of them nearly reached a pull request.
+.claude/worktrees/
+
+# The work loop's six files, one owner each and none of them the
+# repository's business: TASKS is the operator's append-only stack, DRIFT is
+# what .claude/agents/contract-drift.md last found, PLAN is what
+# .claude/agents/work-orchestrator.md decided to do about both, and LAUNCH is
+# the machine-readable tail of that plan — the lines `cappy-worker loop start batch` turns
+# into worktrees and sessions. The agents are tracked because they enforce the
+# contract; their working state is local. DRIFT.md, PLAN.md, LAUNCH.md,
+# WAVE.md and NOTIFY.md, bare-named before, are read and written at CAPPY_WORKSPACE_ROOT now (workloop/domain's
+# files.go); the entries stay so a copy left here is never committed. Each is
+# anchored at the root, because git matches case-insensitively on macOS and an
+# unanchored TASKS* ignored every tasks* file in the tree.
+/TASKS*
+/DRIFT*
+/PLAN*
+/LAUNCH*
+
+# The integrator's two outputs, and they are outputs rather than state: WAVE is
+# the one word the shell acts on after .claude/agents/work-integrator.md exits,
+# NOTIFY is the message transmitted to the operator verbatim. Both are rewritten
+# every wave, and neither is read by anything but the step that follows it.
+/WAVE*
+/NOTIFY*
+
+# One-off agent worktrees, from codex and anything else that cuts one here.
+.codex/
+
+# The subscription secret store, when somebody points CAPPY_DATA_DIR at this
+# checkout. These files hold a copied access token; `.gitleaks.toml` exempts
+# exactly this path from the secret scan, and this line is the other half of
+# that pair — exempted from the scan and untrackable by git.
+/subscriptions/
+
+# golangci-lint's cache (mise.toml's GOLANGCI_LINT_CACHE).
+/.cache/
+mise.local.toml

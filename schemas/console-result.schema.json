@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/console-result.schema.json",
+  "title": "ConsoleResult",
+  "description": "The outcome of one console operation, as a surface receives it. It carries what every surface needs regardless of the operation — which operation ran, whether it fully succeeded, and the one line a human reads — and the operation's own payload under data, which only a reader that knows the operation interprets. A failure is not a result: the interaction contract says a command returns its error rather than printing one, so a run that failed outright leaves through the error path and this object is never written for it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "The envelope's version, not the payload's. A reader that cannot tell which shape it holds has to guess, and a guess is how a silent field rename becomes silent data loss."
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The catalogue name of the operation this result is for — the operation's own name, not the verb a surface types for it."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "partial"],
+      "description": "\"ok\" is everything the operation set out to do. \"partial\" is a run that completed with some of its work lost — a throttled organizer, a source that answered for one account and not another — and is deliberately not a failure: the work that succeeded is kept and reported. There is no \"failed\" value because a failed operation never reaches this envelope, and no \"refused\" value because a refusal is an exit code and a message on stderr. Either would need a producer first."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One line, already counted and phrased for a human: what a chat surface sends as its reply and a terminal prints as its last line."
+    },
+    "data": {
+      "type": "object",
+      "description": "The operation's own result object. Its shape belongs to the operation rather than to this envelope, so it is unconstrained here and versioned by the operation when it needs to be. Absent for an operation whose whole result is its summary.",
+      "additionalProperties": true
+    }
+  },
+  "required": ["schemaVersion", "operation", "status", "summary"],
+  "additionalProperties": false
+}

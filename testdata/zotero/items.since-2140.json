@@ -1,0 +1,660 @@
+[
+    {
+        "key": "DIN5UGV5",
+        "version": 2151,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/DIN5UGV5",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/DIN5UGV5",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/A27R4LX3",
+                "type": "application/json"
+            },
+            "enclosure": {
+                "type": "application/pdf",
+                "href": "https://api.zotero.org/groups/6463098/items/DIN5UGV5/file/view",
+                "title": "West-Roberts et al. - 2024 - Diverse Genomic Embedding Benchmark for functional evaluation across the tree of life.pdf",
+                "length": 1408424
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "numChildren": 0
+        },
+        "csljson": {
+            "id": "23493360/DIN5UGV5",
+            "type": "document",
+            "title": "Full Text PDF",
+            "URL": "https://www.biorxiv.org/content/biorxiv/early/2024/07/16/2024.07.10.602933.full.pdf",
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        24
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "DIN5UGV5",
+            "version": 2151,
+            "parentItem": "A27R4LX3",
+            "itemType": "attachment",
+            "linkMode": "imported_url",
+            "title": "Full Text PDF",
+            "accessDate": "2026-09-24T19:06:15Z",
+            "url": "https://www.biorxiv.org/content/biorxiv/early/2024/07/16/2024.07.10.602933.full.pdf",
+            "note": "",
+            "contentType": "application/pdf",
+            "charset": "",
+            "filename": "West-Roberts et al. - 2024 - Diverse Genomic Embedding Benchmark for functional evaluation across the tree of life.pdf",
+            "md5": "dc72136ca142bf671f85fc3e013d5684",
+            "mtime": 1790276775259,
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-09-24T19:06:15Z",
+            "dateModified": "2026-09-24T19:06:15Z"
+        }
+    },
+    {
+        "key": "A27R4LX3",
+        "version": 2149,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/A27R4LX3",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/A27R4LX3",
+                "type": "text/html"
+            },
+            "attachment": {
+                "href": "https://api.zotero.org/groups/6463098/items/DIN5UGV5",
+                "type": "application/json",
+                "attachmentType": "application/pdf",
+                "attachmentSize": 1408424
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "creatorSummary": "West-Roberts et al.",
+            "parsedDate": "2024-07-16",
+            "numChildren": 1
+        },
+        "csljson": {
+            "id": "23493360/A27R4LX3",
+            "type": "article",
+            "abstract": "Biological foundation models hold significant promise for deciphering complex biological functions. However, evaluating their performance on functional tasks remains challenging due to the lack of standardized benchmarks encompassing diverse sequences and functions. Existing functional annotations are often scarce, biased, and susceptible to train-test leakage, hindering robust evaluation. Furthermore, biological functions manifest at multiple scales, from individual residues to large genomic segments. To address these limitations, we introduce the Diverse Genomic Embedding Benchmark (DGEB), inspired by natural language embedding benchmarks. DGEB comprises six embedding tasks across 18 expert curated datasets, spanning sequences from all domains of life and encompassing both nucleic acid and amino acid modalities. Notably, four datasets enable direct comparison between models trained on different modalities. Benchmarking protein and genomic language models (pLMs and gLMs) on DGEB reveals performance saturation with model scaling on numerous tasks, especially on those with underrepresented sequences (e.g. Archaea). This highlights the limitations of existing modeling objectives and training data distributions for capturing diverse biological functions. DGEB is available as an open-source package with a public leaderboard at https://github.com/TattaBio/DGEB.",
+            "DOI": "10.1101/2024.07.10.602933",
+            "language": "en",
+            "license": "© 2024, Posted by Cold Spring Harbor Laboratory. This pre-print is available under a Creative Commons License (Attribution-NonCommercial 4.0 International), CC BY-NC 4.0, as described at http://creativecommons.org/licenses/by-nc/4.0/",
+            "note": "Pages: 2024.07.10.602933\nSection: New Results",
+            "publisher": "bioRxiv",
+            "source": "bioRxiv",
+            "title": "Diverse Genomic Embedding Benchmark for functional evaluation across the tree of life",
+            "URL": "https://www.biorxiv.org/content/10.1101/2024.07.10.602933v1",
+            "author": [
+                {
+                    "family": "West-Roberts",
+                    "given": "Jacob"
+                },
+                {
+                    "family": "Kravitz",
+                    "given": "Joshua"
+                },
+                {
+                    "family": "Jha",
+                    "given": "Nishant"
+                },
+                {
+                    "family": "Cornman",
+                    "given": "Andre"
+                },
+                {
+                    "family": "Hwang",
+                    "given": "Yunha"
+                }
+            ],
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        24
+                    ]
+                ]
+            },
+            "issued": {
+                "date-parts": [
+                    [
+                        2024,
+                        7,
+                        16
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "A27R4LX3",
+            "version": 2149,
+            "itemType": "preprint",
+            "title": "Diverse Genomic Embedding Benchmark for functional evaluation across the tree of life",
+            "creators": [
+                {
+                    "creatorType": "author",
+                    "firstName": "Jacob",
+                    "lastName": "West-Roberts"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Joshua",
+                    "lastName": "Kravitz"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Nishant",
+                    "lastName": "Jha"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Andre",
+                    "lastName": "Cornman"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Yunha",
+                    "lastName": "Hwang"
+                }
+            ],
+            "abstractNote": "Biological foundation models hold significant promise for deciphering complex biological functions. However, evaluating their performance on functional tasks remains challenging due to the lack of standardized benchmarks encompassing diverse sequences and functions. Existing functional annotations are often scarce, biased, and susceptible to train-test leakage, hindering robust evaluation. Furthermore, biological functions manifest at multiple scales, from individual residues to large genomic segments. To address these limitations, we introduce the Diverse Genomic Embedding Benchmark (DGEB), inspired by natural language embedding benchmarks. DGEB comprises six embedding tasks across 18 expert curated datasets, spanning sequences from all domains of life and encompassing both nucleic acid and amino acid modalities. Notably, four datasets enable direct comparison between models trained on different modalities. Benchmarking protein and genomic language models (pLMs and gLMs) on DGEB reveals performance saturation with model scaling on numerous tasks, especially on those with underrepresented sequences (e.g. Archaea). This highlights the limitations of existing modeling objectives and training data distributions for capturing diverse biological functions. DGEB is available as an open-source package with a public leaderboard at https://github.com/TattaBio/DGEB.",
+            "genre": "",
+            "repository": "bioRxiv",
+            "archiveID": "",
+            "place": "",
+            "date": "2024-07-16",
+            "series": "",
+            "seriesNumber": "",
+            "DOI": "10.1101/2024.07.10.602933",
+            "citationKey": "",
+            "url": "https://www.biorxiv.org/content/10.1101/2024.07.10.602933v1",
+            "accessDate": "2026-09-24T19:06:14Z",
+            "archive": "",
+            "archiveLocation": "",
+            "shortTitle": "",
+            "language": "en",
+            "libraryCatalog": "bioRxiv",
+            "callNumber": "",
+            "rights": "© 2024, Posted by Cold Spring Harbor Laboratory. This pre-print is available under a Creative Commons License (Attribution-NonCommercial 4.0 International), CC BY-NC 4.0, as described at http://creativecommons.org/licenses/by-nc/4.0/",
+            "extra": "Pages: 2024.07.10.602933\nSection: New Results",
+            "tags": [],
+            "collections": [],
+            "relations": {},
+            "dateAdded": "2026-09-24T19:06:14Z",
+            "dateModified": "2026-09-24T19:06:14Z"
+        }
+    },
+    {
+        "key": "FLUQWZEX",
+        "version": 2147,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/FLUQWZEX",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/FLUQWZEX",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/R9J7ZAYD",
+                "type": "application/json"
+            },
+            "enclosure": {
+                "type": "application/pdf",
+                "href": "https://api.zotero.org/groups/6463098/items/FLUQWZEX/file/view",
+                "title": "Meier et al. - 2021 - Language models enable zero-shot prediction of the effects of mutations on protein function.pdf",
+                "length": 27228428
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "numChildren": 0
+        },
+        "csljson": {
+            "id": "23493360/FLUQWZEX",
+            "type": "document",
+            "title": "Full Text PDF",
+            "URL": "https://www.biorxiv.org/content/biorxiv/early/2021/11/17/2021.07.09.450648.full.pdf",
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        23
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "FLUQWZEX",
+            "version": 2147,
+            "parentItem": "R9J7ZAYD",
+            "itemType": "attachment",
+            "linkMode": "imported_url",
+            "title": "Full Text PDF",
+            "accessDate": "2026-09-23T02:19:36Z",
+            "url": "https://www.biorxiv.org/content/biorxiv/early/2021/11/17/2021.07.09.450648.full.pdf",
+            "note": "",
+            "contentType": "application/pdf",
+            "charset": "",
+            "filename": "Meier et al. - 2021 - Language models enable zero-shot prediction of the effects of mutations on protein function.pdf",
+            "md5": "40f3fa2c4474797fd9fa6a1cf0b12793",
+            "mtime": 1790129976266,
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-09-23T02:19:36Z",
+            "dateModified": "2026-09-23T02:19:36Z"
+        }
+    },
+    {
+        "key": "R9J7ZAYD",
+        "version": 2145,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/R9J7ZAYD",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/R9J7ZAYD",
+                "type": "text/html"
+            },
+            "attachment": {
+                "href": "https://api.zotero.org/groups/6463098/items/FLUQWZEX",
+                "type": "application/json",
+                "attachmentType": "application/pdf",
+                "attachmentSize": 27228428
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "creatorSummary": "Meier et al.",
+            "parsedDate": "2021-11-17",
+            "numChildren": 1
+        },
+        "csljson": {
+            "id": "23493360/R9J7ZAYD",
+            "type": "article",
+            "abstract": "Modeling the effect of sequence variation on function is a fundamental problem for understanding and designing proteins. Since evolution encodes information about function into patterns in protein sequences, unsupervised models of variant effects can be learned from sequence data. The approach to date has been to fit a model to a family of related sequences. The conventional setting is limited, since a new model must be trained for each prediction task. We show that using only zero-shot inference, without any supervision from experimental data or additional training, protein language models capture the functional effects of sequence variation, performing at state-of-the-art.",
+            "DOI": "10.1101/2021.07.09.450648",
+            "language": "en",
+            "license": "© 2021, Posted by Cold Spring Harbor Laboratory. This pre-print is available under a Creative Commons License (Attribution-NonCommercial-NoDerivs 4.0 International), CC BY-NC-ND 4.0, as described at http://creativecommons.org/licenses/by-nc-nd/4.0/",
+            "note": "Pages: 2021.07.09.450648\nSection: New Results",
+            "publisher": "bioRxiv",
+            "source": "bioRxiv",
+            "title": "Language models enable zero-shot prediction of the effects of mutations on protein function",
+            "URL": "https://www.biorxiv.org/content/10.1101/2021.07.09.450648v2",
+            "author": [
+                {
+                    "family": "Meier",
+                    "given": "Joshua"
+                },
+                {
+                    "family": "Rao",
+                    "given": "Roshan"
+                },
+                {
+                    "family": "Verkuil",
+                    "given": "Robert"
+                },
+                {
+                    "family": "Liu",
+                    "given": "Jason"
+                },
+                {
+                    "family": "Sercu",
+                    "given": "Tom"
+                },
+                {
+                    "family": "Rives",
+                    "given": "Alexander"
+                }
+            ],
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        23
+                    ]
+                ]
+            },
+            "issued": {
+                "date-parts": [
+                    [
+                        2021,
+                        11,
+                        17
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "R9J7ZAYD",
+            "version": 2145,
+            "itemType": "preprint",
+            "title": "Language models enable zero-shot prediction of the effects of mutations on protein function",
+            "creators": [
+                {
+                    "creatorType": "author",
+                    "firstName": "Joshua",
+                    "lastName": "Meier"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Roshan",
+                    "lastName": "Rao"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Robert",
+                    "lastName": "Verkuil"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Jason",
+                    "lastName": "Liu"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Tom",
+                    "lastName": "Sercu"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Alexander",
+                    "lastName": "Rives"
+                }
+            ],
+            "abstractNote": "Modeling the effect of sequence variation on function is a fundamental problem for understanding and designing proteins. Since evolution encodes information about function into patterns in protein sequences, unsupervised models of variant effects can be learned from sequence data. The approach to date has been to fit a model to a family of related sequences. The conventional setting is limited, since a new model must be trained for each prediction task. We show that using only zero-shot inference, without any supervision from experimental data or additional training, protein language models capture the functional effects of sequence variation, performing at state-of-the-art.",
+            "genre": "",
+            "repository": "bioRxiv",
+            "archiveID": "",
+            "place": "",
+            "date": "2021-11-17",
+            "series": "",
+            "seriesNumber": "",
+            "DOI": "10.1101/2021.07.09.450648",
+            "citationKey": "",
+            "url": "https://www.biorxiv.org/content/10.1101/2021.07.09.450648v2",
+            "accessDate": "2026-09-23T02:19:29Z",
+            "archive": "",
+            "archiveLocation": "",
+            "shortTitle": "",
+            "language": "en",
+            "libraryCatalog": "bioRxiv",
+            "callNumber": "",
+            "rights": "© 2021, Posted by Cold Spring Harbor Laboratory. This pre-print is available under a Creative Commons License (Attribution-NonCommercial-NoDerivs 4.0 International), CC BY-NC-ND 4.0, as described at http://creativecommons.org/licenses/by-nc-nd/4.0/",
+            "extra": "Pages: 2021.07.09.450648\nSection: New Results",
+            "tags": [],
+            "collections": [],
+            "relations": {},
+            "dateAdded": "2026-09-23T02:19:29Z",
+            "dateModified": "2026-09-23T02:19:29Z"
+        }
+    },
+    {
+        "key": "AQNPYVSI",
+        "version": 2141,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/AQNPYVSI",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/AQNPYVSI",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "application/json"
+            },
+            "enclosure": {
+                "type": "text/html",
+                "href": "https://api.zotero.org/groups/6463098/items/AQNPYVSI/file/view"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            }
+        },
+        "csljson": {
+            "id": "23493360/AQNPYVSI",
+            "type": "document",
+            "title": "Snapshot",
+            "URL": "https://doi.org/10.1093/nar/gkaf1040",
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        23
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "AQNPYVSI",
+            "version": 2141,
+            "parentItem": "8SYZHBBC",
+            "itemType": "attachment",
+            "linkMode": "imported_url",
+            "title": "Snapshot",
+            "accessDate": "2026-09-23T02:18:38Z",
+            "url": "https://doi.org/10.1093/nar/gkaf1040",
+            "note": "",
+            "contentType": "text/html",
+            "charset": "utf-8",
+            "filename": "gkaf1040.html",
+            "md5": "684ecf7da924e22ba1030303349472d1",
+            "mtime": 1790129918156,
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-09-23T02:18:38Z",
+            "dateModified": "2026-09-23T02:18:38Z"
+        }
+    },
+    {
+        "key": "FULBD8YN",
+        "version": 2142,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/FULBD8YN",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/FULBD8YN",
+                "type": "text/html"
+            },
+            "up": {
+                "href": "https://api.zotero.org/groups/6463098/items/8SYZHBBC",
+                "type": "application/json"
+            },
+            "enclosure": {
+                "type": "application/pdf",
+                "href": "https://api.zotero.org/groups/6463098/items/FULBD8YN/file/view",
+                "title": "Parks et al. - 2026 - GTDB release 10 a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genome.pdf",
+                "length": 6335652
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "numChildren": 0
+        },
+        "csljson": {
+            "id": "23493360/FULBD8YN",
+            "type": "document",
+            "title": "Full Text PDF",
+            "URL": "https://academic.oup.com/nar/article-pdf/54/D1/D743/64848953/gkaf1040.pdf",
+            "accessed": {
+                "date-parts": [
+                    [
+                        2026,
+                        9,
+                        23
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "FULBD8YN",
+            "version": 2142,
+            "parentItem": "8SYZHBBC",
+            "itemType": "attachment",
+            "linkMode": "imported_url",
+            "title": "Full Text PDF",
+            "accessDate": "2026-09-23T02:18:33Z",
+            "url": "https://academic.oup.com/nar/article-pdf/54/D1/D743/64848953/gkaf1040.pdf",
+            "note": "",
+            "contentType": "application/pdf",
+            "charset": "",
+            "filename": "Parks et al. - 2026 - GTDB release 10 a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genome.pdf",
+            "md5": "b569d6430a11d8c430d0aea959492b4f",
+            "mtime": 1790129913453,
+            "tags": [],
+            "relations": {},
+            "dateAdded": "2026-09-23T02:18:33Z",
+            "dateModified": "2026-09-23T02:18:33Z"
+        }
+    }
+]

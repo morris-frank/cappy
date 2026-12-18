@@ -1,0 +1,162 @@
+# mise is the single source of truth for runtimes and repository tools.
+# Exact resolved versions are recorded in the committed mise.lock.
+min_version = "2026.7.18"
+
+[settings]
+# Lock resolved tool artifacts so local development and CI install the same bits.
+lockfile = true
+
+[tools]
+go = "1.26.12"
+golangci-lint = "2.12.2"
+prek = "0.4.12"
+gitleaks = "8.30.1"
+# scripts/ is shell, and shell fails silently where Go fails loudly. shellcheck
+# is the lint policy for the part of this repository golangci-lint cannot see.
+shellcheck = "0.11.0"
+# The corpus index's engine, at the version the deployment's Terraform
+# meilisearch_version runs, so check's canary (scripts/with-meilisearch.sh)
+# proves the reader filter against the bytes production serves.
+"github:meilisearch/meilisearch" = "1.56.1"
+# The meeting projection's engine, at the major the production database runs
+# (POSTGRES_18), so check's scripts/with-postgres.sh proves the projection's
+# SQL against what production serves.
+"github:theseus-rs/postgresql-binaries" = "18.7.0"
+# govulncheck is a Go-installed tool; pin the resolved module release explicitly.
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.6.0"
+
+[env]
+# Load optional private configuration without adding a config framework.
+_.file = [".env", ".env.local"]
+# One lint cache per checkout: a wave's worktrees lint in parallel, and a
+# shared cache kept paths of removed worktrees, failing checks nobody broke.
+GOLANGCI_LINT_CACHE = "{{config_root}}/.cache/golangci-lint"
+
+[hooks]
+# `mise install` is the cold start: the tools, then the modules and the git hooks.
+postinstall = ["go mod download", "prek install", "prek install -t pre-push"]
+
+# Only what a person or CI types is a task (no test, generate, tidy, audit or
+# secrets): a step check alone runs is a command in check, and a one-command
+# job is that command — `go generate ./...`, `go mod tidy`.
+
+[tasks.build]
+description = "Build every declared command into dist"
+run = "mkdir -p dist && go build -trimpath -ldflags=\"-s -w${MARIO_BUILD_VERSION:+ -X main.version=$MARIO_BUILD_VERSION}\" -o dist/ ./cmd/..."
+alias = "b"
+
+# The hosted sweep, by hand and with the operator's own gcloud login. No CI
+# builds, pushes or deploys; scripts/deploy.sh says why.
+[tasks.deploy]
+description = "Install local cappy-corpus+mario-intake-sweep, remote job image, worker deploy.env and worker image (platform pin, core/worker apply)"
+# --local is the hub download's layout with this checkout's bytes in it: cappy
+# built as a release does and cappy-corpus as its image does, swapped into
+# /Applications and ~/bin, and the desk's launchd agent restarted.
+usage = 'flag "--local" help="Install cappy and cappy-corpus on this Mac only"'
+run = 'if [ "${usage_local:-false}" = true ]; then bash scripts/install-local.sh; else bash scripts/deploy.sh; fi'
+
+# GitHub's state, not a build, so deploy does not run it: the script's header.
+[tasks.rebuild]
+description = "Run `cappy-corpus corpus rebuild` once on the hosted job, rewriting old-shape extractions and serve's corpus index, as the operator's gcloud login"
+# The sweep's own job and image, its argv overridden for this execution only.
+run = """
+set -eu
+gcloud run jobs execute "$DEPLOY_JOB" --project "$RELEASE_GCP_PROJECT" --region "$DEPLOY_GCP_REGION" \
+  --args=corpus,rebuild --wait
+"""
+
+[tasks.backfill]
+description = "Run the hosted job's standard sweep, then the tenant-wide app-only Teams sweep, as the operator's gcloud login"
+# Manual by decision (2026-11-15), never scheduled: capture pull teams --app-only.
+# The first run keeps the job's own argv, which deploy.sh sets to every sweepable source.
+run = """
+set -eu
+gcloud run jobs execute "$DEPLOY_JOB" --project "$RELEASE_GCP_PROJECT" --region "$DEPLOY_GCP_REGION" --wait
+gcloud run jobs execute "$DEPLOY_JOB" --project "$RELEASE_GCP_PROJECT" --region "$DEPLOY_GCP_REGION" \
+  --args=capture,pull,teams,--app-only --wait
+"""
+
+[tasks."github:webhook"]
+description = "Register/update, the webhook posting PRs to the worker."
+run = "bash scripts/github-webhook-register.sh"
+
+[tasks."claude-profiles"]
+description = "List, add, log in again or remove the worker VM's shared Claude logins (MARIO_CLAUDE_CONFIG_DIRS)"
+run = "bash scripts/worker-claude.sh"
+
+[tasks."slack:names"]
+description = "Copy the hosted Slack dir w/ channel names to local"
+# The bucket and prefix are the worker's own (CAPPY_GCS_BUCKET, CAPPY_GCS_PREFIX),
+# the deploy's corpus bucket by default; gcloud as the operator's login.
+run = """
+set -eu
+bucket="${CAPPY_GCS_BUCKET:-${DEPLOY_CORPUS_BUCKET:?set CAPPY_GCS_BUCKET or DEPLOY_CORPUS_BUCKET}}"
+root="${CAPPY_DATA_DIR:-${MARIO_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/cappy}}"
+mkdir -p "$root/messages"
+gcloud storage cp "gs://$bucket/${CAPPY_GCS_PREFIX:-mario/}messages/slack.directory.json" "$root/messages/slack.directory.json"
+"""
+
+[tasks.check]
+description = "Run the complete local and CI definition of done"
+# One of this machine's check slots first (scripts/check-slot.sh's header).
+run = "bash scripts/check-slot.sh mise run check-unslotted"
+
+[tasks.check-unslotted]
+description = "check's steps, without waiting for a check slot"
+hide = true
+run = [
+  # The commit hooks are the shared static gate used locally and in CI. No
+  # separate fmt, lint or vet: the hooks run all three, and a format check's
+  # uncached walk cost 11s on every check.
+  "prek run --all-files --hook-stage pre-commit",
+  # Boundaries are build rules (golden rule 5), so the proof that the layering
+  # rules still fire is part of the definition of done, not an optional extra.
+  # What each binary links is TestBinaryLinks, in `go test` below.
+  "bash scripts/lint-boundaries.sh",
+  # scripts/ is shell the repository's own gates depend on, so it owes the
+  # linters the Go owes.
+  "shellcheck --severity=error $(git ls-files '*.sh')",
+  "bash scripts/lint-shell-portability.sh",
+  "go mod tidy && git diff --exit-code -- go.mod go.sum",
+  "go generate ./... && git diff --exit-code -- internal/gen schemas",
+  # -trimpath keys the build and test caches by package, not by checkout, so a
+  # fresh lane worktree reuses what another already compiled and passed: 110 of
+  # 152 packages cached in a new directory, 72s -> 55s (2026-10-05).
+  "go test -race -trimpath ./...",
+  # The corpus canary, against this check's own Meilisearch: the run above
+  # skips it, having none. 3.5s, the instance's start included (2026-11-06).
+  "bash scripts/with-meilisearch.sh go test -trimpath -count=1 -run '^TestCanary' ./internal/search/adapter/meilisearch/",
+  # The meeting projection's tests, against this check's own Postgres: the
+  # run above skips them, having none.
+  "bash scripts/with-postgres.sh go test -trimpath -count=1 -run Projection ./internal/meeting/adapter/pgprojection/ ./cmd/cappy-corpus/",
+  "mise run build",
+  # The worker is a CGO_ENABLED=0 linux-amd64 cappy-worker, and this is the proof it
+  # links none of the desk's cgo, on the same bytes `mise run deploy` copies.
+  "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/linux-amd64/cappy-worker ./cmd/cappy-worker",
+  "bash scripts/check-static.sh dist/linux-amd64/cappy-worker",
+  # govulncheck is check's slowest step and the one no cache serves: minutes
+  # under a wave's load, on every lane (2026-10-14). What it judges moves only
+  # with the module graph and the toolchain (go.mod, go.sum, mise.toml's go) and
+  # with the vulnerability database, so it runs when those differ from
+  # origin/main, or when this machine's last pass is a day old; an unreadable
+  # diff runs it. The operator chose a day's lag for a newly published one.
+  """
+  stamp="${TMPDIR:-/tmp}/mario-audit-passed"
+  if git diff --quiet origin/main -- go.mod go.sum mise.toml 2>/dev/null && [ -n "$(find "$stamp" -mtime -1 2>/dev/null)" ]; then
+    echo "audit: the module graph and toolchain match origin/main, and the last audit here passed within a day; skipped"
+  else
+    govulncheck ./... && touch "$stamp"
+  fi
+  """,
+  # --config pinned, because a GITLEAKS_CONFIG in the environment replaces this
+  # repository's rules rather than extending them: measured on 8.30.1.
+  "gitleaks dir . --config .gitleaks.toml --redact --verbose",
+]
+
+[tasks."ssh"]
+description = "Open a shell on the worker VM over the IAP tunnel, as the operator's gcloud login"
+run = """
+set -eu
+gcloud compute ssh "${CAPPY_WORKER_INSTANCE:?unset}" \
+  --project "${RELEASE_GCP_PROJECT:?unset}" --zone "${CAPPY_WORKER_ZONE:?unset}" --tunnel-through-iap
+"""

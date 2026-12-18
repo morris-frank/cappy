@@ -1,0 +1,54 @@
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:prism="http://prismstandard.org/namespaces/basic/2.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns="http://purl.org/rss/1.0/" xmlns:admin="http://webns.net/mvcb/">
+    <channel rdf:about="http://feeds.nature.com/nmicrobiol/rss/current">
+        <title>Nature Microbiology</title>
+        <description>Nature Microbiology is interested in all aspects of microorganisms, be it their evolution, physiology and cell biology; their interactions with each other, with a host or with an environment; or their societal significance. Nature Microbiology provides a place where all researchers and policymakers interested in microorganisms can come together to learn about the most accomplished and significant advances in the field and to discuss topical issues. An online-only monthly journal, our broad scope will ensure that the research published reaches the widest possible audience of microbiologists.</description>
+        <link>http://feeds.nature.com/nmicrobiol/rss/current</link>
+        <admin:generatorAgent rdf:resource="https://www.nature.com/"/>
+        <admin:errorReportsTo rdf:resource="mailto:feedback@nature.com"/>
+        <dc:publisher>Nature Publishing Group</dc:publisher>
+        <dc:language>en</dc:language>
+        <dc:rights>© 2026 Macmillan Publishers Limited, part of Springer Nature. All rights reserved.</dc:rights>
+        <prism:publicationName>Nature Microbiology</prism:publicationName>
+        <prism:copyright>© 2026 Macmillan Publishers Limited, part of Springer Nature. All rights reserved.</prism:copyright>
+        <prism:rightsAgent>permissions@nature.com</prism:rightsAgent>
+        <image rdf:resource="https://www.nature.com/uploads/product/nmicrobiol/rss.gif"/>
+        <items>
+            <rdf:Seq>
+            </rdf:Seq>
+        </items>
+    </channel>
+    <image rdf:about="https://www.nature.com/uploads/product/nmicrobiol/rss.gif">
+        <title>Nature Microbiology</title>
+        <url>https://www.nature.com/uploads/product/nmicrobiol/rss.gif</url>
+        <link>http://feeds.nature.com/nmicrobiol/rss/current</link>
+    </image>
+        <item rdf:about="https://www.nature.com/articles/s41564-026-02524-y">
+            <title><![CDATA[Author Correction: Early-life colonization by aromatic-lactate-producing bifidobacteria lowers the risk of allergic sensitization]]></title>
+            <link>https://www.nature.com/articles/s41564-026-02524-y</link>
+            <content:encoded>
+                <![CDATA[<p>Nature Microbiology, Published online: 02 October 2026; <a href="https://www.nature.com/articles/s41564-026-02524-y">doi:10.1038/s41564-026-02524-y</a></p>Author Correction: Early-life colonization by aromatic-lactate-producing bifidobacteria lowers the risk of allergic sensitization]]></content:encoded>
+            <dc:title><![CDATA[Author Correction: Early-life colonization by aromatic-lactate-producing bifidobacteria lowers the risk of allergic sensitization]]></dc:title>
+            <dc:creator>Pernille Neve Myers</dc:creator><dc:creator>Rasmus Kaae Dehli</dc:creator><dc:creator>Axel Mie</dc:creator><dc:creator>Janne Marie Moll</dc:creator><dc:creator>Henrik Munch Roager</dc:creator><dc:creator>Carsten Eriksen</dc:creator><dc:creator>Martin Frederik Laursen</dc:creator><dc:creator>Ellen Magdalena Staudinger</dc:creator><dc:creator>Ioanna Chatzigiannidou</dc:creator><dc:creator>Pi Lærke Johansen</dc:creator><dc:creator>Niels van Best</dc:creator><dc:creator>Martin O’Hely</dc:creator><dc:creator>Daniel Andersen</dc:creator><dc:creator>Nadja Lund Nørregaard</dc:creator><dc:creator>Mikael Pedersen</dc:creator><dc:creator>Eckard Hamelmann</dc:creator><dc:creator>Susanne Lau</dc:creator><dc:creator>Martin Iain Bahl</dc:creator><dc:creator>Maher Abou Hachem</dc:creator><dc:creator>Tine Rask Licht</dc:creator><dc:creator>Henrik Bjørn Nielsen</dc:creator><dc:creator>Anna Hammerich Thysen</dc:creator><dc:creator>Peter Vuillermin</dc:creator><dc:creator>John Penders</dc:creator><dc:creator>Karsten Kristiansen</dc:creator><dc:creator>Annika Scheynius</dc:creator><dc:creator>Johan Alm</dc:creator><dc:creator>Susanne Brix</dc:creator>
+            <dc:identifier>doi:10.1038/s41564-026-02524-y</dc:identifier>
+            <dc:source>Nature Microbiology, Published online: 2026-10-02; | doi:10.1038/s41564-026-02524-y</dc:source>
+            <dc:date>2026-10-02</dc:date>
+            <prism:publicationName>Nature Microbiology</prism:publicationName>
+            <prism:doi>10.1038/s41564-026-02524-y</prism:doi>
+            <prism:url>https://www.nature.com/articles/s41564-026-02524-y</prism:url>
+        </item>
+        <item rdf:about="https://www.nature.com/articles/s41564-026-02501-5">
+            <title><![CDATA[A conserved GTPase complex gates exocytosis for defence and parasitism across alveolates]]></title>
+            <link>https://www.nature.com/articles/s41564-026-02501-5</link>
+            <content:encoded>
+                <![CDATA[<p>Nature Microbiology, Published online: 02 October 2026; <a href="https://www.nature.com/articles/s41564-026-02501-5">doi:10.1038/s41564-026-02501-5</a></p>A GTPase complex conserved across alveolates gates exocytosis in the parasite Toxoplasma and the ciliate Tetrahymena. In Toxoplasma, an added apical vesicle tightens control over rhoptry secretion, a process critical to host cell invasion.]]></content:encoded>
+            <dc:title><![CDATA[A conserved GTPase complex gates exocytosis for defence and parasitism across alveolates]]></dc:title>
+            <dc:creator>Marta Mendonça Cova</dc:creator><dc:creator>Lucas Morley</dc:creator><dc:creator>Marjorie Maynadier</dc:creator><dc:creator>Jason Delabre</dc:creator><dc:creator>Arnault Graindorge</dc:creator><dc:creator>Laurence Berry-Sterkers</dc:creator><dc:creator>Shrawan Kumar Mageswaran</dc:creator><dc:creator>Valérie Rofidal</dc:creator><dc:creator>Cameron J. Powell</dc:creator><dc:creator>Martin J. Boulanger</dc:creator><dc:creator>Yi-Wei Chang</dc:creator><dc:creator>Daniela Sparvoli</dc:creator><dc:creator>Maryse Lebrun</dc:creator>
+            <dc:identifier>doi:10.1038/s41564-026-02501-5</dc:identifier>
+            <dc:source>Nature Microbiology, Published online: 2026-10-02; | doi:10.1038/s41564-026-02501-5</dc:source>
+            <dc:date>2026-10-02</dc:date>
+            <prism:publicationName>Nature Microbiology</prism:publicationName>
+            <prism:doi>10.1038/s41564-026-02501-5</prism:doi>
+            <prism:url>https://www.nature.com/articles/s41564-026-02501-5</prism:url>
+        </item>
+</rdf:RDF>

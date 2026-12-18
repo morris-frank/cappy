@@ -1,0 +1,15 @@
+{
+  "agent": "claude",
+  "asked": "2026-10-05T16:53:40.765109+02:00",
+  "credential": "milo",
+  "id": "01a10c8e-641d-787d-b9b3-ae1e5ce6901e",
+  "kind": "choice",
+  "member": "42",
+  "options": [
+    "Yes: add mail as a searchable message type, with an email parser, in a follow-up PR",
+    "No: mail stays reachable only through serve's listing and download routes and fetch"
+  ],
+  "source": "marked",
+  "text": "Should mail join the searchable messages alongside Slack and HubSpot, so search and serve's documents show it to its sender and recipients? That also puts it in the conversations browser and needs an email parser.",
+  "work_dir": "/Users/operator/code/fences/feat-ms1-mail-recipients/morris-frank/cappy"
+}

@@ -1,0 +1,19 @@
+{
+  "value": [
+    {
+      "id": "folder-documents",
+      "name": "Dokumente",
+      "folder": { "childCount": 12 }
+    },
+    {
+      "id": "folder-recordings",
+      "name": "Aufnahmen",
+      "folder": { "childCount": 4 }
+    },
+    {
+      "id": "root-file-named-recordings",
+      "name": "Recordings",
+      "file": { "mimeType": "text/plain" }
+    }
+  ]
+}

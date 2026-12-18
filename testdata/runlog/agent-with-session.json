@@ -1,0 +1,23 @@
+{
+  "finishedAt": "2026-10-04T11:31:28.578673+02:00",
+  "gitRefs": [
+    {
+      "branch": "feat/daily-work-rollup",
+      "commit": "b078317c57a78bc99178355e0c9c629020c8f7e1",
+      "repoPath": "/Users/operator/code/fences/feat-daily-work-rollup/morris-frank/cappy"
+    }
+  ],
+  "id": "01a10641-0bc7-7afe-880f-b04d828b7033",
+  "invocation": {
+    "summary": "mario agent claude@mara (skipped milo seatless)"
+  },
+  "outputs": [],
+  "schemaVersion": 1,
+  "session": {
+    "harness": "claude-code",
+    "sessionId": "2b88b8fa-700e-43b0-846d-9be4e2afefd5"
+  },
+  "startedAt": "2026-10-04T10:42:55.071859+02:00",
+  "status": "completed",
+  "tool": "mario agent"
+}

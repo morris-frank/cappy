@@ -1,0 +1,29 @@
+{
+  "finishedAt": "2026-11-16T11:54:02.953431012Z",
+  "gitRefs": [
+    {
+      "branch": "feat/loop-origin-for-agent-saves",
+      "commit": "65c87cdfcd1a2c4b50ce96381fe3f0d1bcc6e0e2",
+      "repoPath": "/code/fences/feat-loop-origin-for-agent-saves/morris-frank/cappy"
+    }
+  ],
+  "id": "01a1e435-0749-7ee5-8d01-950cebe7c6d5",
+  "invocation": {
+    "summary": "mario agent claude@mara [weekly 63%, session 7%, weekly/Fable 0%]"
+  },
+  "launch": {
+    "agent": "claude",
+    "credential": "mara",
+    "owner": "ada@example.com",
+    "quota": "weekly 63%, session 7%, weekly/Fable 0%"
+  },
+  "outputs": [],
+  "schemaVersion": 1,
+  "session": {
+    "harness": "claude-code",
+    "sessionId": "01a1e41c-a8ae-7a7c-9826-20aa2e77a05a"
+  },
+  "startedAt": "2026-11-16T11:27:25.870133815Z",
+  "status": "completed",
+  "tool": "mario agent"
+}

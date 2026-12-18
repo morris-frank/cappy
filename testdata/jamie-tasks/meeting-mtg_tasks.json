@@ -1,0 +1,55 @@
+{
+ "result": {
+  "data": {
+   "json": {
+    "id": "mtg_tasks",
+    "title": "Trial readout: maize nitrogen",
+    "generatedTitle": "Maize nitrogen trial readout",
+    "startTime": "2026-07-02T09:00:00.000Z",
+    "endTime": "2026-07-02T09:42:10.000Z",
+    "tags": [],
+    "participants": [
+     {
+      "name": "Mara Field <mara@example.com>",
+      "email": "mara@example.com"
+     },
+     {
+      "name": "Ada Example",
+      "email": "ada@example.com"
+     }
+    ],
+    "summary": {
+     "short": "Readout of the maize nitrogen trial.",
+     "markdown": "## Summary"
+    },
+    "user": {
+     "email": "mara@example.com"
+    },
+    "transcript": "Mara Field <mara@example.com>\n###### 00:00 - 00:14\nShall we start with the readout?\n\nAda Example\n###### 00:14 - 01:02\nThe effect is there in two of the three sites.",
+    "tasks": [
+     {
+      "content": "Send the site three soil chemistry to the trial lead",
+      "completed": false,
+      "assignee": {
+       "name": "Ada Example",
+       "email": "ada@example.com"
+      }
+     },
+     {
+      "content": "Book the follow-up readout",
+      "completed": true,
+      "assignee": {
+       "name": "Mara Field",
+       "email": "mara@example.com"
+      }
+     },
+     {
+      "content": "Check whether site two's sampling protocol matched the other sites",
+      "completed": false,
+      "assignee": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Cappy</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="home">
+  <header class="bar">
+    <span class="brand">Cappy</span>
+    <span id="status" class="status" hidden></span>
+    <button id="terminal" class="icon" title="Open Terminal" aria-label="Open Terminal" data-glyph="terminal" disabled></button>
+    <button id="corpus" class="icon" title="Corpus" aria-label="Open the corpus page" data-glyph="database" disabled></button>
+    <button id="gear" class="icon" title="Settings" aria-label="Settings" data-glyph="settings"></button>
+  </header>
+  <section id="cards" class="cards"></section>
+  <div id="scroll" class="scroll">
+    <section id="questions"></section>
+    <section id="loop"></section>
+    <section id="tasks"></section>
+    <section id="meetings"></section>
+  </div>
+  <div id="dropped" class="dropped" role="status" aria-live="polite" hidden></div>
+  <form id="capture" class="capture" autocomplete="off">
+    <div id="modes" class="modes" role="radiogroup" aria-label="Capture as"></div>
+    <textarea id="words" rows="1" spellcheck="true" aria-label="Words to save; Enter saves"></textarea>
+  </form>
+  <div id="drop" class="drop" hidden>
+    <div class="drop-zone">
+      <strong>Drop a text or Markdown file</strong>
+      <span>Cappy narrates it and writes the mp3 beside it. Nothing plays.</span>
+    </div>
+  </div>
+</main>
+<main id="settings" hidden>
+  <header class="bar">
+    <button id="back" class="back" aria-label="Back">‹ Back</button>
+    <span class="brand">Settings</span>
+  </header>
+  <div id="settings-body" class="scroll"></div>
+</main>
+<div id="confirm" class="confirm" hidden>
+  <div class="confirm-card">
+    <strong id="confirm-q"></strong>
+    <p id="confirm-d"></p>
+    <div class="row end">
+      <button id="confirm-no" class="btn">Cancel</button>
+      <button id="confirm-yes" class="btn primary"></button>
+    </div>
+  </div>
+</div>
+<script>/*ICONS*/</script>
+<script>/*GLYPHS*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

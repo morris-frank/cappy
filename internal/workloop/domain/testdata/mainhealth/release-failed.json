@@ -1,0 +1,92 @@
+{
+  "run": {
+    "id": 39037176967,
+    "name": "Release",
+    "path": ".github/workflows/release.yml",
+    "head_branch": "main",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-10-17T13:35:18Z"
+  },
+  "jobs": {
+    "total_count": 4,
+    "jobs": [
+      {
+        "id": 117409259984,
+        "name": "release-please",
+        "status": "completed",
+        "conclusion": "failure",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_name": "GitHub Actions 1000038763",
+        "started_at": "2026-10-17T13:35:21Z",
+        "completed_at": "2026-10-17T13:35:28Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Compute the release",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 2
+          },
+          {
+            "name": "Report what release-please decided",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 3
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          }
+        ]
+      },
+      {
+        "id": 117409295744,
+        "name": "loc-plot",
+        "status": "completed",
+        "conclusion": "skipped",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_name": null,
+        "started_at": "2026-10-17T13:35:29Z",
+        "completed_at": "2026-10-17T13:35:28Z",
+        "steps": []
+      },
+      {
+        "id": 117409295855,
+        "name": "binaries",
+        "status": "completed",
+        "conclusion": "skipped",
+        "labels": [],
+        "runner_name": null,
+        "started_at": "2026-10-17T13:35:29Z",
+        "completed_at": "2026-10-17T13:35:28Z",
+        "steps": []
+      },
+      {
+        "id": 117409296365,
+        "name": "attach",
+        "status": "completed",
+        "conclusion": "skipped",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_name": null,
+        "started_at": "2026-10-17T13:35:29Z",
+        "completed_at": "2026-10-17T13:35:28Z",
+        "steps": []
+      }
+    ]
+  }
+}

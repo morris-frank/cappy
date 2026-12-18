@@ -1,0 +1,10 @@
+{
+  "id": "019fda81-83d0-71b0-bfd8-51a7bb7122a3",
+  "tool": "ingest audio",
+  "invocation": {
+    "summary": "mario ingest audio ./meeting.wav"
+  },
+  "startedAt": "2026-08-07T12:00:00Z",
+  "finishedAt": "2026-08-07T12:01:30Z",
+  "outputs": []
+}

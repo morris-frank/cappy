@@ -1,0 +1,27 @@
+{{define "brand"}}{{template "character-cappy-animated"}}Cappy{{end}}
+{{define "tagline"}}<span class="who">{{.Caller}}</span><a href="/token">Claude token</a>{{end}}
+{{define "favicon"}}<link rel="icon" href="{{.Favicon}}">{{end}}
+{{define "frame"}}{{template "shell" .}}{{end}}
+{{/* The worker's token page draws the shared Cappy frame (web.Shell): its
+   header animated cappy beside the wordmark, the caller and their token
+   page, its rail the link to the Corpus, the favicon cappy-worker's icon. Its
+   one sheet is the shared Cappy sheet branded cappy-worker's (web.Shared), and
+   the shared rules it draws on restated over it. */}}
+{{define "worker-style"}}
+{{.Tokens}}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--sans)}
+a{color:var(--link)}
+h1,h2,h3,p{margin:0}
+.who{font:12px var(--mono);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pad{padding:18px 20px}
+.card>.section-head{padding:18px 20px 12px}
+.section-head h2{font-size:18px}
+.card>.row-state{padding:0 20px 18px}
+.said{padding:14px 18px;background:var(--warn-ground);color:var(--warn-ink);border:1px solid var(--warn);border-radius:12px}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--field);border-radius:8px;padding:12px 14px}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--stroke)}
+{{end}}
+{{/* unread is a region the caller is not shown: a refusal where the roster
+   or the row refused it, else a read that failed, each in its own words. */}}
+{{define "unread"}}{{if .Refused}}{{template "refusal" .Unread}}{{else}}{{template "error" .Unread}}{{end}}{{end}}

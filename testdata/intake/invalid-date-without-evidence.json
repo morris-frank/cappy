@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "intakeId": "019fda81-83cf-72d1-bd4a-f55b6715f8ae",
+  "runId": "019fda81-83cf-72d1-bd4a-f55b6715f8af",
+  "capturedAt": "2026-08-12T06:15:00Z",
+  "source": { "kind": "teams", "locator": "MSMjMCMjMGE1ZjJmZjMt.transcript" },
+  "artifact": {
+    "kind": "transcript",
+    "contentHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "mediaType": "text/vtt"
+  },
+  "association": { "occurredAt": "2026-08-04T09:30:00Z" }
+}

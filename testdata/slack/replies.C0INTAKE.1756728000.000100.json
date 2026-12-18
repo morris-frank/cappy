@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0TILLY",
+      "text": "Delivery arrived. 24 bags, labelled by the customer as A1..A12 and B1..B12.",
+      "ts": "1756728000.000100",
+      "thread_ts": "1756728000.000100",
+      "reply_count": 2,
+      "reply_users_count": 2,
+      "latest_reply": "1756728200.000300",
+      "team": "T0ACME",
+      "user_profile": {"display_name": "tilly", "real_name": "Tilly"},
+      "blocks": [{"type": "rich_text", "block_id": "aBc12"}],
+      "reactions": [{"name": "eyes", "count": 1, "users": ["U0OTTO"]}]
+    },
+    {
+      "type": "message",
+      "user": "U0OTTO",
+      "text": "Which project are these on? The customer has two open.",
+      "ts": "1756728100.000200",
+      "thread_ts": "1756728000.000100",
+      "parent_user_id": "U0TILLY"
+    },
+    {
+      "type": "message",
+      "user": "U0TILLY",
+      "text": "The cover crop one. I will confirm the number after the analysis.",
+      "ts": "1756728200.000300",
+      "thread_ts": "1756728000.000100",
+      "parent_user_id": "U0TILLY"
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {"next_cursor": ""}
+}

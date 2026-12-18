@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/agent-session-sidecar.schema.json",
+  "title": "AgentSessionSidecar",
+  "description": "One capture of one agent session, written beside what was captured: the session's identity, which every capture of it repeats, and the capture — which source it was read from, what that source recorded, and the provenance only that source has. A session is one identity (harness + sessionId) and every capture sharing it. Every fact is read from the source itself or from where it was found; nothing is inferred from a run record, because a session and a launch are joined by nothing either harness writes.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2,
+      "description": "The writer's version, constant per release, so a reader meeting a future sidecar can say so instead of misreading it."
+    },
+    "harness": {
+      "type": "string",
+      "enum": ["claude-code", "codex"],
+      "description": "Which agent harness wrote the session. The list is the set whose records have been read, not the set that is planned."
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The harness's own id for the session: Claude Code's sessionId and Codex's session_meta id. The id mario hands a launch it chose is the same string."
+    },
+    "capture": {
+      "$ref": "#/$defs/capture"
+    }
+  },
+  "required": ["schemaVersion", "harness", "sessionId", "capture"],
+  "additionalProperties": false,
+  "$defs": {
+    "capture": {
+      "type": "object",
+      "description": "What the session file recorded about the session. localFile is present, as local-file names: a reader meeting a capture without it refuses the sidecar rather than guessing, which internal/intake/contract enforces because this schema's generator reads no conditional.",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["local-file"],
+          "description": "Where the capture was read from: local-file is the harness's own session file on the machine that ran it."
+        },
+        "harnessVersion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The harness's version as the source states it: Claude Code's per-record version, Codex's session_meta cli_version, e.g. \"0.142.0-alpha.1\". Verbatim, never parsed."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The earliest timestamp any record of the capture carries."
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The latest timestamp any record of the capture carries. The source's last write, not a measured end: a session still running has one too."
+        },
+        "turnCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many normalised turns (agent-session-turn.schema.json) the capture holds."
+        },
+        "tokens": {
+          "$ref": "agent-session-turn.schema.json#/$defs/usage",
+          "description": "The sum of every turn's usage."
+        },
+        "localFile": {
+          "$ref": "#/$defs/localFile"
+        }
+      },
+      "required": ["source", "harnessVersion", "startedAt", "endedAt", "turnCount", "tokens"],
+      "additionalProperties": false
+    },
+    "localFile": {
+      "type": "object",
+      "description": "A session file's own facts and its custody: where it ran and was found, and what was redacted from its bytes before they were held. internal/intake/adapter/claudesession and codexrollout read every field but contentHash, redaction and supersedes; `cappy-corpus serve` fills those as it takes custody of a session a desk sent (`cappy sessions push`).",
+      "properties": {
+        "cwd": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The directory the session ran in, as the harness recorded it."
+        },
+        "git": {
+          "$ref": "#/$defs/git",
+          "description": "Absent where the harness recorded no repository: Codex writes git null outside one."
+        },
+        "profileDir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The profile directory the session file was read from — a CLAUDE_CONFIG_DIR or CODEX_HOME, the vendor default included — because a rotation member's sessions live under that member's directory and resuming one elsewhere finds nothing."
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The identity of the session bytes as held, after redaction — the bytes before it are the ones nobody may keep."
+        },
+        "redaction": {
+          "$ref": "#/$defs/redaction"
+        },
+        "supersedes": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The contentHash of the capture of this same session file held before this one. A session resumed after it was captured has new bytes, and they are a new capture beside the first rather than a rewrite of it; absent on a session's first capture."
+        },
+        "client": {
+          "$ref": "#/$defs/client",
+          "description": "Which client the harness says started the session. Absent where the session file names none, and on every capture held before this field existed: a reader says unknown, never a person."
+        }
+      },
+      "required": ["cwd", "profileDir", "contentHash", "redaction"],
+      "additionalProperties": false
+    },
+    "client": {
+      "type": "object",
+      "description": "What the session file itself records about the client that started it, verbatim and never interpreted here: internal/intake/domain's OriginOf reads it, with mario's run log, into who started the session. Each field is absent where the harness did not record it.",
+      "properties": {
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Claude Code's first user record's entrypoint, e.g. \"cli\", \"sdk-cli\" or \"claude-desktop\"."
+        },
+        "originator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Codex's session_meta originator, e.g. \"codex_exec\" or \"Codex Desktop\"."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Codex's session_meta source where it is a string, e.g. \"cli\", \"vscode\" or \"exec\"."
+        },
+        "subagent": {
+          "type": "boolean",
+          "const": true,
+          "description": "Codex's session_meta source is an object keyed subagent: another thread spawned this one. Absent otherwise, never false."
+        }
+      },
+      "additionalProperties": false
+    },
+    "git": {
+      "type": "object",
+      "description": "What is known about the repository, each field only where it is: Claude Code records a branch per record and no origin, Codex a branch, commit and origin once in session_meta.",
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The checked-out branch, e.g. \"main\"."
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "The commit checked out at the session's start. Codex's commit_hash; Claude Code records none."
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The remote the repository came from, an scp-style address or a URL: Codex's repository_url verbatim; for Claude Code, which records none, the origin of the repository holding cwd as the desk read it when it sent the session, less any URL userinfo."
+        }
+      },
+      "additionalProperties": false
+    },
+    "redaction": {
+      "type": "object",
+      "description": "What the redactor removed before the bytes were held. Required, because a session holds whatever the agent read, and bytes nobody vouched for as redacted are bytes nobody may keep.",
+      "properties": {
+        "redactor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What did the redacting, e.g. \"gitleaks\"."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The redactor's version, verbatim."
+        },
+        "ruleSet": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which rule set it ran, by name or path, so a finding count can be read against the rules that produced it."
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Findings per rule, keyed by the rule's id. A rule that found nothing is absent, and an empty object is a redaction that ran and found nothing — never one that did not run."
+        }
+      },
+      "required": ["redactor", "version", "ruleSet", "findings"],
+      "additionalProperties": false
+    }
+  }
+}

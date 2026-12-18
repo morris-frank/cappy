@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{.Label}}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{xml .Binary}}</string>
+    <string>watch</string>
+  </array>
+{{- with .Bundle}}
+  <key>AssociatedBundleIdentifiers</key>
+  <array>
+    <string>{{.}}</string>
+  </array>
+{{- end}}
+  <key>WorkingDirectory</key>
+  <string>{{xml .Home}}</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>{{xml .Path}}</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!-- Interactive, not Background: the desk answers a key press and a pad,
+       and a throttled process is a dictation that starts late. -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>StandardOutPath</key>
+  <string>{{xml .LogDir}}/cappy.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{xml .LogDir}}/cappy.error.log</string>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+</dict>
+</plist>

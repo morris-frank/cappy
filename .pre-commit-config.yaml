@@ -1,0 +1,67 @@
+# Hooks are the single commit-time definition of static checks; CI runs them too.
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        # Two trailing spaces are a Markdown hard break; the meeting note's turn
+        # grammar uses one, and its golden must keep it.
+        args: [--markdown-linebreak-ext=md]
+        # A saved page is the bytes its server sent, and a JATS record the bytes
+        # Europe PMC sent; a fixture a hook rewrote is one no server ever sent.
+        exclude: ^testdata/(link|jats)/
+      - id: end-of-file-fixer
+        exclude: ^testdata/(link|jats)/
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  - repo: local
+    hooks:
+      - id: go-format
+        name: format Go files
+        entry: mise exec -- golangci-lint fmt
+        language: system
+        types: [go]
+      - id: go-lint
+        name: lint Go files
+        entry: mise exec -- golangci-lint run --fix
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: go-vet
+        name: type-check Go packages
+        entry: mise exec -- go vet ./...
+        language: system
+        types: [go]
+        pass_filenames: false
+      - id: shellcheck
+        name: lint shell scripts
+        entry: mise exec -- shellcheck --severity=error
+        language: system
+        types: [shell]
+      - id: staged-secrets
+        name: scan staged changes for secrets
+        entry: mise exec -- gitleaks git --staged --redact --verbose
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: agents-md-budget
+        name: check AGENTS.md fits its line budget
+        entry: mise exec -- go test -run '^TestAgentsMDFitsItsLineBudget$' .
+        language: system
+        files: ^AGENTS\.md$
+        pass_filenames: false
+      - id: tests
+        name: run tests before push
+        # GIT_DIR unset: git exports it to a hook in a linked worktree, and the
+        # tests' own `git` calls then wrote to this repository rather than their
+        # temp dirs (core.bare=true, test branches and worktrees; 2026-11-08).
+        entry: mise exec -- env -u GIT_DIR go test ./...
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

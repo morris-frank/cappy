@@ -1,0 +1,29 @@
+{
+  "finishedAt": "2026-10-05T17:44:06.782803+02:00",
+  "gitRefs": [
+    {
+      "branch": "feat/fp2-long-recording-upload",
+      "commit": "9ac3dae7f68d3f40b816fe770a07a140ef7ccf17",
+      "repoPath": "/code/fences/feat-fp2-long-recording-upload/morris-frank/cappy"
+    }
+  ],
+  "id": "01a10cbc-907f-7abb-b381-a2b55d6a2535",
+  "invocation": {
+    "summary": "mario agent claude@mara [weekly 71%, session 37%, weekly/Fable 0%]"
+  },
+  "launch": {
+    "agent": "claude",
+    "credential": "mara",
+    "quota": "weekly 71%, session 37%, weekly/Fable 0%"
+  },
+  "member": "ada@example.com",
+  "outputs": [],
+  "schemaVersion": 1,
+  "session": {
+    "harness": "claude-code",
+    "sessionId": "01a10caa-a2a5-7427-86e8-fdd6de38b63b"
+  },
+  "startedAt": "2026-10-05T17:24:31.781478+02:00",
+  "status": "completed",
+  "tool": "mario agent"
+}

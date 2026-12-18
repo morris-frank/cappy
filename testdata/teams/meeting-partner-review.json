@@ -1,0 +1,19 @@
+{
+  "id": "meeting-partner-review",
+  "subject": "Partner trial review",
+  "startDateTime": "2026-08-06T13:00:00Z",
+  "endDateTime": "2026-08-06T14:00:00Z",
+  "joinWebUrl": "https://teams.microsoft.example/l/meetup-join/meeting-partner-review",
+  "participants": {
+    "organizer": {
+      "upn": "agronomist@partner.example",
+      "identity": { "user": { "id": "user-partner", "displayName": "Partner Agronomist" } }
+    },
+    "attendees": [
+      {
+        "upn": "fraser@acme.test",
+        "identity": { "user": { "id": "user-fraser", "displayName": "Mara Fraser" } }
+      }
+    ]
+  }
+}

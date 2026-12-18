@@ -1,0 +1,8 @@
+{
+  "id": "cappy-corpus-pub-and-push-record-as",
+  "title": "Mario cappy-corpus pub and push record as runs",
+  "prompt": "Publish and push a record as runs for Mario cappy-corpus so the badge label can also display them.\n\nAs typed:\nmario cappy-corpus pub and push record as runs so the badge label can also display them]",
+  "created": "2026-09-24T23:45:11.118804+02:00",
+  "done": "2026-09-25T00:15:34.392861Z",
+  "pullRequest": "https://github.com/morris-frank/cappy/pull/497"
+}

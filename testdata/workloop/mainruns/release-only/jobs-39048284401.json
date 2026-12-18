@@ -1,0 +1,70 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 117441359564,
+      "run_id": 39048284401,
+      "name": "release-please",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-17T16:11:00Z",
+      "completed_at": "2026-10-17T16:11:20Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Compute the release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Report what release-please decided",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        }
+      ]
+    },
+    {
+      "id": 117441442018,
+      "run_id": 39048284401,
+      "name": "loc-plot",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-10-17T16:11:21Z",
+      "completed_at": "2026-10-17T16:11:20Z",
+      "steps": []
+    },
+    {
+      "id": 117441442369,
+      "run_id": 39048284401,
+      "name": "binaries",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-10-17T16:11:21Z",
+      "completed_at": "2026-10-17T16:11:20Z",
+      "steps": []
+    },
+    {
+      "id": 117441443016,
+      "run_id": 39048284401,
+      "name": "attach",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-10-17T16:11:21Z",
+      "completed_at": "2026-10-17T16:11:20Z",
+      "steps": []
+    }
+  ]
+}

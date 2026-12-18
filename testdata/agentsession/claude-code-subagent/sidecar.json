@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "harness": "claude-code",
+  "sessionId": "70fc57ae-6274-4fe5-819f-c105bb9e16ab",
+  "capture": {
+    "source": "local-file",
+    "harnessVersion": "2.1.219",
+    "startedAt": "2026-08-02T19:52:49.452Z",
+    "endedAt": "2026-08-02T19:53:00.577Z",
+    "turnCount": 4,
+    "tokens": {
+      "inputTokens": 4,
+      "outputTokens": 690,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 140006
+    },
+    "localFile": {
+      "cwd": "/Users/operator/code/example-owner/vault",
+      "git": {
+        "branch": "main"
+      },
+      "profileDir": "/Users/operator/.claude",
+      "contentHash": "sha256:e61b580cebad08bbe623168f9e9bbb1f286edebe24d2c4b7a6731e8655802437",
+      "redaction": {
+        "redactor": "hand",
+        "version": "1",
+        "ruleSet": "testdata/agentsession/README.md",
+        "findings": {
+          "home-path": 6,
+          "personal-owner": 6,
+          "trimmed": 4
+        }
+      },
+      "client": {
+        "entrypoint": "claude-desktop"
+      }
+    }
+  }
+}

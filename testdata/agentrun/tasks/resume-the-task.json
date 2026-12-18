@@ -1,0 +1,9 @@
+{
+  "id": "resume-the-task",
+  "title": "Resume the task",
+  "prompt": "Resume whatever work was previously in progress or paused. Continue from where it left off.\n\nAs typed:\nResume it!\n\nIn reply to:\n\u003e 🌊 Wave · 1 lane · 1 🔴\n\u003e \n\u003e ❓ the lane ended at 02:41 with 171 lines uncommitted in its worktree and no pull request, so nothing merged: resume it there, or let the next pass relaunch it?\n\u003e 🔴 a provenance block on every derived record (dictation correction) · blocked",
+  "created": "2026-10-04T03:26:51.49766+02:00",
+  "done": "2026-10-04T09:23:08.391679Z",
+  "pullRequest": "https://github.com/morris-frank/cappy/pull/811",
+  "origin": "chat-reply:10000001"
+}

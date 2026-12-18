@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "id": "5810277630",
+      "type": "MESSAGE",
+      "conversationsThreadId": "176347009",
+      "createdAt": "2026-06-20T07:15:02.750Z",
+      "senders": [
+        {
+          "actorId": "V-1610",
+          "name": "Jonas Weber",
+          "senderField": "FROM",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "j.weber@example-genossenschaft.de" }
+        }
+      ],
+      "recipients": [
+        {
+          "actorId": "A-2620022",
+          "name": "Acme Support",
+          "recipientField": "TO",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "support@acme.example" }
+        }
+      ],
+      "archived": true,
+      "text": "Anbei die Bewirtschaftungshistorie der letzten drei Jahre …",
+      "subject": "Bewirtschaftungshistorie",
+      "truncationStatus": "TRUNCATED_TO_MOST_RECENT_REPLY",
+      "status": "SENT",
+      "direction": "INCOMING",
+      "channelId": "1000",
+      "channelAccountId": "148662",
+      "attachments": [{ "fileId": "88213004", "fileUsageType": "ATTACHMENT" }]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "results": [
+    {
+      "id": "5810277613",
+      "type": "MESSAGE",
+      "conversationsThreadId": "176347007",
+      "createdAt": "2026-06-11T08:59:40.112Z",
+      "updatedAt": "2026-06-11T08:59:40.112Z",
+      "createdBy": "V-1401",
+      "client": { "clientType": "SYSTEM" },
+      "senders": [
+        {
+          "actorId": "V-1401",
+          "name": "Anke Riedel",
+          "senderField": "FROM",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "a.riedel@example-agrar.de" }
+        }
+      ],
+      "recipients": [
+        {
+          "actorId": "A-2620022",
+          "name": "Acme Support",
+          "recipientField": "TO",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "support@acme.example" }
+        }
+      ],
+      "archived": false,
+      "text": "Wir haben die Bodenproben aus Block 3 verschickt — wann liegt die Auswertung vor?",
+      "richText": "<p>Wir haben die Bodenproben aus Block 3 verschickt — wann liegt die Auswertung vor?</p>",
+      "subject": "Auswertung Bodenproben Block 3",
+      "truncationStatus": "NOT_TRUNCATED",
+      "status": "SENT",
+      "direction": "INCOMING",
+      "channelId": "1000",
+      "channelAccountId": "148662",
+      "attachments": []
+    },
+    {
+      "id": "5810277614",
+      "type": "COMMENT",
+      "conversationsThreadId": "176347007",
+      "createdAt": "2026-06-11T09:00:12.000Z",
+      "createdBy": "A-2620022",
+      "text": "Trial context is in the shared sheet, answering after the run finishes.",
+      "richText": "<p>Trial context is in the shared sheet, answering after the run finishes.</p>",
+      "archived": false
+    },
+    {
+      "id": "5810277615",
+      "type": "MESSAGE",
+      "conversationsThreadId": "176347007",
+      "createdAt": "2026-06-11T09:02:17.884Z",
+      "updatedAt": "2026-06-11T09:02:17.884Z",
+      "senders": [
+        {
+          "actorId": "A-2620022",
+          "name": "Mara Fraser",
+          "senderField": "FROM",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "mara@acme.example" }
+        }
+      ],
+      "recipients": [
+        {
+          "actorId": "V-1401",
+          "name": "Anke Riedel",
+          "recipientField": "TO",
+          "deliveryIdentifier": { "type": "HS_EMAIL_ADDRESS", "value": "a.riedel@example-agrar.de" }
+        }
+      ],
+      "archived": false,
+      "text": "Die Proben sind eingegangen. Die Auswertung geht Ende der Woche raus.",
+      "subject": "Re: Auswertung Bodenproben Block 3",
+      "truncationStatus": "NOT_TRUNCATED",
+      "status": "SENT",
+      "direction": "OUTGOING",
+      "channelId": "1000",
+      "channelAccountId": "148662",
+      "attachments": []
+    },
+    {
+      "id": "5810277616",
+      "type": "WELCOME_MESSAGE",
+      "conversationsThreadId": "176347007",
+      "createdAt": "2026-06-11T08:12:04.400Z",
+      "text": "Hi! Ask us anything about your soil report.",
+      "archived": false
+    }
+  ]
+}

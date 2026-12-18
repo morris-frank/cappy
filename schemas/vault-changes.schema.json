@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/vault-changes.schema.json",
+  "title": "VaultChanges",
+  "description": "vault-changes' payload inside the console envelope: what one reader's vault should now hold, as the files hosted renders for them and the paths it no longer renders, since the cursor they last finished on. Hosted renders into an empty vault root exactly what `cappy capture render` wrote from a local copy — the meeting notes under meetings/, each library item's note and a Zotero item's PDF beside it, each conversation in its source's folder — for the reader serve verified and nothing else, so serve's MayRead alone decides what arrives and an item the reader loses arrives as a removal. The desk writes the files and removes only paths it wrote; scope and retention are the desk's, read off each file's own fields.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "This payload's version."
+    },
+    "since": {
+      "type": "string",
+      "description": "The cursor this page is relative to, as asked; empty where the asker named none or one hosted no longer holds, and reset says so."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "The cursor the reader's vault is at once every page up to the last has been applied: what the desk sends as since next time, kept only after a page with more false. Empty only for nobody verified, who has no vault."
+    },
+    "reset": {
+      "type": "boolean",
+      "description": "True where since was empty or unknown: files across every page of this answer are then the reader's whole vault, removed is empty, and any path the desk wrote that no page names is no longer rendered."
+    },
+    "more": {
+      "type": "boolean",
+      "description": "True where another page follows: the desk asks again with next as its since, and keeps cursor only once a page says false."
+    },
+    "next": {
+      "type": "string",
+      "description": "The since that asks for the following page, present exactly where more is true. Opaque."
+    },
+    "files": {
+      "type": "array",
+      "description": "Each file added or changed since, in path order: across pages, every one.",
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "removed": {
+      "type": "array",
+      "description": "Each path rendered at since and rendered no longer, in path order, on an answer's first page only.",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "required": ["schemaVersion", "since", "cursor", "reset", "more", "files", "removed"],
+  "additionalProperties": false,
+  "$defs": {
+    "file": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/.][^\\\\]*$",
+          "description": "Where under the vault root the file lands, slash-separated and relative, never absolute and never climbing out: meetings/…, Zotero/… (library/… until vaultRender 4), Slack/2026-11-14 general.md. Slack and HubSpot land in Slack/ and HubSpot/ (conversations/ until vaultRender 2, whose paths then arrive as removals), each named by day then subject. An agent session lands in sessions/ as the JSONL custody holds (from vaultRender 3), named by the day it began, its title and the first 8 characters of its id: sessions/2026-11-30 Soil nitrogen 0f9e8d7c.jsonl."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The content hash of data's bytes, so a desk can tell a file it wrote from one edited since."
+        },
+        "data": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "The file's bytes, base64: a note's markdown, or a PDF."
+        },
+        "source": {
+          "type": "string",
+          "description": "The capture source an item's file was rendered from (zotero, slack, …), as [fetch] sources names it; absent on a meeting's note, which no source scope narrows."
+        },
+        "kind": {
+          "type": "string",
+          "description": "The capture's artifact kind, as [fetch] kinds names it; absent on a meeting's note."
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the capture was taken, which [fetch] since compares; absent on a meeting's note."
+        },
+        "date": {
+          "type": "string",
+          "description": "The note's own date, YYYY-MM-DD, which news/ and research/ retention reads; absent where the note carries none."
+        }
+      },
+      "required": ["path", "digest", "data"],
+      "additionalProperties": false
+    }
+  }
+}

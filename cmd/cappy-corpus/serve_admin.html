@@ -1,0 +1,19 @@
+{{define "title"}}Admin | cappy-corpus{{end}}
+{{define "brand"}}cappy-corpus{{end}}
+{{define "tagline"}}Admin mode: what no reader's page offers{{end}}
+{{define "favicon"}}<link rel="icon" href="{{.Favicon}}">{{end}}
+{{define "style"}}{{.Tokens}}
+main{max-width:900px}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;overflow-x:auto}
+form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+input{font:inherit;padding:4px 8px;min-width:24em;max-width:100%}
+{{end}}
+{{define "main"}}{{template "said" .Said}}
+{{with .Plan}}<h1>Purge this?</h1>
+<p>A purge removes the meeting, every capture it cites, the overrides anchored on them alone, their run records, extractions and notes, and blocks every source it came from so no pass captures it again. It cannot be undone.</p>
+<pre>{{.}}</pre>
+<form action="/admin/purge/confirm" method="post"><input type="hidden" name="item" value="{{$.Item}}"><label>Type <b>purge</b> to confirm <input name="confirm" autocomplete="off" required></label><button class="control control-primary">Purge and block</button> <a class="control control-secondary" href="/admin">Cancel</a></form>
+{{else}}<h1>Purge a meeting</h1>
+<p>Name a meeting by its locator (sha256:…), or a Jamie meeting by its id. The next page lists everything it would remove and block; nothing is removed until you confirm there.</p>
+<form action="/admin/purge" method="post"><input name="item" placeholder="sha256:… or a Jamie id" aria-label="The meeting to purge" required value="{{.Item}}"><button class="control control-primary">List what it removes</button></form>
+{{end}}{{end}}

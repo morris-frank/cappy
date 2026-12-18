@@ -1,0 +1,15 @@
+{
+  "id": "019fda81-83d0-79fd-b5ab-c7b593b215c7",
+  "tool": "ingest audio",
+  "invocation": {
+    "summary": "mario ingest audio ./meeting.wav"
+  },
+  "startedAt": "2026-08-07T12:05:00Z",
+  "finishedAt": "2026-08-07T12:05:04Z",
+  "status": "failed",
+  "error": {
+    "code": "source-unreadable",
+    "message": "open ./meeting.wav: no such file or directory"
+  },
+  "outputs": []
+}

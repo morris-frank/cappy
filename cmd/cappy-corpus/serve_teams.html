@@ -1,0 +1,45 @@
+{{define "title"}}Teams capture opt-in | Cappy{{end}}
+{{define "favicon"}}<link rel="icon" href="{{.Favicon}}">{{end}}
+{{define "brand"}}{{template "character-cappy-animated"}}<span class="wordmark">Cappy</span>{{end}}
+{{define "frame"}}{{template "shell" .}}{{end}}
+{{define "tagline"}}Teams capture opt-in{{end}}
+{{define "style"}}{{.Tokens}}
+body{background:var(--page);color:var(--ink);font:15px/1.5 var(--sans)}
+.character .brand{fill:var(--brand)}
+.wordmark,.eyebrow{font:400 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.shell-identity .wordmark{color:var(--ink)}
+a{color:var(--ink)}a:hover{color:var(--brand-text)}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 0 0 rgb(0 0 0/.08);padding:24px 32px;max-width:44rem;display:flex;flex-direction:column;gap:16px}
+.card>*{margin:0}
+.teams-head{display:flex;align-items:center;gap:14px}
+.teams-head h1{margin:0;font-size:var(--title);line-height:1.2}
+.teams-logo{width:40px;height:40px;flex:none}
+blockquote{white-space:pre-line;margin:0;padding:12px 16px;border-left:1px solid var(--line);font-size:var(--reading)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.said{font-size:var(--reading)}
+{{end}}
+{{define "main"}}<section class="card">
+<div class="teams-head"><svg class="teams-logo" viewBox="0 0 32 32" role="img" aria-label="Microsoft Teams"><circle cx="24.5" cy="7" r="3.5" fill="#7B83EB"/><rect x="18" y="12" width="12" height="13" rx="3" fill="#5059C9"/><circle cx="15" cy="6" r="4.5" fill="#7B83EB"/><rect x="2" y="9.5" width="19" height="19" rx="2.5" fill="#4B53BC"/><path d="M6.5 14h10v2.5h-3.75V25h-2.5v-8.5H6.5z" fill="#fff"/></svg>
+<div><span class="eyebrow">Microsoft Teams</span><h1>Teams capture opt-in</h1></div></div>
+{{template "said" .Said}}
+{{if eq .Step "acknowledge"}}
+<p>Signed in as {{.UPN}}. Signing in is not consent: nothing of yours is kept unless you acknowledge below.</p>
+<blockquote>{{.Wording}}</blockquote>
+<p class="eyebrow">Wording version {{.Version}}</p>
+<form method="post" action="{{.AcknowledgePath}}" class="actions">
+<input type="hidden" name="pending" value="{{.Pending}}">
+<button type="submit" class="control control-primary">I acknowledge, opt me in</button>
+<a class="control control-secondary" href="{{.HomePath}}">Leave without opting in</a>
+</form>
+{{else if eq .Step "optout"}}
+<p>Opting out deletes the refresh token cappy keeps for you and your acknowledgement, together. Sign in to Microsoft so cappy knows which account is yours.</p>
+<p>{{.Revocation}}</p>
+<div class="actions"><a class="control control-primary" href="{{.SignInPath}}?for=optout">Sign in with Microsoft and opt out</a><a class="control control-secondary" href="{{.HomePath}}">Back</a></div>
+{{else if .Done}}
+<div class="actions"><a class="control control-secondary" href="{{.HomePath}}">Back</a></div>
+{{else if .Enabled}}
+<p>Teams capture is opt-in. Signing in shows the wording you would acknowledge; nothing is kept until you do.</p>
+<div class="actions"><a class="control control-primary" href="{{.SignInPath}}?for=optin">Sign in with Microsoft to opt in</a><a class="control control-secondary" href="{{.OptOutPath}}">Opt out</a></div>
+{{end}}
+</section>
+{{end}}

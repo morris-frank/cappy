@@ -1,0 +1,167 @@
+{
+  "artifact": {
+    "contentHash": "sha256:3b9f0c2e7a4d1f683b9f0c2e7a4d1f683b9f0c2e7a4d1f683b9f0c2e7a4d1f68",
+    "kind": "attachment",
+    "mediaType": "application/pdf"
+  },
+  "association": {
+    "addedAt": "2026-09-23T02:18:31Z",
+    "citation": {
+      "id": "23493360/8SYZHBBC",
+      "type": "article-journal",
+      "abstract": "The Genome Taxonomy Database (GTDB; https://gtdb.ecogenomic.org) provides a phylogenetically consistent and rank normalized genome-based taxonomy for prokaryotic genomes sourced from the NCBI Assembly database. GTDB release 10 (R10-RS226) spans 715 230 bacterial and 17 245 archaeal genomes organized into 136 646 bacterial and 6968 archaeal species clusters. Fewer new major branches of prokaryotic life are being discovered with each release of GTDB, suggesting that we are beginning to saturate readily discoverable microbial diversity through culture-independent analyses. However, species discovery continues unabated as &gt;95% of bacterial and archaeal species remain to be genomically elucidated based on conservative projections. We present additions to the GTDB website, methodological improvements, policy changes, notable nomenclatural updates, and user applications. We conclude with a summary of future plans for the resource including a fungal taxonomy and a nomenclatural extension to classify pathogens.",
+      "container-title": "Nucleic Acids Research",
+      "DOI": "10.1093/nar/gkaf1040",
+      "ISSN": "1362-4962",
+      "issue": "D1",
+      "journalAbbreviation": "Nucleic Acids Res",
+      "page": "D743-D754",
+      "shortTitle": "GTDB release 10",
+      "source": "Silverchair",
+      "title": "GTDB release 10: a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genomes",
+      "title-short": "GTDB release 10",
+      "URL": "https://doi.org/10.1093/nar/gkaf1040",
+      "volume": "54",
+      "author": [
+        {
+          "family": "Parks",
+          "given": "Donovan H"
+        },
+        {
+          "family": "Chaumeil",
+          "given": "Pierre-Alain"
+        },
+        {
+          "family": "Mussig",
+          "given": "Aaron J"
+        },
+        {
+          "family": "Rinke",
+          "given": "Christian"
+        },
+        {
+          "family": "Chuvochina",
+          "given": "Maria"
+        },
+        {
+          "family": "Hugenholtz",
+          "given": "Philip"
+        }
+      ],
+      "accessed": {
+        "date-parts": [
+          [
+            2026,
+            9,
+            23
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2026,
+            1,
+            6
+          ]
+        ]
+      }
+    },
+    "sourceUrl": "https://www.zotero.org/groups/6463098/items/8SYZHBBC",
+    "title": "GTDB release 10: a complete and systematic taxonomy for 715 230 bacterial and 17 245 archaeal genomes",
+    "zotero": {
+      "version": 2159,
+      "itemType": "journalArticle",
+      "creators": [
+        {
+          "creatorType": "author",
+          "firstName": "Donovan H",
+          "lastName": "Parks"
+        },
+        {
+          "creatorType": "author",
+          "firstName": "Pierre-Alain",
+          "lastName": "Chaumeil"
+        },
+        {
+          "creatorType": "author",
+          "firstName": "Aaron J",
+          "lastName": "Mussig"
+        },
+        {
+          "creatorType": "author",
+          "firstName": "Christian",
+          "lastName": "Rinke"
+        },
+        {
+          "creatorType": "author",
+          "firstName": "Maria",
+          "lastName": "Chuvochina"
+        },
+        {
+          "creatorType": "author",
+          "firstName": "Philip",
+          "lastName": "Hugenholtz"
+        }
+      ],
+      "date": "2026-01-06",
+      "DOI": "10.1093/nar/gkaf1040",
+      "url": "https://doi.org/10.1093/nar/gkaf1040",
+      "abstractNote": "The Genome Taxonomy Database (GTDB; https://gtdb.ecogenomic.org) provides a phylogenetically consistent and rank normalized genome-based taxonomy for prokaryotic genomes sourced from the NCBI Assembly database. GTDB release 10 (R10-RS226) spans 715 230 bacterial and 17 245 archaeal genomes organized into 136 646 bacterial and 6968 archaeal species clusters. Fewer new major branches of prokaryotic life are being discovered with each release of GTDB, suggesting that we are beginning to saturate readily discoverable microbial diversity through culture-independent analyses. However, species discovery continues unabated as &gt;95% of bacterial and archaeal species remain to be genomically elucidated based on conservative projections. We present additions to the GTDB website, methodological improvements, policy changes, notable nomenclatural updates, and user applications. We conclude with a summary of future plans for the resource including a fungal taxonomy and a nomenclatural extension to classify pathogens.",
+      "publicationTitle": "Nucleic Acids Research",
+      "dateModified": "2026-09-23T02:18:31Z",
+      "tags": [
+        {
+          "tag": "L6-water-holding-capacity"
+        },
+        {
+          "tag": "Genomics",
+          "type": 1
+        }
+      ],
+      "collections": [
+        "Soil microbiome"
+      ],
+      "notes": [
+        {
+          "key": "K3W7QZ2D",
+          "note": "<p>Reading notes</p>",
+          "dateModified": "2026-10-19T13:55:40Z"
+        }
+      ],
+      "attachments": [
+        {
+          "key": "FULBD8YN",
+          "title": "Full Text PDF",
+          "contentType": "application/pdf",
+          "md5": "b569d6430a11d8c430d0aea959492b4f",
+          "annotations": [
+            {
+              "key": "NAEYR9J3",
+              "annotationType": "highlight",
+              "annotationText": "highlighted datasets",
+              "annotationColor": "#ffd400",
+              "annotationPageLabel": "3",
+              "dateModified": "2026-10-19T13:52:09Z"
+            }
+          ]
+        },
+        {
+          "key": "AQNPYVSI",
+          "title": "Snapshot",
+          "contentType": "text/html",
+          "md5": "684ecf7da924e22ba1030303349472d1"
+        }
+      ],
+      "bestAttachment": "FULBD8YN"
+    }
+  },
+  "capturedAt": "2026-09-26T08:14:02.118305Z",
+  "intakeId": "01a0e1c4-2b7e-7d10-8f35-6c2a9e1b4d07",
+  "runId": "01a0e1c4-29f1-7a88-b0c4-1d5e3f7a9c26",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "zotero",
+    "locator": "zotero/groups/6463098/items/8SYZHBBC"
+  }
+}

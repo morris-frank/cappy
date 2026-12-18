@@ -1,0 +1,73 @@
+/* The shared Cappy web scale, after Shared's palette and before a page's own
+   rules, which win where they say otherwise: 24px titles, 13px UI, 12px
+   secondary, 16px reading, a 4px spacing step, 6px and 8px containers, 32px
+   controls and 44px on a phone. Inter and IBM Plex Mono where installed, else
+   the system's: default-src 'none' loads no font. */
+:root{
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--title:24px;--ui:13px;--secondary:12px;--reading:15px;--reading-wide:16px;
+--space:4px;--radius:6px;--radius-container:8px;--control:32px
+}
+@media (max-width:640px){:root{--control:44px}}
+::selection{background:var(--selection);color:var(--on-selection)}
+:focus-visible{outline:2px solid var(--stroke);outline-offset:2px}
+/* The shared controls: one primary per form, the act it commits; secondary
+   for every other act; text for an act read as a link; disabled a ground and
+   a cursor, never an opacity a label reads through. A control is a class, so
+   a page that draws a bare button keeps tokens.css's. */
+.control{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--control);padding:0 14px;box-sizing:border-box;border:1px solid transparent;border-radius:var(--radius);font:600 var(--ui)/1.2 var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer}
+.control-primary{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
+.control-primary:hover{background:var(--muted);border-color:var(--muted);color:var(--on-accent)}
+.control-secondary{background:var(--card);border-color:var(--line);color:var(--ink)}
+.control-secondary:hover{background:var(--surface-hover);color:var(--ink)}
+.control-text{min-height:0;padding:0;background:none;color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.control-text:hover{color:var(--ink)}
+.control:disabled,.control[aria-disabled=true]{background:var(--rule);border-color:var(--rule);color:var(--muted);cursor:not-allowed}
+/* Pressed, a control is sunk under its own ground until the page answers,
+   which can take seconds: an acknowledgement, not a motion. */
+.control:active:not(:disabled,[aria-disabled=true]){box-shadow:inset 0 1px 3px rgb(0 0 0 / .3)}
+@media (max-width:640px){.control-text{min-height:var(--control)}}
+/* On a phone a field, a disclosure and a ticked box are targets as a control
+   is, 44px tall, a disclosure's words centred in it: a page's own rule for
+   one, more specific, still wins. */
+@media (max-width:640px){input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea{min-height:var(--control)}summary{min-height:var(--control);box-sizing:border-box;padding-block:calc((var(--control) - 1lh) / 2)}label:has(>input[type=checkbox],>input[type=radio]){display:inline-flex;align-items:center;min-height:var(--control)}}
+/* A section's head: its title, a count in mono, a hint, and what it links
+   pushed to the end. */
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.section-head h2{margin:0}
+.section-count{font:500 var(--ui) var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.section-hint{font-size:var(--secondary);color:var(--muted)}
+.section-head>a:last-child{margin-left:auto;font-size:var(--ui);font-weight:600;white-space:nowrap}
+/* A row saying why nothing is drawn, each kind its word as well as its ink:
+   empty is a reading of nothing, error a read that failed, refusal what the
+   reader is not granted. Never dashed: a dashed edge is an inference. */
+.row-state{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:var(--ui);line-height:1.5;color:var(--muted)}
+.row-word{font-weight:600}
+.row-error .row-word{color:var(--failed-ink)}
+.row-refusal .row-word{color:var(--ink)}
+/* A claim mark is its word and a shape, so it reads without colour: solid
+   measured, half derived, dashed inferred, and an operator's assertion a
+   square, named as one and never drawn as an inference. Pending is a state
+   and no claim: a bordered word without a mark. */
+.claim,.state-pending{display:inline-flex;align-items:center;gap:6px;font-size:var(--secondary);font-weight:600;line-height:1.5;white-space:nowrap;color:var(--ink)}
+.claim-glyph{display:inline-block;flex:none;width:10px;height:10px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;corner-shape:round}
+.claim-measured{color:var(--ok-ink)}.claim-measured .claim-glyph{background:currentColor}
+.claim-derived{color:var(--running-ink)}.claim-derived .claim-glyph{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.claim-inferred{color:var(--warn-ink)}.claim-inferred .claim-glyph{border-style:dashed}
+.claim-asserted{color:var(--ink)}.claim-asserted .claim-glyph{border-radius:2px;background:currentColor}
+.state-pending{padding:0 8px;border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-ground);color:var(--warn-ink)}
+/* The drawer both surfaces open a record's detail in, its geometry alone: a
+   560-600px sheet on the right that scrolls on its own, the full width under
+   640px, slid in briefly only where the reader has not asked for reduced
+   motion, and drawn in the page's flow on paper. A sheet is an element drawn
+   open (the worker's task) or a details while it is open (the corpus's
+   provenance); what is inside it, and whether anything sits behind it, is
+   its surface's. */
+.sheet:not(details),details.sheet[open]{position:fixed;z-index:20;top:0;right:0;bottom:0;width:clamp(560px,40vw,600px);max-width:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 40px rgb(0 0 0 / .08)}
+@media (max-width:640px){.sheet:not(details),details.sheet[open]{width:100%;border-left:0;box-shadow:none}}
+@keyframes sheet-in{from{transform:translateX(24px)}}
+@media (prefers-reduced-motion:no-preference){.sheet:not(details),details.sheet[open]{animation:sheet-in 160ms ease-out}}
+@media print{.sheet:not(details),details.sheet[open]{position:static;width:auto;overflow:visible;border:0;box-shadow:none;animation:none}}
+@media (prefers-reduced-motion:no-preference){.control{transition:background-color 150ms ease-out,border-color 150ms ease-out,color 150ms ease-out}}
+@media print{.claim,.claim-glyph{color:#000}}

@@ -1,0 +1,24 @@
+{{define "title"}}Claude token | cappy-worker{{end}}
+{{define "style"}}{{template "worker-style" .}}
+.shell-canvas{max-width:44rem}
+form{display:flex;flex-direction:column;gap:12px}
+form label{font-size:14px}
+form label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+input[type=password]{display:block;width:100%;box-sizing:border-box;font-family:var(--mono)}
+form button{align-self:flex-start}
+{{end}}
+{{define "main"}}{{template "said" .Said}}
+<section class="card">
+<div class="section-head"><h2>Claude token</h2></div>
+{{if .Unread}}{{template "unread" .}}{{else if .Stored}}<p class="row-state">A token is stored for you, since {{.Since}}.</p>{{else}}{{template "empty" "You have no token stored."}}{{end}}
+<form class="pad" method="post" action="/token">
+<label for="token">Run <code>claude setup-token</code> and paste what it printed</label>
+<input type="password" id="token" name="token" autocomplete="off" required>
+<button class="control control-primary" type="submit">{{if .Stored}}Replace{{else}}Store{{end}}</button>
+</form>
+{{if .Stored}}<form class="pad" method="post" action="/token/delete">
+<label><input type="checkbox" name="confirm" value="yes" required> Delete my token from the worker</label>
+<button class="control control-secondary" type="submit">Delete</button>
+</form>{{end}}
+</section>
+{{end}}

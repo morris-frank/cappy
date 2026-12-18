@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/question.schema.json",
+  "title": "Question",
+  "description": "What an agent asked the operator at the end of a launch, as recorded: one file named by its id under the data root's questions/, written once. Its answer and its dismissal are each a file of their own under questions/answered/ and questions/dismissed/, of the same name and also written once, so a second press is refused by the file already being there; they are this schema's $defs answer and dismissal. internal/agentrun/domain's Question is the value; internal/agentrun/adapter maps it. No schemaVersion, for saved-task's reason.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[^/\\\\.]+$",
+      "description": "The question's id, a UUIDv7 as written, and the file's name."
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The agent session that asked, which an answer resumes. Absent where none was known, and the answer is then a fresh session."
+    },
+    "work_dir": {
+      "type": "string",
+      "description": "The directory the launch ran in."
+    },
+    "agent": {
+      "type": "string",
+      "description": "The agent definition the launch ran."
+    },
+    "credential": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The subscription the launch ran under, since another config directory holds no such session. Absent where none was named."
+    },
+    "member": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The roster member whose launch asked, as run-envelope's member: present only where the worker's API or chat started that launch for a caller it identified. Absent on every other question and on every record written before the field existed, which reads as no member and is never guessed at."
+    },
+    "text": {
+      "type": "string",
+      "description": "What the agent asked."
+    },
+    "options": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "The choices in order, without their numbers. Absent on a question answered in words."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["yes-no", "choice", "open", "access"],
+      "description": "The shape of answer wanted, read from the options; access is a question an agent marked as blocked on a login or access only the operator can grant, answered Done once they have, and carries command."
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An access question's exact command or step the operator runs, as the agent wrote it. Absent on every other kind."
+    },
+    "asked": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["marked", "inferred"],
+      "description": "How mario knows the agent asked: the QUESTION block it was told to write, or a model's reading of prose, which a surface says is mario's guess and never the agent's words."
+    }
+  },
+  "required": ["id", "work_dir", "agent", "text", "kind", "asked", "source"],
+  "additionalProperties": false,
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "description": "questions/answered/<id>.json: the answer recorded, once.",
+      "properties": {
+        "answer": { "type": "string", "description": "What the operator said." },
+        "answered": { "type": "string", "format": "date-time", "description": "RFC 3339 timestamp." }
+      },
+      "required": ["answer", "answered"],
+      "additionalProperties": false
+    },
+    "dismissal": {
+      "type": "object",
+      "description": "questions/dismissed/<id>.json: the question closed without an answer, once; nothing is resumed by it.",
+      "properties": {
+        "dismissed": { "type": "string", "format": "date-time", "description": "RFC 3339 timestamp." }
+      },
+      "required": ["dismissed"],
+      "additionalProperties": false
+    }
+  }
+}

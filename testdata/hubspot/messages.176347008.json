@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "id": "",
+      "type": "MESSAGE",
+      "conversationsThreadId": "176347008",
+      "createdAt": "2026-06-12T14:41:02.000Z",
+      "text": "A row whose id HubSpot did not fill in.",
+      "archived": false
+    },
+    {
+      "id": "5810277620",
+      "type": "MESSAGE",
+      "conversationsThreadId": "176347008",
+      "senders": [
+        {
+          "actorId": "V-1502",
+          "deliveryIdentifier": { "type": "HS_PHONE_NUMBER", "value": "+4915112345678" }
+        }
+      ],
+      "recipients": [],
+      "archived": false,
+      "text": "Kurze Frage zum Probenversand.",
+      "truncationStatus": "NOT_TRUNCATED",
+      "status": "SENT",
+      "direction": "INCOMING",
+      "channelId": "1002",
+      "attachments": []
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/run-envelope.schema.json",
+  "title": "RunEnvelope",
+  "description": "The interchange record for one internal/runlog Run: what tool ran, what it read, what it produced, and whether it succeeded. Stored under its own run id rather than beside its outputs, so a failed run and its successful retry are two records rather than a collision. Together, inputs and outputs make each run one edge of the artifact graph.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "The writer's version, constant per release, so a reader that meets a future record can say so instead of silently misreading it. Optional rather than required because every record written before it existed carries none, and those records are version 1: the shape did not change when the field arrived, so an absent schemaVersion is read as 1. internal/runlog/adapter/runstore writes it on every new record."
+    },
+    "id": {
+      "$ref": "#/$defs/uuidV7",
+      "description": "Stable identifier for this run."
+    },
+    "tool": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The mario capability that produced this run, e.g. \"ingest audio\"."
+    },
+    "invocation": {
+      "$ref": "#/$defs/invocation"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp."
+    },
+    "finishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "failed"]
+    },
+    "error": {
+      "$ref": "#/$defs/runError",
+      "description": "Present only when status is \"failed\"."
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      },
+      "description": "The artifacts this run read, content-addressed. With outputs, this makes the run a derivation edge: these bytes, through this tool, became those bytes. Optional rather than required because records written before inputs existed do not carry it; absent and empty both mean the run read nothing mario can name. Artifacts never point back at their own inputs — every derivation edge lives here, so there is exactly one place to look and one place to keep correct."
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      },
+      "description": "May be empty, e.g. for a failed run that produced nothing."
+    },
+    "gitRefs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gitRef"
+      },
+      "description": "Where the run's work sat in version control, one entry per repository. It is a LIST and not a single ref because one run spans repositories: an agent launched against a worktree can be asked about the project beside it, and a record that could name only one of them would have to pick. Optional rather than required: a run whose work is not in a repository at all (a capture, a transcription of a file on a volume) has none, and absent and empty both mean the run named no repository."
+    },
+    "trigger": {
+      "type": "string",
+      "enum": ["scheduled", "on-task", "chain", "supervisor", "manual"],
+      "description": "What started a work-loop pass: its clock (scheduled), a saved task landing in the library (on-task), the chain handing off (chain), the rolling supervisor (supervisor), or a person typing it (manual). Set where the pass is started and carried here, never parsed from the invocation summary. Absent on every run that is not a pass, and on a pass recorded before the field existed, which reads as unknown and never as manual. Optional and additive, so schemaVersion stays 1."
+    },
+    "session": {
+      "$ref": "#/$defs/session",
+      "description": "The agent session this run launched, as the harness that ran it knows it: the id mario handed the launch, or the one the launch's own stdout named before its first turn. It is the exact join from a run to its transcript and to a held capture of that session (agent-session-sidecar's harness and sessionId), replacing the working-directory-and-window inference wherever it is present. Absent on every run that launched no session, on a launch whose harness could neither carry nor report an id, and on every record written before the field existed, which reads as absent and never as a session nobody could find. Optional and additive, so schemaVersion stays 1."
+    },
+    "launch": {
+      "$ref": "#/$defs/launch",
+      "description": "What an agent launch was, as the launcher knew it: the agent, what the caller said it was for, the subscription that paid and what it had left, whom the rotation passed over, and the task it claimed. Written beside invocation.summary, which spells the same facts for a person and is never parsed back. Absent on every run that is no agent launch, and on a launch recorded before the field existed, whose facts read as unknown rather than read out of its summary. Optional and additive, so schemaVersion stays 1."
+    },
+    "member": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The roster member who caused the run, spelled as a saved task's origin spells them after its colon: their roster address, else their Telegram user id. Present only on a run the worker's API or chat started for a caller it identified. Absent on every other run, and on every record written before the field existed, which reads as no member and is never guessed at — not from the invocation summary, a session's directory or who held the workstation. Optional and additive, so schemaVersion stays 1."
+    },
+    "intakeId": {
+      "$ref": "#/$defs/uuidV7",
+      "description": "ID of the intake this run was recorded for, when the run had one. It is the custody edge, deliberately distinct from inputs: inputs are the bytes this run read, while this names the capture the run was occasioned by. A run may carry one, both or neither, and collapsing them would lose the difference between \"recorded during that session\" and \"computed from that file\". Absent for a run with no intake (a synthesis, a failed capture that never produced an intake) and for any run whose command does not route through intake today."
+    }
+  },
+  "required": ["id", "tool", "invocation", "startedAt", "finishedAt", "status", "outputs"],
+  "additionalProperties": false,
+  "$defs": {
+    "invocation": {
+      "type": "object",
+      "description": "A redacted summary of what was invoked. Never the raw argv: secrets and paths get scrubbed before this is written.",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["summary"],
+      "additionalProperties": false
+    },
+    "runError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["code", "message"],
+      "additionalProperties": false
+    },
+    "artifactRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuidV7",
+          "description": "Identifies this artifact reference record, distinct from contentHash: contentHash identifies the bytes, id identifies this specific reference so it stays stable even if the same content is referenced again elsewhere."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the artifact is, e.g. \"audio\", \"transcript\"."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path or URI where the artifact lives."
+        },
+        "contentHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Content-addressed hash of the artifact bytes, e.g. \"sha256:...\"."
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA media type, e.g. \"audio/wav\"."
+        },
+        "origin": {
+          "type": "string",
+          "enum": ["plain-media", "slack-huddle", "unknown"],
+          "description": "What produced the bytes, as distinct from what they are: mediaType says \"MPEG-4 audio\", origin says \"a transcript Slack wrote for a huddle\". Present only where something read the bytes and could tell, which today is internal/intake/domain.Detect and nothing else. A capture that took custody of what a source handed it omits this rather than writing \"unknown\" — unknown is a detection that ran and recognised nothing, and an absent origin is a detection that never ran. A google-recorder value is deliberately absent: telling one .m4a from another means a marker no real Google Recorder export has yet been read to find."
+        }
+      },
+      "required": ["id", "kind", "location", "contentHash", "mediaType"],
+      "additionalProperties": false
+    },
+    "gitRef": {
+      "type": "object",
+      "description": "One repository a run's work sat in, as it was at launch. An object rather than a triple of parallel arrays because that is what left room for the thing this record did not carry yet: a run that opens a pull request across these repositories says so beside the branch it opened it from, rather than in a second record nothing joins back to this one. That property is pullRequest, and the capability that finally produced one is the work loop recording the agents it launches.",
+      "properties": {
+        "repoPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to the working tree the run ran in. Named rather than derived, because a worktree cut for one task is not the project folder it came from and the difference is the whole point of running there."
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The branch HEAD was on. Absent for a detached HEAD, which is the ordinary state of a worktree an agent was handed rather than an error to coerce into a name."
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The full commit hash HEAD resolved to. Absent on an unborn branch — a repository initialised and not yet committed to has a HEAD that names no commit."
+        },
+        "pullRequest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the run opened on this branch, as a URL. Absent is the common case and is a real outcome rather than a missing measurement: most runs propose nothing, and an agent whose work ended before it had anything worth proposing opened nothing either."
+        }
+      },
+      "required": ["repoPath"],
+      "additionalProperties": false
+    },
+    "launch": {
+      "type": "object",
+      "description": "One agent launch's facts. Each optional field is absent where the launch had none, never empty.",
+      "properties": {
+        "agent": { "type": "string", "minLength": 1, "description": "The agent binding that ran, e.g. \"claude\"." },
+        "about": { "type": "string", "minLength": 1, "description": "What the caller said the launch was for: a work-loop pass's agent definition." },
+        "credential": { "type": "string", "minLength": 1, "description": "The subscription the launch ran under, absent under the ambient environment." },
+        "quota": { "type": "string", "minLength": 1, "description": "What that subscription was measured to have left when it was picked, as rendered then." },
+        "skipped": { "type": "string", "minLength": 1, "description": "The subscriptions the rotation passed over for a reason a person must fix." },
+        "taskId": { "type": "string", "minLength": 1, "description": "The queued task the launch claimed." },
+        "owner": { "type": "string", "minLength": 1, "description": "Whose subscription the launch was billed to: a saved task's owner, spelled as its origin spells its member. Distinct from the run's member, who caused it; a work-loop lane has an owner and no member. Absent on a launch billed to no one (every pass, every launch from a terminal) and on every record written before the field existed, which reads as no owner and is never guessed at. Optional and additive, so schemaVersion stays 1." }
+      },
+      "required": ["agent"],
+      "additionalProperties": false
+    },
+    "session": {
+      "type": "object",
+      "description": "One agent session's identity. A sessionId alone names nothing, because two harnesses mint ids independently; the pair is internal/platform/kernel/agentlog's Identity, spelled as the agent-session sidecar spells it.",
+      "properties": {
+        "harness": {
+          "type": "string",
+          "enum": ["claude-code", "codex"],
+          "description": "Which agent harness ran the session: the agent-session sidecar's enum."
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The harness's own id for the session."
+        }
+      },
+      "required": ["harness", "sessionId"],
+      "additionalProperties": false
+    },
+    "uuidV7": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "A UUIDv7 (RFC 9562): the leading bits encode a millisecond timestamp, so lexicographic string sort matches creation order. Chosen so that if an identifier ever ends up as a bare filename or directory entry sitting next to content-hash-named artifacts, it still sorts chronologically instead of effectively at random."
+    }
+  }
+}

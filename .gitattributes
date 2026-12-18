@@ -1,0 +1,14 @@
+# Normalize text to LF so scripts and generated diffs agree across platforms.
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Teams hands out CRLF WebVTT, and the fixture exists to prove the parser
+# survives it. Normalizing these to LF would quietly delete the property under
+# test while leaving the test green.
+testdata/vtt/*.vtt -text
+
+
+# These files are machine-generated and should be reviewed as generated output.
+go.sum linguist-generated=true
+mise.lock linguist-generated=true
+internal/gen/** linguist-generated=true

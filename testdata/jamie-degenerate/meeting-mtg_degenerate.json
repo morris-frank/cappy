@@ -1,0 +1,28 @@
+{
+ "result": {
+  "data": {
+   "json": {
+    "id": "mtg_degenerate",
+    "title": "Spinach Prediction POC",
+    "generatedTitle": "",
+    "startTime": "2026-07-01T09:30:59.000Z",
+    "endTime": "2026-07-01T09:30:59.000Z",
+    "tags": [],
+    "participants": [
+     {
+      "name": "Mara Field <mara@example.com>",
+      "email": "mara@example.com"
+     }
+    ],
+    "summary": {
+     "short": "Short summary.",
+     "markdown": "## Summary"
+    },
+    "user": {
+     "email": "mara@example.com"
+    },
+    "transcript": "@"
+   }
+  }
+ }
+}

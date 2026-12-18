@@ -1,0 +1,32 @@
+Cappy-worker                                                                                       Ψ
+                                                                            live  to do ?  unknown ?
+
+ 1 cockpit  2 repos  3 tasks  4 plan  5 sessions  6 quota  7 log
+───────────━━━━━━━━━─────────────────────────────────────────────
+3 repos · 7 branches · 2 PRs                           live 1   blocked 1   act 3   tidy 2   quiet 2
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  running · 1
+  running  acme-example/mario full-status                                                        now
+  merged · 1
+▌ merged   acme-example/mario object-store                                                        9d
+  other · 8
+  failing  acme-exam╭─ confirm ────────────────────────────────────────────────╮                  3h
+  error    acme/atla│ remove /code/acme-example/mario/.worktrees/object-store? │                   -
+  behind   acme-exam│                                                          │                  1h
+  review   acme-exam│ y removes it · any other key cancels                     │                  3h
+  ready    acme-exam╰──────────────────────────────────────────────────────────╯                  2d
+  stale    acme/terraform     retire-legacy-bucket                                               10w
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+object-store  in  acme-example/mario  x removes /code/acme-example/mario/.worktrees/object-store
+status        tidy · merged
+pull request  none
+last commit   feat(meetings): persist behind the object store · upstream origin/object-store is gone
+
+go to            cd worktree
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+↑↓ move · / find · f all · s band · a needs you · r refresh · x remove · p prune repo · v review …

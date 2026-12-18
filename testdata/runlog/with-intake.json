@@ -1,0 +1,20 @@
+{
+  "id": "019fda81-83d0-73fb-8488-e717b475602a",
+  "tool": "mario ingest",
+  "invocation": {
+    "summary": "mario ingest ./meeting.wav"
+  },
+  "startedAt": "2026-08-07T12:10:00Z",
+  "finishedAt": "2026-08-07T12:11:30Z",
+  "status": "completed",
+  "outputs": [
+    {
+      "id": "019fda81-83d0-763f-91c7-00382f5d26a8",
+      "kind": "audio",
+      "location": "./meeting.wav",
+      "contentHash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "mediaType": "audio/wav"
+    }
+  ],
+  "intakeId": "019fda81-83cf-72d1-bd4a-f55b6715f8ae"
+}

@@ -1,0 +1,19 @@
+{
+  "finishedAt": "2026-09-17T02:41:19Z",
+  "gitRefs": [
+    {
+      "branch": "feat/runlog-agent-launches",
+      "commit": "6c1a3f80b27d4e5a9f83c0d1e4b7a62f5d90c8e3",
+      "pullRequest": "https://github.com/morris-frank/cappy/pull/242",
+      "repoPath": "/srv/agent/projects/cappy/.claude/worktrees/feat/runlog-agent-launches"
+    }
+  ],
+  "id": "019fe9c1-4b20-7d16-a3f8-51c7e0b9d4a6",
+  "invocation": {
+    "summary": "mario agent implement lane H on feat/runlog-agent-launches"
+  },
+  "outputs": [],
+  "startedAt": "2026-09-17T02:08:55Z",
+  "status": "completed",
+  "tool": "mario agent"
+}

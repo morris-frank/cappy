@@ -1,0 +1,28 @@
+/* A row or entry under the pointer is tinted (DESIGN.md shade-dark-50), the
+   chosen one sits on the accent at 10%, and a card is raised by the
+   workbench's light shadow alone, its hairline ring standing in for a border. */
+:root{
+--obsidian:#29332E;--paper:#F5F6F6;--card:#fff;--lime:#8EDE3D;--link:#384C10;
+--rule:#E4E7E5;--edge:#C9CECB;--warn:#E59D2A;--warn-ground:#F0EEE1;--warn-ink:#785E09;
+--sans:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+--surface-hover:rgb(0 0 0/.05);--accent-surface:rgb(41 51 46/.1);
+--elevation-card:lch(0 0 0/.088) 0 0 0 .5px,lch(0 0 0/.02) 0 3px 6px -2px,lch(0 0 0/.04) 0 1px 1px 0
+}
+/* Every rounded corner is a squircle; each rule keeps its border-radius, so a
+   browser without corner-shape still rounds it. A circle or pill opts back to
+   corner-shape:round, since a squircle at half the box squares its ends. */
+*,::before,::after{corner-shape:squircle}
+body{margin:0;background:var(--paper);color:var(--obsidian);font:15px/1.5 var(--sans)}
+header{background:var(--obsidian);color:var(--paper);padding:14px 24px;display:flex;gap:16px;align-items:baseline}
+header b{font-size:17px}header span{opacity:.75}
+main{max-width:960px;margin:0 auto;padding:24px}
+a{color:var(--link)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--edge);border-radius:4px;background:var(--card);color:var(--obsidian)}
+input[type=checkbox],input[type=radio]{padding:0}
+button{font:inherit;padding:8px 16px;border:0;border-radius:4px;background:var(--lime);color:var(--obsidian);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13px}
+.num{font-family:var(--mono);font-size:13px}
+.said{background:var(--card);border-left:1px solid var(--rule);padding:8px 12px}
+.badge{display:inline-block;padding:0 8px;border:1px solid var(--warn);border-radius:4px;background:var(--warn-ground);color:var(--warn-ink);font-size:13px}

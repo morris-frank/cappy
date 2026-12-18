@@ -1,0 +1,27 @@
+{
+ "result": {
+  "data": {
+   "json": {
+    "meetings": [
+     {
+      "id": "mtg_tasks",
+      "title": "Trial readout: maize nitrogen",
+      "generatedTitle": "Maize nitrogen trial readout",
+      "startTime": "2026-07-02T09:00:00.000Z",
+      "endTime": "2026-07-02T09:42:10.000Z",
+      "tags": []
+     },
+     {
+      "id": "mtg_notasks",
+      "title": "Weekly modelling sync",
+      "generatedTitle": "",
+      "startTime": "2026-07-03T14:00:00.000Z",
+      "endTime": "2026-07-03T14:30:00.000Z",
+      "tags": []
+     }
+    ],
+    "nextCursor": ""
+   }
+  }
+ }
+}

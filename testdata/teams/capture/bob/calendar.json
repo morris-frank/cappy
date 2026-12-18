@@ -1,0 +1,3 @@
+{"value":[
+    {"id":"ev-bob-1","subject":"Bob's sync","start":{"dateTime":"2026-10-20T09:00:00.0000000","timeZone":"UTC"},"isCancelled":false,"isAllDay":false,"isOrganizer":true,"isOnlineMeeting":true,"onlineMeeting":{"joinUrl":"https://teams.microsoft.example/l/meetup-join/bobs-sync"},"organizer":{"emailAddress":{"address":"bob@acme.test"}},"attendees":[{"emailAddress":{"address":"ada@acme.test"},"type":"required"}]}
+]}

@@ -1,0 +1,55 @@
+/* The shared Cappy shell's frame (web.Shell), every selector its own class so
+   a page that does not draw the shell is untouched by it, and each restating
+   what tokens.css's header and main would otherwise say: a 72px header across
+   the top on the page's own ground — no card, shadow or rule — and beneath
+   it a 190px rail beside the canvas, a borderless card raised by shadow
+   alone, the rail's first entry level with the card's top (no margin above
+   it), held there as the page scrolls; on the worker's token page alone the
+   link to the Corpus pinned to the rail's bottom beneath a rule. An entry is
+   its mark, its label, a faint line beneath and its count where the page
+   gave them; a hovered entry a surface tint, the current one the accent
+   surface, neither bordered. Below 768px the rail is marks alone, 48px; on a
+   phone the rail gone and the header's disclosure holding the same links. */
+.shell{max-width:1440px;margin:0 auto;min-height:100vh;box-sizing:border-box;display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:72px minmax(0,1fr);grid-template-areas:"header header" "rail canvas";gap:0 16px;padding:0 16px 16px}
+.shell-header{grid-area:header;position:relative;height:72px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0;background:none;color:var(--ink);border:0;box-shadow:none}
+.shell-header span{opacity:1}
+.shell-header .shell-identity{display:flex;align-items:center;gap:8px;font:600 var(--ui)/1 var(--sans);color:var(--ink);white-space:nowrap}
+.shell-header .shell-identity .character{height:64px;width:auto;max-width:128px;display:block}
+.shell-header .shell-identity .character .brand{fill:var(--brand)}
+.shell-header .shell-identity .cappy-animated{display:block}
+.shell-header .shell-identity .cappy-animated>img{display:none;image-rendering:pixelated}
+@media (prefers-reduced-motion:no-preference){.shell-header .shell-identity .cappy-animated>img{display:block}.shell-header .shell-identity .cappy-animated>svg{display:none}}
+.shell-header .shell-context{margin-left:auto;min-width:0;display:flex;align-items:center;gap:12px;opacity:1;font-size:var(--secondary);color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shell-rail{grid-area:rail;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);box-sizing:border-box;display:flex;flex-direction:column;margin:0;padding:0;overflow-y:auto}
+.shell-rail .shell-nav{flex:1;min-height:0}
+.shell-nav{display:flex;flex-direction:column;gap:12px}
+.shell-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.shell-nav .shell-switcher{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.shell-nav a{display:flex;align-items:center;gap:8px;min-height:var(--control);padding:4px 8px;box-sizing:border-box;border-radius:var(--radius);font-size:var(--ui);line-height:1.3;color:var(--muted);text-decoration:none}
+.shell-nav a:hover{color:var(--ink);background:var(--surface-hover)}
+.shell-nav a[aria-current]{color:var(--ink);font-weight:600}
+.shell-nav a[aria-current=page]{color:var(--accent);background:var(--accent-surface)}
+.shell-glyph{display:inline-flex;flex:none;width:16px;height:16px}
+.shell-glyph svg{display:block;width:16px;height:16px;margin:0}
+.shell-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell-meta{display:block;overflow:hidden;text-overflow:ellipsis;font:400 var(--secondary)/1.3 var(--sans);color:var(--muted)}
+.shell-count{flex:none;min-width:3ch;text-align:right;font:500 var(--secondary) var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.shell-canvas{grid-area:canvas;align-self:start;max-width:none;margin:0;padding:24px;box-sizing:border-box;min-width:0;min-height:calc(100vh - 88px);display:flex;flex-direction:column;gap:24px;background:var(--card);border:0;border-radius:16px;box-shadow:var(--elevation-card)}
+.shell-menu{display:none}
+/* Below md the rail keeps a marked entry's mark alone, its words kept for
+   assistive technology and its title on hover; an unmarked one keeps its label. */
+@media (max-width:767px) and (min-width:641px){
+.shell{grid-template-columns:48px minmax(0,1fr)}
+.shell-nav a:has(.shell-glyph){justify-content:center;padding:0}
+.shell-nav a:has(.shell-glyph) :is(.shell-label,.shell-count){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (max-width:640px){
+.shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"header" "canvas";gap:0;padding:0 8px 8px}
+.shell-canvas{padding:16px}
+.shell-header>.shell-context,.shell-rail{display:none}
+.shell-menu{display:block;margin-left:auto}
+.shell-menu summary{display:flex;align-items:center;min-height:var(--control);padding:0 12px;border:1px solid var(--line);border-radius:var(--radius);font-size:var(--ui);cursor:pointer}
+.shell-sheet{position:absolute;z-index:10;top:72px;left:-16px;right:-16px;padding:12px 16px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.shell-sheet .shell-context{margin:12px 0 0;white-space:normal}.shell-sheet .shell-context a{display:inline-flex;align-items:center;min-height:var(--control)}
+}
+@media print{.shell-header,.shell-rail{display:none}.shell{display:block;padding:0}}

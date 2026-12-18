@@ -1,0 +1,7 @@
+{
+  "created": "2026-10-10T11:25:11.562951+02:00",
+  "id": "implement-attributed-tasks-with-submitte",
+  "origin": "api:a@example.com",
+  "prompt": "Record the submitter (IAP email on hosted worker, operator locally) for every saved task. Make tasks attributed by default from cappy, chat and hub. Launch attributed tasks only on the owner's Claude subscription under that subscription's quota floor. Keep the planner planning all tasks together and ordering them across owners. Display waiting tasks with quota or token status in words on the board and to the owner. Only tasks explicitly marked shared are unattributed. Test: two owners with one having no token; a shared task.\n\nAs typed:\nAttributed tasks: every saved task records its submitter (the IAP email on a hosted worker, the operator locally) and is attributed by default from cappy, chat and the hub. An attributed task launches only on its owner's Claude subscription, under that subscription's quota floor; the planner still plans all tasks together and orders them across owners. An owner with no token, or below the floor, leaves the task waiting, said in words on the board and to the owner. Only a task explicitly marked shared is unattributed. Tests: two owners, one with no token; a shared task. Spec: saved task measure-iap-token-access-for-cappy-to-ho (the hosted-team shape, 2026-10-10); it wins over earlier saved tasks where they disagree.",
+  "title": "Implement attributed tasks with submitter tracking"
+}

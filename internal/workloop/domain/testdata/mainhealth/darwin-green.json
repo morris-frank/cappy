@@ -1,0 +1,85 @@
+{
+  "run": {
+    "id": 39036558169,
+    "name": "Darwin",
+    "path": ".github/workflows/darwin.yml",
+    "head_branch": "main",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-10-17T13:26:23Z"
+  },
+  "jobs": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 117407503761,
+        "name": "darwin",
+        "status": "completed",
+        "conclusion": "success",
+        "labels": [
+          "macos-latest"
+        ],
+        "runner_name": "GitHub Actions 1000038759",
+        "started_at": "2026-10-17T13:26:30Z",
+        "completed_at": "2026-10-17T13:27:36Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Check out repository",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Install locked toolchain",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Download Go modules without changing dependency intent",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Compile the darwin-only adapters",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Link cappy-worker with the wake word",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Test the packages that have a darwin adapter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Check out repository",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      }
+    ]
+  }
+}

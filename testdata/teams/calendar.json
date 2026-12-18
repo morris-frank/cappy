@@ -1,0 +1,38 @@
+{
+  "value": [
+    {
+      "isOrganizer": true,
+      "onlineMeeting": {
+        "joinUrl": "https://teams.microsoft.example/l/meetup-join/meeting-trial-review-series"
+      }
+    },
+    {
+      "isOrganizer": true,
+      "onlineMeeting": {
+        "joinUrl": "https://teams.microsoft.example/l/meetup-join/meeting-weekly-standup-series"
+      }
+    },
+    {
+      "isOrganizer": false,
+      "onlineMeeting": {
+        "joinUrl": "https://teams.microsoft.example/l/meetup-join/meeting-partner-review"
+      }
+    },
+    {
+      "isOrganizer": true,
+      "onlineMeeting": null
+    },
+    {
+      "isOrganizer": true,
+      "onlineMeeting": {
+        "joinUrl": "https://teams.microsoft.example/l/meetup-join/meeting-deleted-from-calendar"
+      }
+    },
+    {
+      "isOrganizer": true,
+      "onlineMeeting": {
+        "joinUrl": "https://teams.microsoft.example/l/meetup-join/meeting-weekly-standup-series"
+      }
+    }
+  ]
+}

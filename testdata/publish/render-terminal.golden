@@ -1,0 +1,39 @@
+== verbose off ==
+-- stdout --
+cappy-corpus: 5 notes written: 1 library/ · 2 meetings/ · 2 research/
+-- stderr --
+cappy-corpus: duplicates: a second note carries a meeting another note is written to
+  meetings/2026-09-09 Newsletter Sync.md also … 1f2e3d4c.md
+  mario keeps the first note current and never touches the one after "also": move anything you wrote there into the first, then delete it
+cappy-corpus: 11 read > 5 written
+  5  written      new, or rewritten from newer captures; nothing to do
+  2  unchanged    already what mario would write; nothing to do
+  1  stale        edited since mario wrote it, and newer text is held; move your words out and delete it to take the new note
+  1  duplicate    a second note of a meeting written above; see duplicates
+  1  quarantined  a meeting with no date gets no note; give it one with cappy-corpus corpus override --date
+  1  aged out     past news/ or research/ retention, so not written; nothing to do
+  1  pruned       past retention and never edited, so deleted; nothing to do
+  1  failed       not rendered, each reason below; fix it and render again
+cappy-corpus: zotero/ABC was not rendered: the attachment is gone
+== verbose on ==
+-- stdout --
+cappy-corpus: 5 notes written: 1 library/ · 2 meetings/ · 2 research/
+  meetings/2026-10-01 Trial review.md
+  meetings/2026-10-02 Eng Weekly.md
+  research/A paper.md
+  library/A book.md
+  research/Another.md
+-- stderr --
+cappy-corpus: duplicates: a second note carries a meeting another note is written to
+  meetings/2026-09-09 Newsletter Sync.md also … 1f2e3d4c.md document sha256:084a19b9c4cb8bee38ca7a7589328812d836d4605a7f62cc315d80f2dfc46fa0
+  mario keeps the first note current and never touches the one after "also": move anything you wrote there into the first, then delete it
+cappy-corpus: 11 read > 5 written
+  5  written      new, or rewritten from newer captures; nothing to do
+  2  unchanged    already what mario would write; nothing to do
+  1  stale        edited since mario wrote it, and newer text is held; move your words out and delete it to take the new note
+  1  duplicate    a second note of a meeting written above; see duplicates
+  1  quarantined  a meeting with no date gets no note; give it one with cappy-corpus corpus override --date
+  1  aged out     past news/ or research/ retention, so not written; nothing to do
+  1  pruned       past retention and never edited, so deleted; nothing to do
+  1  failed       not rendered, each reason below; fix it and render again
+cappy-corpus: zotero/ABC was not rendered: the attachment is gone

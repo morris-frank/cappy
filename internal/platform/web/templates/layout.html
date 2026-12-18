@@ -1,0 +1,48 @@
+{{define "layout"}}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{template "title" .}}</title>
+{{template "favicon" .}}
+<style>
+{{template "tokens.css"}}
+{{template "style" .}}
+</style></head><body>
+{{block "frame" .}}<header><b>{{template "brand" .}}</b><span>{{template "tagline" .}}</span></header>
+{{template "nav" .}}<main>
+{{template "main" .}}
+</main>{{end}}</body></html>
+{{end}}
+{{define "style"}}{{end}}
+{{define "nav"}}{{end}}
+{{define "favicon"}}{{end}}
+{{/* shell is the shared Cappy frame (web.Shell), which a page opts into by
+   defining "frame" as it and carrying its Shell as the field Shell: a 72px
+   header across the top, its brand left and its tagline — who
+   is signed in, and what that lets them see — right, in the header and again
+   in the phone's menu sheet (shell-context, shell-sheet-context), which a
+   page that draws no tagline defines as {{""}} (an empty definition replaces
+   nothing), so no empty element stands in its place; beneath it the rail
+   (shell-nav) beside the canvas, a card, their tops level, and on a phone the same links behind a native disclosure in
+   the header, the rail gone. Its rules are templates/shell.css, which
+   web.Shared carries. */}}
+{{define "shell"}}<div class="shell">
+<header class="shell-header"><b class="shell-identity">{{template "brand" .}}</b>{{block "shell-context" .}}<span class="shell-context">{{template "tagline" .}}</span>{{end}}
+<details class="shell-menu"><summary>Menu</summary><div class="shell-sheet">{{template "shell-nav" .Shell}}{{block "shell-sheet-context" .}}<p class="shell-context">{{template "tagline" .}}</p>{{end}}</div></details>
+</header>
+<div class="shell-rail">{{template "shell-nav" .Shell}}</div>
+<main class="shell-canvas">
+{{template "main" .}}
+</main></div>
+{{end}}
+{{/* shell-nav is the rail's whole navigation, a column: at its top the
+   menu — the Corpus's entries where the page has them, none on the worker's
+   token page — and, only where the reader is on no page of the Corpus and it
+   leads somewhere (Shell.Switches), the link to it. */}}
+{{define "shell-nav"}}<nav class="shell-nav" aria-label="Mario">
+{{with .Children}}<ul class="shell-streams">{{range .}}{{template "shell-link" .}}{{end}}</ul>
+{{end}}{{if .Switches}}<ul class="shell-switcher" aria-label="Surface">
+{{template "shell-link" .Corpus}}
+</ul>{{end}}</nav>{{end}}
+{{/* shell-link is an item where its root knows the address, else nothing:
+   an address nobody configured is never guessed, nor drawn. A Link given a
+   mark, count or faint line is a compact card; one given none, its label. */}}
+{{define "shell-link"}}{{if .Href}}<li><a href="{{.Href}}"{{with .Current}} aria-current="{{.}}"{{end}}{{with .Title}} title="{{.}}"{{end}}>{{if or .Glyph .Count .Meta}}{{with .Glyph}}<span class="shell-glyph">{{template "glyph" .}}</span>{{end}}<span class="shell-label">{{.Label}}{{with .Meta}}<span class="shell-meta">{{.}}</span>{{end}}</span>{{with .Count}}<span class="shell-count"{{if eq . "–"}} aria-label="unknown"{{end}}>{{.}}</span>{{end}}{{else}}{{.Label}}{{end}}</a></li>{{end}}{{end}}

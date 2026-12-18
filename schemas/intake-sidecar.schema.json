@@ -1,0 +1,412 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/intake-sidecar.schema.json",
+  "title": "IntakeSidecar",
+  "description": "What one capture recorded about one artifact's bytes, written beside those bytes and never afterwards edited. It holds exactly what only the fetch could have known: anything recoverable later from the bytes themselves is deliberately absent, because a second copy of a derivable fact is a second thing that can be wrong. That is why there is no byte size and no path — the first is a property of the bytes, and the second is a projection of their hash, known to whoever opened the file.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "The writer's version, constant per release. Present so a reader that meets a future sidecar can say so instead of silently misreading it."
+    },
+    "intakeId": {
+      "$ref": "#/$defs/uuidV7",
+      "description": "Identifies this capture — the act — not the bytes. The bytes are identified by contentHash, and two captures of identical bytes are two capture records of one object."
+    },
+    "runId": {
+      "$ref": "#/$defs/uuidV7",
+      "description": "The run that performed this capture. It is the audit trail: the run log holds what mario was doing, and this is the edge from these bytes back to it."
+    },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp of the capture, not of the meeting. The occurrence's own time is association.occurredAt, and conflating them is how a backfill dates every meeting to the day it was backfilled."
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "artifact": {
+      "$ref": "#/$defs/artifact"
+    },
+    "association": {
+      "$ref": "#/$defs/association",
+      "description": "Absent for a source that asserts nothing beyond the bytes, e.g. a local file."
+    }
+  },
+  "required": ["schemaVersion", "intakeId", "runId", "capturedAt", "source", "artifact"],
+  "additionalProperties": false,
+  "$defs": {
+    "uuidV7": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["local-file", "teams", "onedrive", "hubspot", "slack", "link", "zotero", "feed", "literature", "sessions", "jamie"],
+          "description": "Which connector captured this. The list is the set of kinds held records carry, not the set that is planned: a kind whose connector is gone stays while records on disk carry it. telemetry is the one exception, by the operator's decision of 2026-11: its captures held under intake/telemetry/ are read by nothing, so the kind went with its code. jamie is one meeting the holder of a personal Jamie key recorded, captured once by `cappy-corpus capture pull jamie`: its locator is jamie/meetings/<id>, its artifact kind transcript, its bytes me/meetings.get's answer as Jamie sent it (application/vnd.meetjamie.meeting+json), association.occurrenceKey its locator, association.occurredAt its startTime and its participants the attendees Jamie names, an address only where Jamie gives one. sessions is one ended Claude Code or Codex session its owner's desk sent (`cappy sessions push`) and `cappy-corpus serve` held redacted: its locator is <harness>/<sessionId> (on a workstation before 2026-11-19, the session file's path), its artifact kind the harness that wrote it (claude-code or codex), its bytes the redaction, its one participant the verified uploader, and the agent-session sidecar beside them says what was redacted. feed is one entry of an RSS 2.0, RSS 1.0 or Atom feed config.toml lists under [[feeds]], captured by `cappy-corpus capture pull feeds`: its locator is feeds/<name>/<guid>, its bytes the entry as the feed stated it (guid, title, link, the publisher site its source names, published, summary, author, categories) as JSON, association.sourceUrl the entry's link and association.occurredAt its stated date; the article a fulltext feed copies is a link capture of its own. zotero is one item in the team's Zotero group library, captured by `cappy-corpus capture pull zotero`: its locator is zotero/groups/<group>/items/<key>, its bytes the file of the item's best attachment as downloaded, or the item's CSL-JSON where it has none, and association.citation the item's CSL-JSON either way. link is a public http(s) URL an operator handed `cappy-corpus capture add`: its locator is the URL as typed, association.sourceUrl the URL the bytes were answered from after redirects, and capturedAt the moment the response arrived."
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source's own stable name for the artifact — a filesystem path, a Graph artifact id, a link as typed. Never a pre-authenticated content URL: those expire within the hour, so storing one records a locator that stops resolving."
+        }
+      },
+      "required": ["kind", "locator"],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the artifact is, e.g. \"transcript\", \"recording\", \"audio\"."
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The identity of the bytes, computed over the fetched bytes at capture time and never recomputed from a transformed form. Identical bytes are the same object, always."
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA media type, e.g. \"text/vtt\". Recorded rather than derived: it is what the source asserted at fetch time, and re-guessing it later from an extension answers a different question."
+        },
+        "quickXorHash": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{27}=$",
+          "description": "OneDrive's QuickXorHash of the bytes, base64 as Graph spells it. A lookup key and never the identity, which is contentHash: it is the one hash Graph states for a drive item before its bytes are downloaded, so it is how a drive sweep recognises a recording mario already holds without fetching it again. Graph's file.hashes.quickXorHash for a onedrive capture; computed over the fetched bytes at capture for a teams recording. Absent everywhere else, and on every capture taken before it was recorded."
+        }
+      },
+      "required": ["kind", "contentHash", "mediaType"],
+      "additionalProperties": false
+    },
+    "association": {
+      "type": "object",
+      "description": "The fetch-time block, complete and closed — a source fact with no slot here is dropped rather than smuggled in. Every field is optional: a connector that cannot retrieve a meeting's detail still captures the bytes, because the date gate lives at the index and the projection, not at capture. Connectors are permissive; explicit input is strict.",
+      "properties": {
+        "pairKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Teams' contentCorrelationId: the source's own assertion that a transcript and a recording are the same occurrence. One of the two identifiers that merges captures automatically."
+        },
+        "occurrenceKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Teams' callId: the source's own identifier for this occurrence. The second and last automatic merge key."
+        },
+        "seriesKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Teams' meetingId: the recurring series. Carried, never merged on — merging on it collapses a year of weeklies into one meeting."
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the meeting happened, as opposed to when it was captured. Qualified by the two fields below, which are required alongside it."
+        },
+        "occurredAtSource": {
+          "type": "string",
+          "enum": ["source-provided", "filename-parsed"],
+          "description": "How the date was established, strongest evidence first. Two further resolutions are deliberately absent because nothing in mario can produce them — container-measured needs a media-container dependency mario does not have, and user-supplied arrives with the override store in a later slice."
+        },
+        "occurredAtPrecision": {
+          "type": "string",
+          "enum": ["datetime", "date"],
+          "description": "Whether occurredAt is a known instant or a known day. A recording known only by its artifact's createdDateTime resolves to a day; claiming the instant would assert the recording started when the meeting did."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The subject the source states, when it states one."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where a human can open the original, e.g. OneDrive's webUrl, or a link's final URL after redirects."
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/participant"
+          },
+          "description": "Who the source says was invited. Never evidence that they spoke: a roster and a speaker list are different claims, and only the transcript supports the second."
+        },
+        "speakers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Names the source stated as having spoken — names, not identities, and not resolved against participants[]. Recorded rather than derived from the bytes because it is the source's own claim, and where it disagrees with the transcript the disagreement is itself the fact."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A summary the source itself carried. Never one mario wrote: nothing in mario summarises anything, and a generated summary filed here would be indistinguishable from the source's own."
+        },
+        "citation": {
+          "type": "object",
+          "description": "The item's CSL-JSON as the source returned it at fetch time — Zotero's, for a zotero capture — and never a citation mario assembled. Kept undecoded, because CSL-JSON is the source's vocabulary and not this schema's. Like everything here it is the first fetch's: an item whose metadata is edited while its attachment's bytes stay identical is the same capture, and keeps the citation it had; what Zotero says of the item later is zotero's, held beside it.",
+          "goJSONSchema": {"type": "json.RawMessage", "imports": ["encoding/json"]}
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the source says the item entered its library, as opposed to when it was published or captured: Zotero's dateAdded, for a zotero capture, which its CSL-JSON does not carry. The first fetch's, like citation."
+        },
+        "zotero": {
+          "$ref": "#/$defs/zoteroItem",
+          "description": "What a zotero capture's item is in Zotero beyond its CSL-JSON, as the fetch read it: the item's own data, its tags, the names of its collections, its child notes, and each attachment with the annotations on it. A note or an annotation is part of the item and never a capture of its own. The first fetch's, like citation: a later pass that finds the item at a higher version holds that version whole, in this same shape, at <locator>/<version>.json under the data root (zotero/groups/<group>/items/<key>/<version>.json), create-only and never edited, and a reader takes the highest version of the two."
+        }
+      },
+      "dependentRequired": {
+        "occurredAt": ["occurredAtSource", "occurredAtPrecision"],
+        "occurredAtSource": ["occurredAt"],
+        "occurredAtPrecision": ["occurredAt"]
+      },
+      "additionalProperties": false
+    },
+    "participant": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source's own address for the person, e.g. a userPrincipalName. Not an identity mario owns: resolving people across sources is not this slice's problem."
+        },
+        "role": {
+          "type": "string",
+          "description": "What the source said this person was to the artifact. The first two are a meeting's roster, and recorder the attendee whose own recorder took it (Jamie's user), which tells two people's recordings of one call from one person's restarted one; the next two are a conversation's, because a message states who sent it and who received it and folding both into 'attendee' would discard the direction HubSpot asserted. Widened rather than coerced: a captured record the contract cannot express is the contract's defect (AGENTS.md, 'the corpus defines the contract').",
+          "enum": ["organizer", "attendee", "recorder", "sender", "recipient"]
+        }
+      },
+      "required": ["role"],
+      "additionalProperties": false
+    },
+    "zoteroItem": {
+      "type": "object",
+      "description": "One Zotero item's structured data, every name Zotero's own, every field but version and itemType optional, and an empty Zotero field left out rather than written empty.",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The highest Zotero library version among the item and every child recorded here: a child note's edit or a new annotation moves it, though Zotero leaves the item's own version where it was."
+        },
+        "itemType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Zotero's itemType, e.g. journalArticle, preprint, document."
+        },
+        "creators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoteroCreator"
+          },
+          "description": "Zotero's creators in Zotero's order, every role and not only the authors CSL-JSON names."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The date as typed into Zotero, which may be a year, a day or words."
+        },
+        "DOI": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abstractNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publicationTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extra": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Zotero's free-text Extra field, as typed."
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When Zotero says the item's own data last changed."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoteroTag"
+          }
+        },
+        "collections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The name of each collection holding the item, as the library named it when the fetch read it: names and not Zotero's keys, which mean nothing to a reader. A renamed collection is read again the next time the item changes."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoteroNote"
+          },
+          "description": "The item's child notes, oldest first."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoteroAttachment"
+          },
+          "description": "The item's attachments, oldest first, each with the annotations made on it."
+        },
+        "bestAttachment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The key of the attachment Zotero names the item's best, its links.attachment, or the item's own key for a standalone file: for a capture whose artifact kind is attachment, the attachment its bytes are the file of. With that attachment's md5 it is how a pass knows the file held is the one Zotero still has."
+        }
+      },
+      "required": ["version", "itemType"],
+      "additionalProperties": false
+    },
+    "zoteroCreator": {
+      "type": "object",
+      "description": "A creator in either of Zotero's two shapes: a first and last name, or a single name.",
+      "properties": {
+        "creatorType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["creatorType"],
+      "additionalProperties": false
+    },
+    "zoteroTag": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "integer",
+          "enum": [0, 1],
+          "description": "Zotero's tag type: 1 a tag Zotero added automatically, 0 or absent one a person added."
+        }
+      },
+      "required": ["tag"],
+      "additionalProperties": false
+    },
+    "zoteroNote": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "description": "The note's HTML as Zotero holds it: the source's words, from which the projection's markdown is converted."
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["key", "note"],
+      "additionalProperties": false
+    },
+    "zoteroAttachment": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "md5": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "Zotero's MD5 of the stored file. A lookup key and never the identity, which is contentHash: it is the one hash Zotero states before the file is downloaded, so it is how a pass recognises a file mario already holds without fetching it again."
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/zoteroAnnotation"
+          },
+          "description": "The annotations on this attachment, in Zotero's reading order (annotationSortIndex)."
+        }
+      },
+      "required": ["key"],
+      "additionalProperties": false
+    },
+    "zoteroAnnotation": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "annotationType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "highlight, underline, note, image or ink, as Zotero names it."
+        },
+        "annotationText": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The text highlighted or underlined."
+        },
+        "annotationComment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "annotationColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "annotationPageLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["key", "annotationType"],
+      "additionalProperties": false
+    }
+  }
+}

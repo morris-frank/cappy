@@ -1,0 +1,17 @@
+{
+  "total_count": 1,
+  "workflow_runs": [
+    {
+      "id": 39048284401,
+      "name": "Release",
+      "path": ".github/workflows/release.yml",
+      "head_branch": "main",
+      "head_sha": "eedda93b73ee7d4dda5b7cbfa39668b96d2f2d16",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-17T16:10:56Z"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "artifact": {
+    "contentHash": "sha256:63337f6c6693123fbb2e3977892255e781c87a45a75bbcf07589a05b3b622a76",
+    "kind": "recording",
+    "mediaType": "video/mp4"
+  },
+  "association": {
+    "occurredAt": "2026-09-22T13:30:00Z",
+    "occurredAtPrecision": "datetime",
+    "occurredAtSource": "source-provided",
+    "occurrenceKey": "00000000-0000-4000-8000-000000000002",
+    "pairKey": "00000000-0000-4000-8000-000000000001-20260922_133254",
+    "participants": [
+      {
+        "handle": "ben@example.com",
+        "role": "organizer"
+      },
+      {
+        "handle": "attendee@example.com",
+        "role": "attendee"
+      },
+      {
+        "handle": "cy@example.com",
+        "role": "attendee"
+      }
+    ],
+    "seriesKey": "MSpNZWV0aW5n*0*TWVldGluZw",
+    "sourceUrl": "https://teams.example/l/meetup-join/19%3ameeting_MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw%40thread.v2/0?context=%7b%22Tid%22%3a%2200000000-0000-0000-0000-000000000000%22%2c%22Oid%22%3a%2200000000-0000-0000-0000-000000000000%22%7d",
+    "title": "Ada x Ben x Cy "
+  },
+  "capturedAt": "2026-09-23T07:04:13.340788Z",
+  "intakeId": "01a0cd14-8b37-74e2-9d44-4c2585842b69",
+  "runId": "01a0cd14-46f7-7f1e-a489-b12986425824",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "teams",
+    "locator": "example-teams-meeting-recording"
+  }
+}

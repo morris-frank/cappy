@@ -1,0 +1,102 @@
+{
+  "five_hour": {
+    "utilization": 0.0,
+    "resets_at": null,
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "seven_day": {
+    "utilization": 21.0,
+    "resets_at": "2026-10-08T12:00:00.492790+00:00",
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "seven_day_oauth_apps": null,
+  "seven_day_opus": null,
+  "seven_day_sonnet": null,
+  "seven_day_cowork": null,
+  "seven_day_omelette": null,
+  "tangelo": null,
+  "iguana_necktie": null,
+  "omelette_promotional": null,
+  "nimbus_quill": null,
+  "cinder_cove": null,
+  "copper_kite": null,
+  "brass_thimble": null,
+  "harbor_lantern": null,
+  "wattle_ember": null,
+  "amber_ladder": null,
+  "amber_cistern": null,
+  "juniper_tide": null,
+  "cedar_ember": null,
+  "amber_gauge": null,
+  "extra_usage": {
+    "is_enabled": true,
+    "monthly_limit": 1000,
+    "used_credits": 539.0,
+    "utilization": 53.900000000000006,
+    "currency": "EUR",
+    "decimal_places": 2,
+    "disabled_reason": null,
+    "user_disabled": false,
+    "spend_limit_reached": false,
+    "credits_ever_enabled": true,
+    "daily": null,
+    "weekly": null
+  },
+  "limits": [
+    {
+      "kind": "session",
+      "group": "session",
+      "percent": 0,
+      "severity": "normal",
+      "resets_at": null,
+      "scope": null,
+      "is_active": false
+    },
+    {
+      "kind": "weekly_all",
+      "group": "weekly",
+      "percent": 21,
+      "severity": "normal",
+      "resets_at": "2026-10-08T12:00:00.492790+00:00",
+      "scope": null,
+      "is_active": true
+    }
+  ],
+  "spend": {
+    "used": {
+      "amount_minor": 539,
+      "currency": "EUR",
+      "exponent": 2
+    },
+    "limit": {
+      "amount_minor": 1000,
+      "currency": "EUR",
+      "exponent": 2
+    },
+    "percent": 54,
+    "severity": "normal",
+    "enabled": true,
+    "disabled_reason": null,
+    "cap": {
+      "money": {
+        "amount_minor": 1000,
+        "currency": "EUR",
+        "exponent": 2
+      },
+      "credits": null
+    },
+    "balance": null,
+    "auto_reload": null,
+    "disclaimer": "Usage credits cover you when you hit your plan limits. [Learn more](https://support.claude.com/articles/12429409)",
+    "can_purchase_credits": false,
+    "can_toggle": false
+  },
+  "member_dashboard_available": false,
+  "seven_day_breakdown": null
+}

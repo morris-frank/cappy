@@ -1,0 +1,1 @@
+{"id":"internal-review","subject":"Internal review","startDateTime":"2026-10-20T09:00:00Z","joinWebUrl":"https://teams.microsoft.example/l/meetup-join/internal-review","participants":{"organizer":{"upn":"ada@acme.test","identity":{"user":{"displayName":"ada@acme.test"}}},"attendees":[{"upn":"bob@acme.test","identity":{"user":{"displayName":"bob@acme.test"}}}]}}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "harness": "codex",
+  "sessionId": "01a0d8f2-f170-7611-b4be-89f4d54cd500",
+  "capture": {
+    "source": "local-file",
+    "harnessVersion": "0.156.1",
+    "startedAt": "2026-09-25T14:23:15.694Z",
+    "endedAt": "2026-09-25T14:23:48.778Z",
+    "turnCount": 6,
+    "tokens": {
+      "inputTokens": 11975,
+      "outputTokens": 135,
+      "cacheReadTokens": 33280,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 21
+    },
+    "localFile": {
+      "cwd": "/private/tmp/claude-501/-Users-operator-code-acme-org-cappy/1a1f67c3-c38d-48ae-9cc8-6ff64a062c4c/scratchpad",
+      "profileDir": "/Users/operator/.codex",
+      "contentHash": "sha256:38345481db9e01d6bdca4e6b33434d3aaf78853e4d3e207278c88741c625dfb1",
+      "redaction": {
+        "redactor": "hand",
+        "version": "1",
+        "ruleSet": "testdata/agentsession/README.md",
+        "findings": {
+          "home-path": 6,
+          "trimmed": 5
+        }
+      },
+      "client": {
+        "originator": "codex_exec",
+        "source": "exec"
+      }
+    }
+  }
+}

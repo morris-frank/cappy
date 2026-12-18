@@ -1,0 +1,19 @@
+{
+  "artifact": {
+    "contentHash": "sha256:645bdef269a23295386295278b5128a722ce6c6ec2558faa0ec743b7140e0c3a",
+    "kind": "pubmed-record",
+    "mediaType": "application/xml"
+  },
+  "association": {
+    "sourceUrl": "https://doi.org/10.1021/acs.jafc.6c05425",
+    "title": "Ethylene Affects Soil Multifunctionality in Maize Rhizosphere by Driving Sensitive Microbial Communities."
+  },
+  "capturedAt": "2026-10-04T08:16:55.673571Z",
+  "intakeId": "01a105fc-cbbc-7de9-8c25-988835a83538",
+  "runId": "01a105fc-cb79-7b93-8159-c76dce66a825",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "literature",
+    "locator": "literature/doi/10.1021/acs.jafc.6c05425"
+  }
+}

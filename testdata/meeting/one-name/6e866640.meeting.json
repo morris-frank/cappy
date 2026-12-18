@@ -1,0 +1,49 @@
+{
+  "attribution": [],
+  "availability": {
+    "recording": "present",
+    "transcript": "present"
+  },
+  "date": "2026-09-21",
+  "datePrecision": "date",
+  "dateSource": "filename-parsed",
+  "evidence": [],
+  "occurredAt": null,
+  "overrides": [],
+  "participants": [],
+  "parts": [
+    {
+      "canonical": true,
+      "contentHash": "sha256:c4a325e3decfe0c88a425c31c9d1efdbd995fdee64fd200afa2e528820335ca5",
+      "intakeId": "01a0c721-06cd-7159-9f44-2fe3577f65fa",
+      "kind": "transcript",
+      "mediaType": "text/vtt"
+    },
+    {
+      "canonical": true,
+      "contentHash": "sha256:46bceaeac1345d7225534bd70241da5665742f1fb1e0d0eb33c0d23b34a28f59",
+      "intakeId": "01a0cc49-48d7-75c0-b44b-7d17d7498383",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    },
+    {
+      "canonical": false,
+      "contentHash": "sha256:46bceaeac1345d7225534bd70241da5665742f1fb1e0d0eb33c0d23b34a28f59",
+      "intakeId": "01a0c722-9cf6-7aba-b786-5e44a24f6369",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    }
+  ],
+  "schemaVersion": 2,
+  "seriesKey": "series-3",
+  "sourceUrl": "https://teams.example/meeting-4",
+  "sources": [
+    "onedrive",
+    "teams"
+  ],
+  "speakers": [],
+  "status": "ready",
+  "summary": null,
+  "title": "Acme++",
+  "utterances": []
+}

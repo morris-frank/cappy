@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "file": {
+    "id": "F0TRANSCRIPT",
+    "title": "Huddle transcript",
+    "mimetype": "application/vnd.slack-huddle-transcript",
+    "filetype": "huddle_transcript",
+    "mode": "huddle_transcript",
+    "url_private": ""
+  }
+}

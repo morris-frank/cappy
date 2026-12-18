@@ -1,0 +1,35 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 108852682532,
+      "run_id": 36399170466,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-28T08:44:31Z",
+      "completed_at": "2026-09-28T08:44:34Z",
+      "steps": []
+    },
+    {
+      "id": 108852683315,
+      "run_id": 36399170466,
+      "name": "darwin",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-28T08:44:31Z",
+      "completed_at": "2026-09-28T08:44:37Z",
+      "steps": []
+    },
+    {
+      "id": 108852684633,
+      "run_id": 36399170466,
+      "name": "darwin-scope",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-09-28T08:44:32Z",
+      "completed_at": "2026-09-28T08:44:31Z",
+      "steps": []
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "harness": "claude-code",
+  "sessionId": "65fa8c5d-da20-4175-82f0-898cd615a22d",
+  "capture": {
+    "source": "local-file",
+    "harnessVersion": "2.1.276",
+    "startedAt": "2026-09-18T16:21:58.377Z",
+    "endedAt": "2026-09-18T16:21:59.026Z",
+    "turnCount": 2,
+    "tokens": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "localFile": {
+      "cwd": "/Users/operator/code/acme-org/cappy",
+      "git": {
+        "branch": "main"
+      },
+      "profileDir": "/Users/operator/.claude",
+      "contentHash": "sha256:9e966f4436ccdafa5e5946570e80b508aefe8837bc0adcb805b4eb5c95567f8f",
+      "redaction": {
+        "redactor": "hand",
+        "version": "1",
+        "ruleSet": "testdata/agentsession/README.md",
+        "findings": {
+          "home-path": 5
+        }
+      },
+      "client": {
+        "entrypoint": "sdk-cli"
+      }
+    }
+  }
+}

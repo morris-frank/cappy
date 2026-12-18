@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/golang/go/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/golang/go/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/golang/go/releases.atom"/>
+  <title>Release notes from go</title>
+  <updated>2026-09-01T19:52:53Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/23096959/go1.27.1</id>
+    <updated>2026-09-01T19:52:53Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/golang/go/releases/tag/go1.27.1"/>
+    <title>[release-branch.go1.27] go1.27.1</title>
+    <content type="html">&lt;p&gt;Change-Id: I14348d1dc655281274a8731f077ae62725175397&lt;br&gt;
+Reviewed-on: &lt;a href=&quot;https://go-review.googlesource.com/c/go/+/825985&quot; rel=&quot;nofollow&quot;&gt;https://go-review.googlesource.com/c/go/+/825985&lt;/a&gt;&lt;br&gt;
+Reviewed-by: David Chase &lt;a href=&quot;mailto:drchase@google.com&quot;&gt;drchase@google.com&lt;/a&gt;&lt;br&gt;
+Reviewed-by: Michael Pratt &lt;a href=&quot;mailto:mpratt@google.com&quot;&gt;mpratt@google.com&lt;/a&gt;&lt;br&gt;
+TryBot-Bypass: Gopher Robot &lt;a href=&quot;mailto:gobot@golang.org&quot;&gt;gobot@golang.org&lt;/a&gt;&lt;br&gt;
+Auto-Submit: Gopher Robot &lt;a href=&quot;mailto:gobot@golang.org&quot;&gt;gobot@golang.org&lt;/a&gt;&lt;/p&gt;</content>
+    <author>
+      <name>gopherbot</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/8566911?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/23096959/go1.26.8</id>
+    <updated>2026-09-01T19:56:19Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/golang/go/releases/tag/go1.26.8"/>
+    <title>[release-branch.go1.26] go1.26.8</title>
+    <content type="html">&lt;p&gt;Change-Id: Id4a4603dc387badef0164e9463093ccd636b67ac&lt;br&gt;
+Reviewed-on: &lt;a href=&quot;https://go-review.googlesource.com/c/go/+/825885&quot; rel=&quot;nofollow&quot;&gt;https://go-review.googlesource.com/c/go/+/825885&lt;/a&gt;&lt;br&gt;
+Reviewed-by: David Chase &lt;a href=&quot;mailto:drchase@google.com&quot;&gt;drchase@google.com&lt;/a&gt;&lt;br&gt;
+TryBot-Bypass: Gopher Robot &lt;a href=&quot;mailto:gobot@golang.org&quot;&gt;gobot@golang.org&lt;/a&gt;&lt;br&gt;
+Auto-Submit: Gopher Robot &lt;a href=&quot;mailto:gobot@golang.org&quot;&gt;gobot@golang.org&lt;/a&gt;&lt;br&gt;
+Reviewed-by: Michael Pratt &lt;a href=&quot;mailto:mpratt@google.com&quot;&gt;mpratt@google.com&lt;/a&gt;&lt;/p&gt;</content>
+    <author>
+      <name>gopherbot</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/8566911?s=60&amp;v=4"/>
+  </entry>
+</feed>

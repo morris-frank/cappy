@@ -1,0 +1,19 @@
+{{/* Components every page may call, each taking the one value it draws. */}}
+{{define "said"}}{{with .}}<p class="said">{{.}}</p>{{end}}{{end}}
+{{define "badge"}}<span class="badge">{{.}}</span>{{end}}
+{{/* date is a Moment (moment.go), the one way a page prints a day or an
+   instant: never an ISO string, its whole value in the title. */}}
+{{define "date"}}{{if .Machine}}<time class="num" datetime="{{.Machine}}" title="{{.Full}}">{{.Pretty}}</time>{{else}}{{.Pretty}}{{end}}{{end}}
+{{/* claim is a claim's mark, provenance.Claim's word or "asserted", an
+   operator's assertion named as one: its shape and its word, so neither ink
+   nor a screen reader is needed to tell them apart (shared.css). It draws
+   the kind a caller hands it and decides none. Its word is a reader's, the
+   class keeping the kind (ClaimWord, web.go). */}}
+{{define "claim"}}<span class="claim claim-{{.}}"><span class="claim-glyph" aria-hidden="true"></span>{{claimWord (print .)}}</span>{{end}}
+{{/* pending is a state, what has not arrived yet, and never a claim. */}}
+{{define "pending"}}<span class="state-pending">{{.}}</span>{{end}}
+{{/* empty, error and refusal are why a region draws nothing, each its own
+   word: nothing there, a read that failed, or not granted to this reader. */}}
+{{define "empty"}}<p class="row-state row-empty">{{.}}</p>{{end}}
+{{define "error"}}<p class="row-state row-error" role="status"><span class="row-word">Not read</span><span>{{.}}</span></p>{{end}}
+{{define "refusal"}}<p class="row-state row-refusal" role="status"><span class="row-word">Refused</span><span>{{.}}</span></p>{{end}}

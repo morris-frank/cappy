@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/meeting.schema.json",
+  "title": "MeetingDocument",
+  "description": "One meeting, assembled from the captures that belong to it. This JSON is canonical and the vault Markdown is a projection of it with no reader. Every field the document was designed to carry is now present: overrides[] arrived with the operator override store. summary and speakers[] are here because the one-off legacy import produced them; see their own descriptions.\n\nVersion 2 adds four things a v1 document could not say, each of which a reader had to guess at or could not reach at all: what a resolved field rests on (evidence), what mario holds and what it knows about what it does not hold (availability), how the three overlapping name lists agree (attribution), and the verdict those add up to (status). All four are derived from the fields already here plus the captures, and none of them is a new measurement.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 2,
+      "description": "The writer's version, constant per release. A reader meeting a future document says so instead of silently misreading it."
+    },
+    "date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "The occurrence's calendar date in the operator's zone, which is what humans file a meeting under. Null only on a quarantined meeting: a date-less meeting is held back, not rejected, so the gate is a gate and not a crash."
+    },
+    "occurredAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "The resolved instant. Null at date precision, where no instant was ever known and synthesising midnight would invent one. At approximate precision a measured proxy for the start, never a synthesised one."
+    },
+    "dateSource": {
+      "type": "string",
+      "enum": ["source-provided", "filename-parsed", "operator-asserted", ""],
+      "description": "What the date rests on. The enum is the set of resolutions mario performs and no more: container-measured needs a media-container dependency mario does not have. operator-asserted is a date override in force: the day is the operator's, no date evidence, and overrides names the record. A day alone files a meeting no capture dated, at precision date with no instant; a day with a start outranks every capture's, at precision datetime.\n\nEmpty exactly where date is null: a quarantined meeting has no date, so there is nothing for a source or a precision to be about. The empty string and not null, which is the opposite of the rule title and summary follow, and for a reason those do not have — the value on disk is the empty string. This was not in the enum until the index became the first thing to read a document back, and it turned out that every quarantined document mario had ever written was one mario could not read: the empty string failed the document's own enum on the way in, having been written on the way out. Widened rather than coerced (Q35), and widened to what the corpus holds rather than to what a fresh design would have chosen, because the alternative moves the bytes of records nobody has a reason to rewrite."
+    },
+    "datePrecision": {
+      "type": "string",
+      "enum": ["datetime", "approximate", "date", ""],
+      "description": "How much of the date is real. A Teams meeting detail gives the occurrence's own start and earns datetime. approximate is a true day with an instant measured near the start rather than at it: a OneDrive recording's filename stamp, or a Teams artifact's createdDateTime, published after the meeting ended, the earliest of them taken. date is a day with no instant at all. Empty on a quarantined meeting, for the reason dateSource gives."
+    },
+    "title": {
+      "type": ["string", "null"],
+      "description": "The source's own name for the meeting — a Teams subject. Null when the source did not state one; never synthesised from the participants or the transcript."
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["local-file", "teams", "onedrive", "jamie"] },
+      "minItems": 1,
+      "description": "The connectors this meeting was assembled from, deduplicated. Plural because one meeting can arrive through two of them. jamie names `capture pull jamie`, a meeting Jamie recorded."
+    },
+    "participants": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/participant" },
+      "description": "The roster the source asserted, not who spoke. Speaking is in utterances[], and equating the two would drop a silent attendee and invent a present one."
+    },
+    "parts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/part" },
+      "minItems": 1,
+      "description": "One entry per captured artifact this meeting rests on. At most one canonical part per kind."
+    },
+    "sourceUrl": {
+      "type": ["string", "null"],
+      "description": "Where a human goes to see the original — a Teams join URL. Null when the source offers none."
+    },
+    "seriesKey": {
+      "type": ["string", "null"],
+      "description": "The recurring series this occurrence belongs to (Teams meetingId). Carried so a reader can group a series, and never merged on: every occurrence of a weekly standup shares one, so merging would collapse a quarter of meetings into a single document."
+    },
+    "summary": {
+      "type": ["string", "null"],
+      "description": "A summary the source itself carried, never one mario wrote — no path in mario summarises anything. Its only producer was the one-off import of the legacy archive, where 220 legacy meetings arrived with one; it is null everywhere else and nothing makes more of it."
+    },
+    "speakers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Names the source stated as having spoken, not identities and not matched against participants[]. Distinct from the speakers in utterances[]: this is what the source asserted, and where the two disagree the disagreement is the fact. Empty where the source stated none, which is everywhere except the imported legacy meetings that carried a speakers list."
+    },
+    "utterances": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/utterance" },
+      "description": "The transcript the meeting was assembled from, embedded rather than referenced — one meeting per file, one JSON object per file, and never a pointer at a sibling transcript. Empty on a meeting whose recording arrived before its transcript, and on a legacy meeting whose recording is all there ever was — availability.transcript is what tells those two apart, because an empty array on its own does not."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ready", "needs-transcript", "quarantined"],
+      "description": "The verdict on this meeting, and the field the review surface filters on. Derived, never asserted: quarantined where date is null, needs-transcript where availability.transcript is expected, ready otherwise. The index row pairs status with a statusReason; the document carries no such field, because availability *is* the reason and a second prose copy of it would be a second place the same fact lives and can disagree."
+    },
+    "availability": {
+      "$ref": "#/$defs/availability",
+      "description": "What mario holds of this meeting, and what it knows about what it does not hold — per kind, because a transcript and a recording go missing for different reasons. A source that was not consulted is not a source that found nothing, and this is where that distinction lands for a meeting."
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" },
+      "description": "Which capture each resolved field rests on. Assembly takes the best-evidenced date and otherwise the first non-empty value in the group's stable order — 'taking one source's word for it is at least attributable', and this is where the attribution is actually recorded rather than merely claimed. One entry per field a capture supplied; a field no capture supplied has no entry, which is not the same as an entry naming nothing. utterances is the one entry that appears beside an empty value: a captured transcript with no turns still says where the words would have come from, which is why an empty utterances[] beside an evidence entry is a different fact from an empty one without. Ordered by the field enum, so the same meeting assembles to the same bytes."
+    },
+    "attribution": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/attribution" },
+      "description": "One row per distinct name this meeting mentions, saying which of the three name lists asserted it. The lists answer different questions — participants[] is who the source said was there, speakers[] is who the source said spoke, and the speakers in utterances[] are what the transcript labelled its turns — and where they disagree the disagreement is the fact. This is that fact, in one place a reader can filter on. Matched on the exact label and nothing else: no identity resolution, no fuzzy match, no folding of 'Ada Fenwick' into 'A. Fenwick', because a wrong match here would invent an attendee. Sorted by label."
+    },
+    "overrides": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/appliedOverride" },
+      "description": "The operator overrides that shaped this document, sorted by hash. Only the ones that changed the outcome: an override naming captures this assembly did not see, or asserting what the sources had already said, is not listed — naming an override that made no difference would be a claim a reader cannot check against anything here. Empty on a meeting nobody has corrected, which is nearly all of them. An override is an input to assembly and never an edit: a correction re-assembles into a new document, and the view it corrected stays addressable at its own hash."
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance",
+      "description": "How this document came to be: derived, from the bytes its parts[] hash to. Materialised like status, for a reader that is not mario, and re-derived rather than read back. Optional, and the compatibility note is that alone: every document written before it arrived reads unchanged, and so does every v1 one, because nothing is taken from it. Deliberately without tool, version or runId: this document's bytes are its address, so stamping which build or which pass assembled it would make the same meeting a new document on every release and a different one on a workstation than in the bucket — the adoption by identical bytes would stop finding anything. What would bring them back is an address that excludes them."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "date",
+    "occurredAt",
+    "dateSource",
+    "datePrecision",
+    "title",
+    "sources",
+    "participants",
+    "parts",
+    "sourceUrl",
+    "seriesKey",
+    "summary",
+    "speakers",
+    "utterances",
+    "status",
+    "availability",
+    "evidence",
+    "attribution",
+    "overrides"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "availability": {
+      "type": "object",
+      "properties": {
+        "transcript": { "$ref": "#/$defs/held" },
+        "recording": { "$ref": "#/$defs/held" }
+      },
+      "required": ["transcript", "recording"],
+      "additionalProperties": false
+    },
+    "held": {
+      "type": "string",
+      "enum": ["present", "expected"],
+      "description": "present: a canonical part of this kind is held and its bytes are in the store. expected: none is held, and the source it would come from is still live — Teams publishes a recording and its transcript at different moments, so this says 'not known to be absent' and never promises one is coming."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "enum": ["date", "title", "sourceUrl", "seriesKey", "summary", "participants", "speakers", "utterances"],
+          "description": "The document field this entry accounts for. The enum is the set of fields assembly resolves from one capture among several; schemaVersion, sources[] and parts[] are aggregates of the whole group and rest on no single capture, so they are not in it."
+        },
+        "intakeId": {
+          "$ref": "#/$defs/uuidV7",
+          "description": "The capture whose value won. The edge back to the sidecar, the run log and the stored bytes — the same edge parts[] carries, so a reader can join the two."
+        },
+        "sourceKind": {
+          "type": "string",
+          "description": "The connector that capture came through. Carried here rather than looked up, because parts[] records the bytes and not the connector, and sources[] is the deduplicated set for the whole meeting: neither can say which of two sources supplied the title."
+        }
+      },
+      "required": ["field", "intakeId", "sourceKind"],
+      "additionalProperties": false
+    },
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The name as some source wrote it. A label, never an identity — two people share a name and one person changes theirs."
+        },
+        "inRoster": {
+          "type": "boolean",
+          "description": "The source listed this name among the meeting's participants."
+        },
+        "statedAsSpeaker": {
+          "type": "boolean",
+          "description": "The source stated this name as having spoken, in its own speakers list."
+        },
+        "spokeInTranscript": {
+          "type": "boolean",
+          "description": "The transcript attributed at least one turn to this label. False beside a true inRoster is the ordinary case of a silent attendee, not a defect; true beside a false inRoster is the source's roster being incomplete, which is worth being able to find."
+        }
+      },
+      "required": ["label", "inRoster", "statedAsSpeaker", "spokeInTranscript"],
+      "additionalProperties": false
+    },
+    "appliedOverride": {
+      "type": "object",
+      "description": "One operator override as the meeting document carries it: enough for a reader to see that a human shaped this document and why, and to go and read the record itself.",
+      "properties": {
+        "overrideHash": {
+          "$ref": "#/$defs/contentHash",
+          "description": "The override record's own content hash, which is its identity and its address under meetings/overrides/. A reader wanting the anchors, the run that authored it, or the record it superseded goes there; carrying them here would be the same facts in a second place."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["link", "separate", "prefer", "date"],
+          "description": "What the operator asserted: link joins two captures no source joined, separate denies a source-asserted grouping, prefer chooses which capture is canonical within its kind, date files a meeting no capture dated. exclude never appears: an excluded capture is in no document, and withdraw shapes nothing."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the operator asserted it, where they said. Optional: the reason a person records a correction is that they wanted it, and the record names who and when. Absent rather than empty when none was given; carried here rather than referenced so a reader of this document sees it without the record."
+        }
+      },
+      "required": ["overrideHash", "kind"],
+      "additionalProperties": false
+    },
+    "participant": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "The name the source gave. A label, never an identity: two people share a name and one person changes theirs."
+        },
+        "handle": {
+          "type": "string",
+          "description": "The source's addressable form — a user principal name. Absent where the source gave only a name."
+        },
+        "role": {
+          "type": "string",
+          "description": "What the source said this person was to the meeting, e.g. organizer or attendee."
+        }
+      },
+      "required": ["displayName"],
+      "additionalProperties": false
+    },
+    "part": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["transcript", "recording"],
+          "description": "What this capture is."
+        },
+        "canonical": {
+          "type": "boolean",
+          "description": "Whether this is the part its kind is read from. Where an occurrence has both, the transcript is the material and the recording is retained but not transcribed: Teams has already done that work, and paying a second provider to redo it produces a second, differently-wrong transcript of one meeting."
+        },
+        "intakeId": {
+          "$ref": "#/$defs/uuidV7",
+          "description": "The capture — the act — this part came from. The edge back to the sidecar, the run log, and the stored bytes."
+        },
+        "contentHash": {
+          "$ref": "#/$defs/contentHash",
+          "description": "The bytes' identity. Two parts with one hash are one object."
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "The IANA type of the captured bytes, as the source declared it."
+        }
+      },
+      "required": ["kind", "canonical", "intakeId", "contentHash", "mediaType"],
+      "additionalProperties": false
+    },
+    "utterance": {
+      "type": "object",
+      "properties": {
+        "speaker": {
+          "type": "string",
+          "description": "The name the transcript attributed this to. A source-supplied label, not an identity, and not matched against participants[]."
+        },
+        "text": { "type": "string" },
+        "startMs": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Milliseconds from the start of the recording. Milliseconds rather than a formatted duration because a projection can format an integer and cannot reliably parse a format. Null where the transcript carried no timing at all — 225 of the imported legacy transcripts do not — because writing 0 would assert a measurement nobody made, once per turn."
+        },
+        "endMs": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "required": ["speaker", "text", "startMs", "endMs"],
+      "additionalProperties": false
+    },
+    "uuidV7": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Self-describing, so a stored hash stays readable if mario ever adds a second algorithm."
+    },
+    "provenance": {
+      "type": "object",
+      "description": "internal/platform/provenance's block: the kind of claim an artifact makes and what it rests on. A field nobody knew is absent, never empty.",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "enum": ["measured", "derived", "inferred"],
+          "description": "measured is what a source said; derived is computed from inputs, by a rule or a model asked only to reshape them; inferred is a model's reading beyond its inputs."
+        },
+        "tool": { "type": "string", "description": "The binary that produced it." },
+        "version": { "type": "string", "description": "That binary's module version, or its commit on a checkout build." },
+        "runId": { "type": "string", "description": "The run that produced it, where one was recorded." },
+        "model": { "type": "string", "description": "The model that wrote it, where one did." },
+        "promptVersion": { "type": "string", "description": "The hash of the instruction that model was given." },
+        "inputs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/contentHash" },
+          "description": "The content hashes of the bytes it was produced from."
+        },
+        "declined": { "type": "string", "description": "Why the model pass that would have produced it did not." }
+      },
+      "required": ["claim"],
+      "additionalProperties": false
+    }
+  }
+}

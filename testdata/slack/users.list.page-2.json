@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "members": [
+    {
+      "id": "U0OTTO",
+      "team_id": "T0ACME",
+      "name": "otto",
+      "deleted": false,
+      "real_name": "Otto Example",
+      "profile": {
+        "real_name": "Otto Example",
+        "display_name": "",
+        "real_name_normalized": "Otto Example",
+        "display_name_normalized": "",
+        "team": "T0ACME"
+      },
+      "is_admin": false,
+      "is_bot": false,
+      "updated": 1502138686,
+      "is_app_user": false
+    },
+    {
+      "id": "USLACKBOT",
+      "team_id": "T0ACME",
+      "name": "slackbot",
+      "deleted": false,
+      "real_name": "Slackbot",
+      "profile": {"real_name": "Slackbot", "display_name": "Slackbot", "team": "T0ACME"},
+      "is_bot": false,
+      "updated": 0,
+      "is_app_user": false
+    }
+  ],
+  "cache_ts": 1498777272,
+  "response_metadata": {"next_cursor": ""}
+}

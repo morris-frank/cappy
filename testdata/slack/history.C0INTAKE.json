@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0TILLY",
+      "text": "Delivery arrived. 24 bags, labelled by the customer as A1..A12 and B1..B12.",
+      "ts": "1756728000.000100",
+      "thread_ts": "1756728000.000100",
+      "reply_count": 2,
+      "reply_users_count": 2,
+      "latest_reply": "1756728200.000300",
+      "team": "T0ACME",
+      "user_profile": {"display_name": "tilly", "real_name": "Tilly"},
+      "blocks": [{"type": "rich_text", "block_id": "aBc12"}],
+      "reactions": [{"name": "eyes", "count": 1, "users": ["U0OTTO"]}]
+    },
+    {
+      "type": "message",
+      "subtype": "channel_join",
+      "user": "U0NEWJOINER",
+      "text": "<@U0NEWJOINER> has joined the channel",
+      "ts": "1756728050.000100"
+    },
+    {
+      "type": "message",
+      "user": "U0NILS",
+      "text": "Coordinates for the two sites are in the mail I forwarded, 51.9244 N / 4.4777 E and 52.0907 N / 5.1214 E.",
+      "ts": "1756728300.000400",
+      "team": "T0ACME",
+      "user_profile": {"display_name": "nils"}
+    }
+  ],
+  "has_more": true,
+  "response_metadata": {"next_cursor": "bmV4dF90czoxNzU2NzI4MzAw"}
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/morris-frank/cappy/schemas/agent-session-turn.schema.json",
+  "title": "AgentSessionTurn",
+  "description": "One normalised turn of an agent session: one line of a turns JSONL file, whichever harness wrote the session. A turn is one message, not one record: Claude Code splits one API message into a record per content block, each repeating the message's usage, so its records are joined on message.id and the usage counted once; Codex writes a model response as separate reasoning, message and tool-call items, joined as the items before the token_count that follows them. Reasoning is not carried — every record read holds it empty (Claude Code's thinking) or encrypted (Codex's reasoning) — and neither is anything a harness records about itself rather than the conversation (hooks, queue operations, titles, rate limits).",
+  "type": "object",
+  "properties": {
+    "capture": {
+      "type": "string",
+      "enum": ["local-file"],
+      "description": "Which capture the turn was read from, agent-session-sidecar.schema.json's source: local-file, the session file whose bytes were parsed."
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "Whether text is shorter than what the source held: a tool result cut at the reader's limit. Stated on every turn, because a turn nobody said was whole is not one that was."
+    },
+    "messageUuid": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Claude Code's uuid for the record a turn was joined from — the last one, for a message split across several. Absent for Codex."
+    },
+    "role": {
+      "type": "string",
+      "enum": ["user", "assistant", "tool", "developer"],
+      "description": "Who the turn is from. tool is a tool call's result, which Claude Code records as a user record holding a tool_result and Codex as a function_call_output or custom_tool_call_output. developer is Codex's own instruction message, a role it writes and Claude Code does not; it is kept apart from user because nobody typed it."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The timestamp of the first record the turn was joined from, as the harness wrote it."
+    },
+    "text": {
+      "type": "string",
+      "description": "The turn's words: a message's text, or a tool result's output with its text parts concatenated. Absent where the turn carries none — an assistant message that only calls a tool."
+    },
+    "toolName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "On a tool turn, the name of the tool whose result it is, joined from the call by toolCallId, since neither harness repeats the name on the result."
+    },
+    "toolCallId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "On a tool turn, the harness's own id for the call it answers (Claude Code's tool_use_id, Codex's call_id), so a result is paired with its call by an id both records carry rather than by order."
+    },
+    "toolCalls": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/toolCall" },
+      "description": "On an assistant turn, the tools it called, in order. A list because one message calls several: the corpus holds Claude Code messages with text and a tool_use together, and Codex responses with five function calls."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "On an assistant turn, the model as the harness recorded it: Claude Code's message.model, Codex's turn_context.model for the turn. Verbatim, so Claude Code's \"<synthetic>\" — a message the harness wrote itself, such as a spend-limit refusal — stays distinguishable from a model's reply."
+    },
+    "usage": {
+      "$ref": "#/$defs/usage",
+      "description": "On an assistant turn, what its one model call spent, counted once however many records repeated it."
+    }
+  },
+  "required": ["capture", "role", "timestamp", "truncated"],
+  "additionalProperties": false,
+  "$defs": {
+    "toolCall": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The harness's id for the call, which the result's toolCallId repeats."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The tool called, as the harness named it, e.g. \"Bash\" or \"exec_command\"."
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "^[^\\n]*$",
+          "maxLength": 120,
+          "description": "One line saying what the call asked for: the first line of its primary argument (a command, a path, a pattern), cut to 120 characters with a trailing ellipsis where it was longer. Never the whole input, which may be a file's worth of text."
+        }
+      },
+      "required": ["id", "name", "summary"],
+      "additionalProperties": false
+    },
+    "usage": {
+      "type": "object",
+      "description": "Tokens one model call spent, in four disjoint input and output buckets plus reasoning, which is part of output. The harnesses count differently and this is the common shape: Claude Code's input_tokens already excludes its cache buckets, while Codex's input_tokens includes cached_input_tokens, so a Codex reading's inputTokens is input_tokens minus cached_input_tokens minus cache_write_input_tokens. Whether Codex counts cache writes inside input_tokens is unmeasured — every record read carries 0.",
+      "properties": {
+        "inputTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Input neither read from nor written to a cache."
+        },
+        "outputTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Output, reasoning included."
+        },
+        "cacheReadTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Input read from a cache: Claude Code's cache_read_input_tokens, Codex's cached_input_tokens. A field of its own because it is priced and paced differently, and summing it into input is how a burn reading comes out ten times too high."
+        },
+        "cacheWriteTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Input written to a cache: Claude Code's cache_creation_input_tokens, Codex's cache_write_input_tokens."
+        },
+        "reasoningTokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The part of outputTokens spent reasoning: Claude Code's output_tokens_details.thinking_tokens, Codex's reasoning_output_tokens. Absent where the harness did not say."
+        }
+      },
+      "required": ["inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens"],
+      "additionalProperties": false
+    }
+  }
+}

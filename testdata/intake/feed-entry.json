@@ -1,0 +1,22 @@
+{
+  "artifact": {
+    "contentHash": "sha256:61bc0d8101388f9383635175f63ba66653bd1e003b9718969cc545f111e13d9f",
+    "kind": "entry",
+    "mediaType": "application/json"
+  },
+  "association": {
+    "occurredAt": "2026-10-02T15:04:05Z",
+    "occurredAtPrecision": "datetime",
+    "occurredAtSource": "source-provided",
+    "sourceUrl": "https://www.seedworld.com/europe/2026/10/02/organic-breeding-rules-variety-choice/",
+    "title": "Euroseeds Urges Focus on Variety Performance in Organic Breeding Rules"
+  },
+  "capturedAt": "2026-10-04T08:05:01.300818Z",
+  "intakeId": "01a105f1-e4f5-783a-98d4-df5aafcacdda",
+  "runId": "01a105f1-bf0a-74eb-96b1-7112e16b1741",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "feed",
+    "locator": "feeds/seedworld/https://www.seedworld.com/?p=127708"
+  }
+}

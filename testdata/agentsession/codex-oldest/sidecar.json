@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "harness": "codex",
+  "sessionId": "019ee08b-f861-7d11-82a3-585189dd594f",
+  "capture": {
+    "source": "local-file",
+    "harnessVersion": "0.142.0-alpha.1",
+    "startedAt": "2026-06-19T15:42:14.672Z",
+    "endedAt": "2026-06-19T15:54:34.977Z",
+    "turnCount": 4,
+    "tokens": {
+      "inputTokens": 16133,
+      "outputTokens": 308,
+      "cacheReadTokens": 9600,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 54
+    },
+    "localFile": {
+      "cwd": "/Users/operator/code/example-owner/.config",
+      "git": {
+        "branch": "main",
+        "commit": "ad88a34f04e122461de575f72e2240ce0f0a45ca",
+        "origin": "git@github.com:example-owner/.config.git"
+      },
+      "profileDir": "/Users/operator/.codex",
+      "contentHash": "sha256:df631f11fffb1911f8217943940cb5f6a077e3f2d849d4b9de1dbe5008c91527",
+      "redaction": {
+        "redactor": "hand",
+        "version": "1",
+        "ruleSet": "testdata/agentsession/README.md",
+        "findings": {
+          "home-path": 4,
+          "personal-owner": 5,
+          "trimmed": 6
+        }
+      },
+      "client": {
+        "originator": "Codex Desktop",
+        "source": "vscode"
+      }
+    }
+  }
+}

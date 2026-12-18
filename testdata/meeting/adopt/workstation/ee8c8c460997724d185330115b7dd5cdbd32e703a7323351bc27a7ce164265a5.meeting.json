@@ -1,0 +1,68 @@
+{
+  "attribution": [],
+  "availability": {
+    "recording": "present",
+    "transcript": "expected"
+  },
+  "date": "2026-09-09",
+  "datePrecision": "date",
+  "dateSource": "filename-parsed",
+  "evidence": [
+    {
+      "field": "date",
+      "intakeId": "01a08da9-856b-7354-b78f-14b0bd6c432e",
+      "sourceKind": "onedrive"
+    },
+    {
+      "field": "title",
+      "intakeId": "01a08da8-3121-7c23-ab2a-b6dca2e4c7a1",
+      "sourceKind": "teams"
+    },
+    {
+      "field": "sourceUrl",
+      "intakeId": "01a08da8-3121-7c23-ab2a-b6dca2e4c7a1",
+      "sourceKind": "teams"
+    },
+    {
+      "field": "participants",
+      "intakeId": "01a08da8-3121-7c23-ab2a-b6dca2e4c7a1",
+      "sourceKind": "teams"
+    }
+  ],
+  "occurredAt": null,
+  "overrides": [],
+  "participants": [
+    {
+      "displayName": "",
+      "handle": "organizer@example.com",
+      "role": "organizer"
+    }
+  ],
+  "parts": [
+    {
+      "canonical": true,
+      "contentHash": "sha256:c26d3f55a06f3356809dc0091bfecacebba0723e7db9ec5a8246e0f0bc85aaec",
+      "intakeId": "01a08da8-3121-7c23-ab2a-b6dca2e4c7a1",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    },
+    {
+      "canonical": false,
+      "contentHash": "sha256:c26d3f55a06f3356809dc0091bfecacebba0723e7db9ec5a8246e0f0bc85aaec",
+      "intakeId": "01a08da9-856b-7354-b78f-14b0bd6c432e",
+      "kind": "recording",
+      "mediaType": "video/mp4"
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceUrl": "https://teams.example/l/meetup-join/19%3ameeting_MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw%40thread.v2/0?context=%7b%22Tid%22%3a%2200000000-0000-0000-0000-000000000000%22%2c%22Oid%22%3a%2200000000-0000-0000-0000-000000000000%22%7d",
+  "sources": [
+    "onedrive",
+    "teams"
+  ],
+  "speakers": [],
+  "status": "needs-transcript",
+  "summary": null,
+  "title": "Newsletter Sync",
+  "utterances": []
+}

@@ -1,0 +1,18 @@
+{
+  "artifact": {
+    "contentHash": "sha256:f92b757a4bc9c9c27a460ce2a8ead38df26c19495ea5ce968f2a765b03f81214",
+    "kind": "page",
+    "mediaType": "text/html"
+  },
+  "association": {
+    "sourceUrl": "https://go.dev/blog/errors-are-values"
+  },
+  "capturedAt": "2026-09-25T04:17:48.459428Z",
+  "intakeId": "01a0d6c8-a3ab-7908-aacb-2e35e07fee40",
+  "runId": "01a0d6c8-a21a-775d-9867-bdcbfb43dec9",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "link",
+    "locator": "http://go.dev/blog/errors-are-values"
+  }
+}

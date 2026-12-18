@@ -1,0 +1,20 @@
+{
+  "error": {
+    "code": 400,
+    "message": "This endpoint's maximum context length is 131072 tokens.",
+    "metadata": {
+      "file_annotations": [
+        {
+          "type": "file",
+          "file": {
+            "hash": "9a8b7c",
+            "name": "book.pdf",
+            "content": [
+              {"type": "text", "text": "<file name=\"book.pdf\">\n# A long book\n\nChapter one.\n</file>"}
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

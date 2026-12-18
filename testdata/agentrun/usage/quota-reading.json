@@ -1,0 +1,10 @@
+{
+  "account": "mara@acme.example",
+  "readAt": "2026-10-03T16:00:00Z",
+  "source": "desk",
+  "windows": [
+    {"name": "five_hour", "kind": "session", "utilization": 0.04, "resetsAt": "2026-10-03T18:30:00.480452Z"},
+    {"name": "seven_day", "kind": "weekly", "utilization": 0.14, "resetsAt": "2026-10-09T11:00:00.480473Z"},
+    {"name": "seven_day_fable", "kind": "weekly", "model": "Fable", "utilization": 0, "resetsAt": "2026-10-09T11:00:00Z"}
+  ]
+}

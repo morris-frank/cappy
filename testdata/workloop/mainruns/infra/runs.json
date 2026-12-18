@@ -1,0 +1,29 @@
+{
+  "total_count": 2,
+  "workflow_runs": [
+    {
+      "id": 36399170396,
+      "name": "Release",
+      "path": ".github/workflows/release.yml",
+      "head_branch": "main",
+      "head_sha": "eab11656fa00c7caaf2cc53c4844c1eae1b5a538",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-09-28T08:44:30Z"
+    },
+    {
+      "id": 36399170466,
+      "name": "CI",
+      "path": ".github/workflows/ci.yml",
+      "head_branch": "main",
+      "head_sha": "eab11656fa00c7caaf2cc53c4844c1eae1b5a538",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-09-28T08:44:30Z"
+    }
+  ]
+}

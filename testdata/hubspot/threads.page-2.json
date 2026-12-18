@@ -1,0 +1,15 @@
+{
+  "total": 1,
+  "results": [
+    {
+      "id": "176347010",
+      "createdAt": "2026-06-15T06:00:00.000Z",
+      "status": "OPEN",
+      "originalChannelId": "1000",
+      "latestMessageTimestamp": "2026-06-15T06:31:44.000Z",
+      "spam": false,
+      "inboxId": "481939",
+      "archived": false
+    }
+  ]
+}

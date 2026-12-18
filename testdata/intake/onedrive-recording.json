@@ -1,0 +1,23 @@
+{
+  "artifact": {
+    "contentHash": "sha256:3c87b9dd1d6906463e2b0756f68f2541ca31bc3f0757b2ba293d8aaeaaafb961",
+    "kind": "recording",
+    "mediaType": "video/mp4",
+    "quickXorHash": "OIlJ82bZ6RHxc9Jm3jELvysT8Ko="
+  },
+  "association": {
+    "occurredAt": "2026-08-31T09:03:18Z",
+    "occurredAtPrecision": "date",
+    "occurredAtSource": "filename-parsed",
+    "sourceUrl": "https://tenant-my.sharepoint.example/personal/organizer/Documents/Aufnahmen/Weekly%20sync-20260831_090318UTC-Meeting%20Recording.mp4",
+    "title": "Weekly sync"
+  },
+  "capturedAt": "2026-09-04T03:20:12.104520871Z",
+  "intakeId": "01a06a7b-33d1-7244-b535-806a9a8f0bc1",
+  "runId": "01a06a6e-58d6-774a-9ff5-76b9cee74839",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "onedrive",
+    "locator": "01S7LZVME4GC7L3PKRGNFIB2J3P7E543UA"
+  }
+}

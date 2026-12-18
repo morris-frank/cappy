@@ -1,0 +1,30 @@
+{
+  "finishedAt": "2026-10-04T21:13:41.136452+02:00",
+  "gitRefs": [
+    {
+      "branch": "main",
+      "commit": "18894a6ced4d023d8eacc164667fa93ab7d60b01",
+      "repoPath": "/code/acme-org/cappy"
+    }
+  ],
+  "id": "01a10856-1310-7c16-883c-6f06c1e72b2a",
+  "invocation": {
+    "summary": "mario agent claude work-orchestrator@mara [weekly 42%, session 40%, weekly/Fable 0%]"
+  },
+  "launch": {
+    "about": "work-orchestrator",
+    "agent": "claude",
+    "credential": "mara",
+    "quota": "weekly 42%, session 40%, weekly/Fable 0%"
+  },
+  "outputs": [],
+  "schemaVersion": 1,
+  "session": {
+    "harness": "claude-code",
+    "sessionId": "01a10850-3873-7a3c-b561-2b4bc324240a"
+  },
+  "startedAt": "2026-10-04T21:07:17.491363+02:00",
+  "status": "completed",
+  "tool": "mario agent",
+  "trigger": "supervisor"
+}

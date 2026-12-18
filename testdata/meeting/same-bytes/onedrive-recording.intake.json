@@ -1,0 +1,22 @@
+{
+  "artifact": {
+    "contentHash": "sha256:63337f6c6693123fbb2e3977892255e781c87a45a75bbcf07589a05b3b622a76",
+    "kind": "recording",
+    "mediaType": "video/mp4"
+  },
+  "association": {
+    "occurredAt": "2026-09-22T09:31:42+02:00",
+    "occurredAtPrecision": "date",
+    "occurredAtSource": "filename-parsed",
+    "sourceUrl": "https://tenant-my.sharepoint.example/personal/ben_example_com/Documents/Recordings/Ada%20x%20Ben%20x%20Cy-20260922_093142-Meeting%20Recording.mp4",
+    "title": "Ada x Ben x Cy"
+  },
+  "capturedAt": "2026-09-22T15:50:21.957785Z",
+  "intakeId": "01a0c9d4-1c71-70c6-9fa4-a5f3d8fbcf8f",
+  "runId": "01a0c9cf-9df6-73aa-94f1-052f544bfac5",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "onedrive",
+    "locator": "01EXAMPLEDRIVETWIN0000000000000000"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "value": [
+    {
+      "id": "transcript-standup-0805",
+      "meetingId": "meeting-weekly-standup-series",
+      "callId": "call-standup-0805",
+      "contentCorrelationId": "pair-standup-0805",
+      "createdDateTime": "2026-08-05T08:19:02.11Z",
+      "endDateTime": "2026-08-05T08:18:40Z",
+      "transcriptContentUrl": "GRAPH/users/user-fraser/onlineMeetings/meeting-weekly-standup-series/transcripts/transcript-standup-0805/content",
+      "meetingOrganizerId": "user-fraser"
+    },
+    {
+      "id": "transcript-standup-0812",
+      "meetingId": "meeting-weekly-standup-series",
+      "callId": "call-standup-0812",
+      "contentCorrelationId": "pair-standup-0812",
+      "createdDateTime": "2026-08-12T08:20:44.02Z",
+      "endDateTime": "2026-08-12T08:20:10Z",
+      "transcriptContentUrl": "GRAPH/users/user-fraser/onlineMeetings/meeting-weekly-standup-series/transcripts/transcript-standup-0812/content",
+      "meetingOrganizerId": "user-fraser"
+    }
+  ]
+}

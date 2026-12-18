@@ -1,0 +1,65 @@
+name: Darwin
+
+# The things the Linux runner structurally cannot check.
+#
+# The desk's adapters — the hotkey, the recorder, the menu bar, the host load —
+# are `//go:build darwin && cgo`, so ci.yml's check compiles the fallbacks and
+# never the adapters. Without this workflow the first machine to type-check
+# them would be the release runner, at tag time, when the fix cannot be a pull
+# request. It is a compile and the launchpad context's own tests rather than
+# `mise run check`: everything else is
+# platform-independent and already proven by ci.yml, and running the whole gate
+# twice would double the wall clock to re-prove it.
+#
+# macOS minutes bill at ten times the Linux rate and were most of this
+# repository's Actions spend, so it starts only when a change can alter the
+# darwin build: every package holding a darwin-only file, plus what changes how
+# that build resolves. Pushes to main run under the same filter, so a release
+# tag follows a darwin build of whatever last touched these paths.
+on:
+  pull_request:
+    paths:
+      - '**/*_darwin*.go'
+      - 'internal/launchpad/**'
+      - 'internal/transform/dictate/adapter/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'mise.toml'
+      - '.github/workflows/darwin.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*_darwin*.go'
+      - 'internal/launchpad/**'
+      - 'internal/transform/dictate/adapter/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'mise.toml'
+      - '.github/workflows/darwin.yml'
+
+# Read-only by default; individual steps receive no write authority.
+permissions:
+  contents: read
+
+# A new push to a pull request supersedes the run on its previous head. Pushes
+# to main are never cancelled, so every merged commit keeps its own result.
+concurrency:
+  group: darwin-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  darwin:
+    runs-on: blacksmith-6vcpu-macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install locked toolchain
+        uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          cache: true
+      - name: Download Go modules without changing dependency intent
+        run: go mod download
+      - name: Compile the darwin-only adapters
+        run: go build ./... && go vet ./internal/launchpad/...
+      - name: Test the packages that have a darwin adapter
+        run: go test ./internal/launchpad/...

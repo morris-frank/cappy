@@ -1,0 +1,12 @@
+{
+  "results": [
+    {
+      "id": "5810277640",
+      "type": "THREAD_STATUS_CHANGE",
+      "conversationsThreadId": "176347010",
+      "createdAt": "2026-06-15T06:31:44.000Z",
+      "newStatus": "CLOSED",
+      "archived": false
+    }
+  ]
+}

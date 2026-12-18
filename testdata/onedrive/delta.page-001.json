@@ -1,0 +1,84 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)",
+  "@odata.nextLink": "GRAPH/drives/b!fixture-drive/root/delta?token=fixture-page-2",
+  "value": [
+    {
+      "@odata.type": "#microsoft.graph.driveItem",
+      "createdDateTime": "2026-06-01T08:33:26Z",
+      "eTag": "\"{9D21DCB6-7F49-4122-835F-2FCD7E647BE6},11\"",
+      "id": "01S7LZVMFW3QQZ2SL7EJAYGXZPZV7GI67G",
+      "lastModifiedDateTime": "2026-06-01T09:07:49Z",
+      "name": "catch up-20260601_103324-Meeting Recording.mp4",
+      "cTag": "\"c:{9D21DCB6-7F49-4122-835F-2FCD7E647BE6},2\"",
+      "file": {
+        "fileExtension": ".mp4",
+        "hashes": {
+          "quickXorHash": "fsjvTYG0fLgi655zNfjHox3+Xac="
+        },
+        "mimeType": "video/mp4"
+      },
+      "fileSystemInfo": {
+        "createdDateTime": "2026-06-01T08:33:26Z",
+        "lastModifiedDateTime": "2026-06-01T09:07:49Z"
+      },
+      "size": 237153436,
+      "video": {
+        "audioBitsPerSample": 16,
+        "audioChannels": 1,
+        "audioSamplesPerSecond": 16000,
+        "bitRate": 907231,
+        "duration": 1950080,
+        "fourCC": "H264",
+        "frameRate": 15.998999999999999,
+        "height": 1080,
+        "width": 1920
+      },
+      "parentReference": {
+        "driveType": "business",
+        "driveId": "b!fixture-drive",
+        "id": "folder-recordings",
+        "path": "/drives/b!fixture-drive/root:/Aufnahmen"
+      },
+      "webUrl": "https://tenant-my.sharepoint.example/personal/organizer/Documents/Aufnahmen/catch%20up-20260601_103324-Meeting%20Recording.mp4"
+    },
+    {
+      "@odata.type": "#microsoft.graph.driveItem",
+      "createdDateTime": "2026-06-01T09:04:12Z",
+      "eTag": "\"{380444BF-2A87-435A-B505-19CF6BDE2FE1},10\"",
+      "id": "01S7LZVMF7IQCDRBZKLJB3KBIZZ5V54L7B",
+      "lastModifiedDateTime": "2026-06-01T10:25:09Z",
+      "name": "Eng Tech Sync-20260601_110411-Meeting Recording.mp4",
+      "cTag": "\"c:{380444BF-2A87-435A-B505-19CF6BDE2FE1},2\"",
+      "file": {
+        "fileExtension": ".mp4",
+        "hashes": {
+          "quickXorHash": "bCS1wdETFBm3sO7smrO9TeMyVIQ="
+        },
+        "mimeType": "video/mp4"
+      },
+      "fileSystemInfo": {
+        "createdDateTime": "2026-06-01T09:04:12Z",
+        "lastModifiedDateTime": "2026-06-01T10:25:09Z"
+      },
+      "size": 425895764,
+      "video": {
+        "audioBitsPerSample": 16,
+        "audioChannels": 1,
+        "audioSamplesPerSecond": 16000,
+        "bitRate": 665989,
+        "duration": 4631808,
+        "fourCC": "H264",
+        "frameRate": 16.0,
+        "height": 1080,
+        "width": 1920
+      },
+      "parentReference": {
+        "driveType": "business",
+        "driveId": "b!fixture-drive",
+        "id": "folder-recordings",
+        "path": "/drives/b!fixture-drive/root:/Aufnahmen"
+      },
+      "webUrl": "https://tenant-my.sharepoint.example/personal/organizer/Documents/Aufnahmen/Eng%20Tech%20Sync-20260601_110411-Meeting%20Recording.mp4"
+    }
+  ]
+}

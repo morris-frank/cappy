@@ -1,0 +1,6 @@
+{
+  "id": "user-fraser",
+  "userPrincipalName": "fraser@acme.test",
+  "mail": "fraser@acme.test",
+  "proxyAddresses": ["SMTP:fraser@acme.test", "smtp:m.fraser@acme.test", "SIP:fraser@acme.test", 7]
+}

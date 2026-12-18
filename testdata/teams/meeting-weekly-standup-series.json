@@ -1,0 +1,14 @@
+{
+  "id": "meeting-weekly-standup-series",
+  "subject": "Weekly standup",
+  "startDateTime": "2026-08-05T08:00:00Z",
+  "endDateTime": "2026-08-05T08:18:00Z",
+  "joinWebUrl": "https://teams.microsoft.example/l/meetup-join/meeting-weekly-standup-series",
+  "participants": {
+    "organizer": {
+      "upn": "fraser@acme.test",
+      "identity": { "user": { "id": "user-fraser", "displayName": "Mara Fraser" } }
+    },
+    "attendees": []
+  }
+}

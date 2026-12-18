@@ -1,0 +1,38 @@
+[
+    {
+        "key": "5KZ7SVJW",
+        "version": 1866,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/collections/5KZ7SVJW",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/collections/5KZ7SVJW",
+                "type": "text/html"
+            }
+        },
+        "meta": {
+            "numCollections": 0,
+            "numItems": 1
+        },
+        "data": {
+            "key": "5KZ7SVJW",
+            "version": 1866,
+            "name": "L6 water holding capacity",
+            "parentCollection": false,
+            "relations": {}
+        }
+    }
+]

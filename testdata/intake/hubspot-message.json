@@ -1,0 +1,34 @@
+{
+  "artifact": {
+    "contentHash": "sha256:8bf34b36ef54760cd36520a88a9574a5b682d29312389187ff68da2d7466896f",
+    "kind": "message",
+    "mediaType": "application/json"
+  },
+  "association": {
+    "occurredAt": "2026-06-20T07:15:02.75Z",
+    "occurredAtPrecision": "datetime",
+    "occurredAtSource": "source-provided",
+    "participants": [
+      {
+        "displayName": "Jonas Weber",
+        "handle": "j.weber@example-genossenschaft.de",
+        "role": "sender"
+      },
+      {
+        "displayName": "Acme Support",
+        "handle": "support@acme.example",
+        "role": "recipient"
+      }
+    ],
+    "seriesKey": "176347009",
+    "title": "Bewirtschaftungshistorie"
+  },
+  "capturedAt": "2026-08-26T09:43:52.273851206Z",
+  "intakeId": "01a03d74-60e1-7a29-972b-65dd3c9da76c",
+  "runId": "01a03d74-60d1-7e23-ae62-6925b6628617",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "hubspot",
+    "locator": "conversations/threads/176347009/messages/5810277630"
+  }
+}

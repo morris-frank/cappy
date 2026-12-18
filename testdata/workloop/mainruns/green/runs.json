@@ -1,0 +1,29 @@
+{
+  "total_count": 2,
+  "workflow_runs": [
+    {
+      "id": 39045825641,
+      "name": "Release",
+      "path": ".github/workflows/release.yml",
+      "head_branch": "main",
+      "head_sha": "3a650f7dfd96d68d36933ed3b10bea2434a6fce9",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-17T15:36:58Z"
+    },
+    {
+      "id": 39045825756,
+      "name": "Darwin",
+      "path": ".github/workflows/darwin.yml",
+      "head_branch": "main",
+      "head_sha": "3a650f7dfd96d68d36933ed3b10bea2434a6fce9",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-10-17T15:36:58Z"
+    }
+  ]
+}

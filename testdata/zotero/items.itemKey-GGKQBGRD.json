@@ -1,0 +1,123 @@
+[
+    {
+        "key": "GGKQBGRD",
+        "version": 1867,
+        "library": {
+            "type": "group",
+            "id": 6463098,
+            "name": "Acme",
+            "links": {
+                "alternate": {
+                    "href": "https://www.zotero.org/groups/6463098",
+                    "type": "text/html"
+                }
+            }
+        },
+        "links": {
+            "self": {
+                "href": "https://api.zotero.org/groups/6463098/items/GGKQBGRD",
+                "type": "application/json"
+            },
+            "alternate": {
+                "href": "https://www.zotero.org/groups/6463098/items/GGKQBGRD",
+                "type": "text/html"
+            }
+        },
+        "meta": {
+            "createdByUser": {
+                "id": 1000001,
+                "username": "someone",
+                "name": "",
+                "links": {
+                    "alternate": {
+                        "href": "https://www.zotero.org/someone",
+                        "type": "text/html"
+                    }
+                }
+            },
+            "creatorSummary": "Weber et al.",
+            "parsedDate": "2020",
+            "numChildren": 1
+        },
+        "csljson": {
+            "id": "23493360/GGKQBGRD",
+            "type": "document",
+            "DOI": "10.5281/zenodo.4281045",
+            "publisher": "Zenodo",
+            "title": "tkdweber/euptf2: R package of updated European hydraulic pedotransfer functions (euptf2)",
+            "URL": "https://zenodo.org/records/4281045",
+            "author": [
+                {
+                    "family": "Weber",
+                    "given": "Tobias KD"
+                },
+                {
+                    "family": "Weynants",
+                    "given": "Melanie"
+                },
+                {
+                    "family": "Szabó",
+                    "given": "Brigitta"
+                }
+            ],
+            "issued": {
+                "date-parts": [
+                    [
+                        2020
+                    ]
+                ]
+            }
+        },
+        "data": {
+            "key": "GGKQBGRD",
+            "version": 1867,
+            "itemType": "document",
+            "title": "tkdweber/euptf2: R package of updated European hydraulic pedotransfer functions (euptf2)",
+            "creators": [
+                {
+                    "creatorType": "author",
+                    "firstName": "Tobias KD",
+                    "lastName": "Weber"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Melanie",
+                    "lastName": "Weynants"
+                },
+                {
+                    "creatorType": "author",
+                    "firstName": "Brigitta",
+                    "lastName": "Szabó"
+                }
+            ],
+            "abstractNote": "",
+            "type": "",
+            "date": "2020",
+            "publisher": "Zenodo",
+            "place": "",
+            "DOI": "10.5281/zenodo.4281045",
+            "citationKey": "",
+            "url": "https://zenodo.org/records/4281045",
+            "accessDate": "",
+            "archive": "",
+            "archiveLocation": "",
+            "shortTitle": "",
+            "language": "",
+            "libraryCatalog": "",
+            "callNumber": "",
+            "rights": "",
+            "extra": "",
+            "tags": [
+                {
+                    "tag": "L6-water-holding-capacity"
+                }
+            ],
+            "collections": [
+                "5KZ7SVJW"
+            ],
+            "relations": {},
+            "dateAdded": "2026-08-06T13:20:28Z",
+            "dateModified": "2026-08-06T13:20:28Z"
+        }
+    }
+]

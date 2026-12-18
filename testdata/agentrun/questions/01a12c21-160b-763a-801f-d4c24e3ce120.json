@@ -1,0 +1,14 @@
+{
+  "agent": "claude",
+  "asked": "2026-10-11T20:02:08.267552+02:00",
+  "command": "gcloud auth application-default login",
+  "credential": "milo",
+  "id": "01a12c21-160b-763a-801f-d4c24e3ce120",
+  "kind": "access",
+  "options": [
+    "Done"
+  ],
+  "source": "marked",
+  "text": "The read-only plan needs fresh application-default credentials.",
+  "work_dir": "/Users/operator/code/fences/feat-gateway-entra-path/acme/terraform"
+}

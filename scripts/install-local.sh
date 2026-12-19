@@ -25,24 +25,10 @@ out=dist/install-local
 rm -rf "$out"
 mkdir -p "$out"
 
-# release.yml's stamped values, read from the same Actions variables.
-stamp() {
-  local value
-  value=$(gh variable get "$1") && [[ -n $value ]] || {
-    echo "install-local: the Actions variable $1 is empty or unreadable: nothing to stamp" >&2
-    exit 4
-  }
-  printf '%s' "$value"
-}
-tenant=$(stamp ENTRA_TENANT)
-audience=$(stamp ENTRA_AUDIENCE)
-worker=$(stamp HOSTED_WORKER_URL)
-corpus=$(stamp HOSTED_CORPUS_URL)
-
 # release.yml's "Build cappy" step.
 CGO_ENABLED=1 CGO_CFLAGS="-O2 -g -mmacosx-version-min=13.0" CGO_LDFLAGS="-mmacosx-version-min=13.0" \
   go build -trimpath \
-  -ldflags "-s -w -X main.version=$version -X main.defaultEntraTenant=$tenant -X main.defaultEntraAudience=$audience -X main.hostedWorker=$worker -X main.hostedCorpus=$corpus" \
+  -ldflags "-s -w -X main.version=$version" \
   -o "$out/cappy" ./cmd/cappy
 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$out/cappy-corpus" ./cmd/cappy-corpus
 

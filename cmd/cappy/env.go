@@ -32,8 +32,8 @@ func loadEnvFile(home string, lookup func(string) (string, bool), set func(strin
 
 // hostedCorpus is the hosted `cappy-corpus serve`, where neither
 // CAPPY_CORPUS_URL nor config.toml's [fetch] url names one; the token source
-// adds /entra itself. Empty in source, stamped by release.yml from
-// HOSTED_CORPUS_URL: an unstamped build names no corpus it was not told.
+// adds /entra itself. Empty in source and in a release (-X may stamp one): an
+// unstamped build names no corpus it was not told.
 var hostedCorpus string
 
 // deriveEnv fills, where unset, the two desk variables another already

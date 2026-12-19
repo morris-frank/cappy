@@ -50,9 +50,10 @@ func (p teamCorpus) sharedReader(reader string) bool {
 }
 
 // sharedReaderIdentifier is next, admitting beside it the shared readers'
-// service accounts on the REST API's reads, the release mirror (serve_dist.go)
-// and the team vault's fetch alone:
-// no page, form, upload or push.
+// service accounts on the REST API's reads, the release mirror (serve_dist.go),
+// the team vault's fetch and their own agent sessions' upload alone: no page,
+// form, other upload or push. A worker's session is held as its account's,
+// which sharedReaderKinds never reads back, so a corpus-admin alone reads it.
 type sharedReaderIdentifier struct {
 	next     corpusapp.Identifier
 	verifier *iap.Verifier
@@ -69,5 +70,6 @@ func (s sharedReaderIdentifier) Identify(r *http.Request) (string, error) {
 
 func sharedReaderRoute(r *http.Request) bool {
 	return r.Method == http.MethodGet && (strings.HasPrefix(r.URL.Path, corpusapp.Prefix+"/") || strings.HasPrefix(r.URL.Path, distPath)) ||
-		vaultService(r, vaultPath) == "git-upload-pack"
+		vaultService(r, vaultPath) == "git-upload-pack" ||
+		r.Method == http.MethodPost && r.URL.Path == sessionUploadPath
 }

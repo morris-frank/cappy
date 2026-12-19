@@ -259,3 +259,25 @@ func TestServeDrawsASessionSentRunningUntilItEnds(t *testing.T) {
 		t.Error("the ended session's page still says it is running")
 	}
 }
+
+// A shared worker sends the agent sessions it ran, held as its account's: a
+// corpus-admin reads them, the worker itself reads none back.
+func TestASharedWorkerUploadsItsSessionsForACorpusAdminAlone(t *testing.T) {
+	seedTeam(t, "[search]\npublic = [\"slack\"]\n\n[serve]\nshared_readers = [\""+sharedWorker+"\"]\n\n[[roster]]\nemail = \"bob@acme.example\"\nentitlements = [\"corpus-admin\"]\n")
+	keys := newIAPKeys(t)
+	t.Setenv(envIAPAudience, testIAPAudience)
+	t.Setenv(envIAPWorkforcePool, testIAPPool)
+	t.Setenv(envCorpusHTTPAddr, "127.0.0.1")
+	addr := startServeWith(t, corpusServeOptions{iapKeysURL: keys.url})
+	worker, bob := keys.accountAssertion(t, sharedWorker), keys.assertion(t, "bob@acme.example")
+
+	if status, said := sessionPost(t, addr, worker, fixtureSession(t)); status != http.StatusCreated {
+		t.Fatalf("the worker's session upload = %d %q, want 201", status, said)
+	}
+	for who, assertion := range map[string]string{"bob": bob, "the worker": worker} {
+		_, body := readerGet(t, addr, "/v1/custody", assertion)
+		if captures, _ := listedCustody(t, body); slices.Contains(captures, "sessions") != (who == "bob") {
+			t.Errorf("%s's custody = %v, want sessions listed %t", who, captures, who == "bob")
+		}
+	}
+}

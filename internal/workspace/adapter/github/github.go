@@ -145,17 +145,30 @@ func (s Source) PullRequests(ctx context.Context, remotes []domain.Remote) (map[
 	return out, nil
 }
 
+// read fetches the one document and collects every repository's pull
+// requests from it into out.
 func (s Source) read(ctx context.Context, remotes []domain.Remote, out map[string][]domain.PullRequest) error {
+	response, err := s.fetch(ctx, remotes)
+	if err != nil {
+		return err
+	}
+	collect(response, remotes, out)
+	return nil
+}
+
+// fetch asks GitHub the one document for remotes and returns its decoded
+// envelope, or ErrUnavailable when GitHub could not be consulted at all.
+func (s Source) fetch(ctx context.Context, remotes []domain.Remote) (documentResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, s.timeout)
 	defer cancel()
 
 	body, err := json.Marshal(map[string]string{"query": s.query(remotes)})
 	if err != nil {
-		return fmt.Errorf("github: encode query: %w", err)
+		return documentResponse{}, fmt.Errorf("github: encode query: %w", err)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.endpoint, bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("github: build request: %w", err)
+		return documentResponse{}, fmt.Errorf("github: build request: %w", err)
 	}
 	req.Header.Set("Authorization", "bearer "+s.token)
 	req.Header.Set("Content-Type", "application/json")
@@ -163,13 +176,13 @@ func (s Source) read(ctx context.Context, remotes []domain.Remote, out map[strin
 	if err != nil {
 		// A transport error names the URL and never a header, so it carries
 		// no token.
-		return fmt.Errorf("%w: %w", ErrUnavailable, err)
+		return documentResponse{}, fmt.Errorf("%w: %w", ErrUnavailable, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		// The status alone: a body is the vendor's, and one may echo the
 		// credential back.
-		return fmt.Errorf("%w: status %d", ErrUnavailable, resp.StatusCode)
+		return documentResponse{}, fmt.Errorf("%w: status %d", ErrUnavailable, resp.StatusCode)
 	}
 
 	// A document with an alias GitHub could not resolve is still 200, with data
@@ -178,12 +191,17 @@ func (s Source) read(ctx context.Context, remotes []domain.Remote, out map[strin
 	// only a response with no data at all is a failure.
 	var response documentResponse
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 32<<20)).Decode(&response); err != nil {
-		return fmt.Errorf("github: parse response: %w", err)
+		return documentResponse{}, fmt.Errorf("github: parse response: %w", err)
 	}
 	if len(response.Data) == 0 && len(response.Errors) > 0 {
-		return fmt.Errorf("%w: the query was refused", ErrUnavailable)
+		return documentResponse{}, fmt.Errorf("%w: the query was refused", ErrUnavailable)
 	}
+	return response, nil
+}
 
+// collect appends each resolved repository's open and settled pull requests
+// to out under its lower-cased "owner/name".
+func collect(response documentResponse, remotes []domain.Remote, out map[string][]domain.PullRequest) {
 	// The viewer travels in the same document as the repositories, so who
 	// cappy is authenticated as costs no second round trip — and the answer is
 	// the token's own, which is the only login a review request can be
@@ -206,8 +224,6 @@ func (s Source) read(ctx context.Context, remotes []domain.Remote, out map[strin
 			out[key] = append(out[key], pr.toDomain(viewer))
 		}
 	}
-
-	return nil
 }
 
 // query builds one GraphQL document aliasing every repository asked about.

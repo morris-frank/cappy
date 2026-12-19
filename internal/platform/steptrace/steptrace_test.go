@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -131,4 +133,35 @@ func (s *snapshots) names() []string {
 		names = append(names, name)
 	}
 	return names
+}
+
+// Writing a snapshot removes those older than KeepFor and nothing else.
+func TestInDirPrunesSnapshotsOlderThanKeepFor(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, age time.Duration) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		at := time.Now().Add(-age)
+		if err := os.Chtimes(path, at, at); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	stale := write("old.trace", steptrace.KeepFor+time.Hour)
+	fresh := write("recent.trace", steptrace.KeepFor-time.Hour)
+	other := write("notes.txt", steptrace.KeepFor+time.Hour)
+
+	if err := steptrace.InDir(dir)(context.Background(), "new.trace", strings.NewReader("y")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(stale); !os.IsNotExist(err) {
+		t.Errorf("%s is still there", stale)
+	}
+	for _, kept := range []string{fresh, other, filepath.Join(dir, "new.trace")} {
+		if _, err := os.Stat(kept); err != nil {
+			t.Errorf("%s was removed: %v", kept, err)
+		}
+	}
 }

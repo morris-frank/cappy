@@ -1,11 +1,13 @@
 package app_test
 
 import (
+	"context"
 	"errors"
 	"reflect"
 	"strings"
 	"testing"
 
+	agentrun "github.com/morris-frank/cappy/internal/agentrun/app"
 	"github.com/morris-frank/cappy/internal/platform/kernel/savedtask"
 	"github.com/morris-frank/cappy/internal/surface/slack/app"
 )
@@ -293,5 +295,147 @@ func TestNothingTheHandlerHoldsCanLaunchAnAgent(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// failingSlack is the test's Web API with a thread that cannot be read or a
+// permalink Slack will not give.
+type failingSlack struct {
+	*slack
+	threadErr, linkErr error
+}
+
+func (s failingSlack) Thread(ctx context.Context, channel, ts string) ([]app.Message, error) {
+	if s.threadErr != nil {
+		return nil, s.threadErr
+	}
+	return s.slack.Thread(ctx, channel, ts)
+}
+
+func (s failingSlack) Permalink(ctx context.Context, channel, ts string) (string, error) {
+	if s.linkErr != nil {
+		return "", s.linkErr
+	}
+	return s.slack.Permalink(ctx, channel, ts)
+}
+
+// refusingTasks is a task library that refuses every save.
+type refusingTasks struct{}
+
+func (refusingTasks) Save(context.Context, string, string, agentrun.TaskOrigin, ...agentrun.SaveOption) (app.Saved, error) {
+	return app.Saved{}, errors.New("library: disk full")
+}
+
+// bareDrafting drafts a prompt that does not carry the words, so not the
+// permalink either.
+type bareDrafting struct{}
+
+func (bareDrafting) Draft(context.Context, string) app.Draft {
+	return app.Draft{Title: "Rotate the key", Prompt: "Rotate the key."}
+}
+
+// A thread that cannot be read saves nothing, tells the thread so, and hands
+// the boundary the wrapped cause.
+func TestAThreadThatCannotBeReadSavesNothingAndSaysSo(t *testing.T) {
+	w := newWorld(t)
+	cause := errors.New("ratelimited")
+	w.handler.Slack = failingSlack{slack: w.slack, threadErr: cause}
+	ts := "1762352100.000100"
+
+	err := w.handler.Handle(t.Context(), mention("Ev-thread", member, ts, "", "<@"+bot+"> rotate the key"))
+	if !errors.Is(err, cause) || !strings.Contains(err.Error(), "slack: read the thread: ratelimited") {
+		t.Errorf("Handle = %v, want the wrapped thread read failure", err)
+	}
+	if saved, _ := w.lib.List(); len(saved) != 0 {
+		t.Errorf("saved %v from a thread never read", saved)
+	}
+	if len(w.draft.words) != 0 {
+		t.Error("an unread thread was drafted")
+	}
+	if len(w.slack.replies) != 1 || w.slack.replies[0].text != "not saved: cappy could not read this thread" || w.slack.replies[0].thread != ts {
+		t.Errorf("replies = %v, want the one read failure in the thread", w.slack.replies)
+	}
+	if len(w.slack.reactions) != 1 {
+		t.Errorf("reactions = %v, want 👀 still", w.slack.reactions)
+	}
+}
+
+// A permalink Slack will not give costs the link and not the save: the task
+// is saved without one and the failure reaches the boundary.
+func TestAPermalinkFailureStillSaves(t *testing.T) {
+	w := newWorld(t)
+	cause := errors.New("channel_not_found")
+	w.handler.Slack = failingSlack{slack: w.slack, linkErr: cause}
+	ts := "1762352200.000100"
+	w.slack.threads[channel+"/"+ts] = []app.Message{{User: member, Text: "<@" + bot + "> rotate the key", TS: ts}}
+
+	err := w.handler.Handle(t.Context(), mention("Ev-link", member, ts, "", "<@"+bot+"> rotate the key"))
+	if !errors.Is(err, cause) || !strings.Contains(err.Error(), "slack: permalink: channel_not_found") {
+		t.Errorf("Handle = %v, want the wrapped permalink failure", err)
+	}
+	saved, _ := w.lib.List()
+	if len(saved) != 1 {
+		t.Fatalf("saved %d, want one", len(saved))
+	}
+	if strings.Contains(saved[0].Prompt, "https://") || strings.Contains(saved[0].Prompt, "Slack thread:") {
+		t.Errorf("the prompt names a link Slack never gave:\n%s", saved[0].Prompt)
+	}
+	if !strings.HasPrefix(w.draft.words[0], "rotate the key\n\nThe Slack thread it was asked in:\n") {
+		t.Errorf("drafted %q, want the thread with no link", w.draft.words[0])
+	}
+	if len(w.slack.replies) != 1 || !strings.HasPrefix(w.slack.replies[0].text, "saved") {
+		t.Errorf("replies = %v, want the save", w.slack.replies)
+	}
+}
+
+// A save the library refuses tells the thread so and hands the boundary the
+// wrapped refusal beside every other failure on the way.
+func TestASaveTheLibraryRefusesSaysSo(t *testing.T) {
+	w := newWorld(t)
+	linkCause := errors.New("channel_not_found")
+	w.handler.Slack = failingSlack{slack: w.slack, linkErr: linkCause}
+	w.handler.Tasks = refusingTasks{}
+	ts := "1762352300.000100"
+	w.slack.threads[channel+"/"+ts] = []app.Message{{User: member, Text: "<@" + bot + "> rotate the key", TS: ts}}
+
+	err := w.handler.Handle(t.Context(), mention("Ev-refused", member, ts, "", "<@"+bot+"> rotate the key"))
+	if err == nil || !strings.Contains(err.Error(), "slack: save: library: disk full") || !errors.Is(err, linkCause) {
+		t.Errorf("Handle = %v, want the wrapped refusal and the permalink failure", err)
+	}
+	if len(w.slack.replies) != 1 || w.slack.replies[0].text != "not saved: the task library refused it" {
+		t.Errorf("replies = %v, want the refusal in the thread", w.slack.replies)
+	}
+}
+
+// The permalink is in the saved prompt once: appended where the draft left it
+// out, not again where the draft already carries it.
+func TestThePermalinkIsInThePromptOnce(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		bare bool
+	}{{"draft leaves it out", true}, {"draft carries it", false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t)
+			if tc.bare {
+				w.handler.Drafting = bareDrafting{}
+			}
+			ts := "1762352400.000100"
+			w.slack.threads[channel+"/"+ts] = []app.Message{{User: member, Text: "<@" + bot + "> rotate the key", TS: ts}}
+
+			if err := w.handler.Handle(t.Context(), mention("Ev-once", member, ts, "", "<@"+bot+"> rotate the key")); err != nil {
+				t.Fatal(err)
+			}
+			saved, _ := w.lib.List()
+			if len(saved) != 1 {
+				t.Fatalf("saved %d, want one", len(saved))
+			}
+			permalink := "https://acme.slack.com/archives/" + channel + "/p" + ts
+			if n := strings.Count(saved[0].Prompt, permalink); n != 1 {
+				t.Errorf("the prompt carries the permalink %d times, want once:\n%s", n, saved[0].Prompt)
+			}
+			if tc.bare && saved[0].Prompt != "Rotate the key.\n\nSlack thread: "+permalink {
+				t.Errorf("prompt = %q, want the draft with the link appended", saved[0].Prompt)
+			}
+		})
 	}
 }

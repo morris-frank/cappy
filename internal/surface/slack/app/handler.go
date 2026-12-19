@@ -53,26 +53,58 @@ func (h *Handler) Handle(ctx context.Context, e Event) error {
 	// A reaction that fails costs the acknowledgement and not the save.
 	reacted := h.Slack.React(ctx, e.Channel, e.TS, "eyes")
 
-	address, mapped := h.Directory.Address(ctx, e.User)
-	switch {
-	case !mapped:
-		return errors.Join(reacted, h.Slack.Reply(ctx, e.Channel, root, unmapped))
-	case h.Roster == nil || !h.Roster.Entitled(address, operation):
-		return errors.Join(reacted, h.Slack.Reply(ctx, e.Channel, root, declined))
+	address, decline := h.gate(ctx, e.User)
+	if decline != "" {
+		return errors.Join(reacted, h.Slack.Reply(ctx, e.Channel, root, decline))
 	}
-
-	thread, err := h.Slack.Thread(ctx, e.Channel, root)
+	thread, permalink, linkErr, err := h.read(ctx, e.Channel, root)
 	if err != nil {
-		return errors.Join(reacted, fmt.Errorf("slack: read the thread: %w", err),
+		return errors.Join(reacted, err,
 			h.Slack.Reply(ctx, e.Channel, root, "not saved: cappy could not read this thread"))
 	}
-	// A thread with no link is still the thread: the link is a convenience
-	// the prompt carries where Slack gave one.
-	permalink, linkErr := h.Slack.Permalink(ctx, e.Channel, root)
+	reply, heldErr, err := h.save(ctx, e, address, thread, permalink)
+	if err != nil {
+		return errors.Join(reacted, linkErr, heldErr, err,
+			h.Slack.Reply(ctx, e.Channel, root, "not saved: the task library refused it"))
+	}
+	return errors.Join(reacted, linkErr, heldErr, h.Slack.Reply(ctx, e.Channel, root, reply))
+}
+
+// gate is the roster address user asks as, or the decline the thread is
+// told instead: unmapped where the directory names nobody, declined where
+// the roster does not grant the operation.
+func (h *Handler) gate(ctx context.Context, user string) (address, decline string) {
+	address, mapped := h.Directory.Address(ctx, user)
+	switch {
+	case !mapped:
+		return "", unmapped
+	case h.Roster == nil || !h.Roster.Entitled(address, operation):
+		return "", declined
+	}
+	return address, ""
+}
+
+// read is the thread rooted at root and its permalink. A thread that cannot
+// be read is err, and nothing is saved; a permalink that cannot be had is
+// linkErr and an empty link, since a thread with no link is still the
+// thread: the link is a convenience the prompt carries where Slack gave one.
+func (h *Handler) read(ctx context.Context, channel, root string) (thread []Message, permalink string, linkErr, err error) {
+	thread, err = h.Slack.Thread(ctx, channel, root)
+	if err != nil {
+		return nil, "", nil, fmt.Errorf("slack: read the thread: %w", err)
+	}
+	permalink, linkErr = h.Slack.Permalink(ctx, channel, root)
 	if linkErr != nil {
 		permalink, linkErr = "", fmt.Errorf("slack: permalink: %w", linkErr)
 	}
+	return thread, permalink, linkErr, nil
+}
 
+// save drafts the task from the mention and its thread, carries the
+// permalink in the prompt once, and saves it for address. It returns the
+// reply naming the save, heldErr where the token store went unread, and err
+// where the library refused the task.
+func (h *Handler) save(ctx context.Context, e Event, address string, thread []Message, permalink string) (reply string, heldErr, err error) {
 	asked, review := marked(instruction(e.Text, e.Self))
 	draft := h.Drafting.Draft(ctx, words(asked, thread, permalink, e.Self))
 	prompt := draft.Prompt
@@ -82,10 +114,9 @@ func (h *Handler) Handle(ctx context.Context, e Event) error {
 	held, heldErr := h.holds(ctx, address)
 	saved, err := h.Tasks.Save(ctx, draft.Title, prompt, agentrun.OriginSlack.By(address), agentrun.Shared(held != subscribed), agentrun.Review(review))
 	if err != nil {
-		return errors.Join(reacted, linkErr, heldErr, fmt.Errorf("slack: save: %w", err),
-			h.Slack.Reply(ctx, e.Channel, root, "not saved: the task library refused it"))
+		return "", heldErr, fmt.Errorf("slack: save: %w", err)
 	}
-	return errors.Join(reacted, linkErr, heldErr, h.Slack.Reply(ctx, e.Channel, root, savedReply(saved, address, held, review, draft.Declined)))
+	return savedReply(saved, address, held, review, draft.Declined), heldErr, nil
 }
 
 // holding is what the worker knows of a poster's subscription.

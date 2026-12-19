@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.144.0](https://github.com/morris-frank/cappy/compare/v3.143.0...v3.144.0) (2026-12-19)
+
+
+### Fixes
+
+* **corpus:** lift the read deadline on a session batch upload ([#6](https://github.com/morris-frank/cappy/issues/6)) ([c2b31cc](https://github.com/morris-frank/cappy/commit/c2b31ccf8940cdbee318778bd88303028530ed97))
+
 ## [3.143.0](https://github.com/morris-frank/cappy/compare/v3.142.0...v3.143.0) (2026-12-19)
 
 

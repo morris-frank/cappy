@@ -75,6 +75,9 @@ func (p teamCorpus) uploadSession(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "nobody verified is uploading", http.StatusUnauthorized)
 		return
 	}
+	// A batch is read while its sessions are redacted, so its body arrives
+	// over longer than readTimeout; sessionBatchBudget bounds it instead.
+	_ = http.NewResponseController(w).SetReadDeadline(time.Time{})
 	parts, err := r.MultipartReader()
 	if err != nil {
 		http.Error(w, "the upload is not one session: "+err.Error(), http.StatusBadRequest)

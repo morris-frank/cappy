@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.143.0](https://github.com/morris-frank/cappy/compare/v3.142.0...v3.143.0) (2026-12-19)
+
+
+### Features
+
+* **corpus:** a shared worker uploads its own agent sessions ([#4](https://github.com/morris-frank/cappy/issues/4)) ([cdf5a0b](https://github.com/morris-frank/cappy/commit/cdf5a0b38c26acc34d66be6266c9c6a33a4f13d1))
+
+
+### Fixes
+
+* **steptrace:** keep a week of slow-read traces ([#3](https://github.com/morris-frank/cappy/issues/3)) ([6326296](https://github.com/morris-frank/cappy/commit/6326296967e45ebee64aed69c810b1baf2b32b32))
+
 ## [3.142.0](https://github.com/morris-frank/cappy/compare/v3.141.0...v3.142.0) (2026-12-19)
 
 

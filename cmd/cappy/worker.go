@@ -39,7 +39,7 @@ const (
 
 // hostedWorker is the hosted worker, which a downloaded cappy with no
 // config.toml reaches alone; the token source adds /entra itself. Empty in
-// source, stamped by release.yml from HOSTED_WORKER_URL.
+// source and in a release; -X may stamp one.
 var hostedWorker string
 
 // errWorkerUnreachable is a worker that did not answer at all, which is

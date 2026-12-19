@@ -248,6 +248,50 @@ func TestVaultChangesRenderOncePerAnswer(t *testing.T) {
 	}
 }
 
+// failingVault's renders fail until fixed.
+type failingVault struct {
+	countingVault
+	failing bool
+}
+
+var errRenderBroke = errors.New("the render broke")
+
+func (f *failingVault) Files(ctx context.Context) ([]VaultFile, error) {
+	files, err := f.countingVault.Files(ctx)
+	if f.failing {
+		return nil, errRenderBroke
+	}
+	return files, err
+}
+
+// A render that fails is the answer's error, keeping no cursor, version or
+// render, and the next poll renders again.
+func TestVaultChangesAnswerAFailedRenderAsItsError(t *testing.T) {
+	vault := &failingVault{failing: true, countingVault: countingVault{fakeVault: fakeVault{version: "v1", files: map[string][]VaultFile{
+		"ann@example.com": {{Path: "a.md", Data: []byte("a")}},
+	}}}}
+	answers := NewAnswers(&fakeCorpus{}, nil).WithVault(vault)
+	ann := WithReader(t.Context(), "ann@example.com")
+	poll := func() (console.Result, error) {
+		result, err := answers.VaultChanges(ann, "")
+		for retries := 0; errors.Is(err, ErrVaultRendering) && retries < 200; retries++ {
+			result, err = answers.VaultChanges(ann, "")
+		}
+		return result, err
+	}
+	if _, err := poll(); !errors.Is(err, errRenderBroke) {
+		t.Fatalf("a failed render answered %v, want it", err)
+	}
+	if vault.minted != 0 || len(answers.versions.by) != 0 || len(answers.renders.by) != 0 {
+		t.Fatalf("a failed render kept %d cursors, %d versions, %d renders", vault.minted, len(answers.versions.by), len(answers.renders.by))
+	}
+	vault.failing = false
+	result, err := poll()
+	if err != nil || !slices.Equal(paths(result.Data.(VaultChangesResult)), []string{"a.md"}) || vault.renders != 2 {
+		t.Fatalf("the poll after a failed render answered %+v, %v after %d renders", result.Data, err, vault.renders)
+	}
+}
+
 // A one-page answer keeps no render: every desk's routine poll is one, and
 // keeping each reader's whole vault ran serve past its memory limit.
 func TestVaultChangesKeepNoRenderForAOnePageAnswer(t *testing.T) {

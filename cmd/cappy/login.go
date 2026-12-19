@@ -28,10 +28,9 @@ import (
 )
 
 // The tenant and the "Mario cappy" app registration, named as the worker's
-// verifier names them: the access token's aud is the app's client id. A release
-// build is stamped with them (release.yml's ENTRA_TENANT and ENTRA_AUDIENCE), so
-// a desk signs in with nothing set; the variables override, and an unstamped
-// build with neither is exit 4 naming the variable.
+// verifier names them: the access token's aud is the app's client id. A build
+// may be stamped with defaults (-X); the variables, from cappy.env on a desk,
+// override, and an unstamped build with neither is exit 4 naming the variable.
 const (
 	envEntraTenant   = "CAPPY_ENTRA_TENANT"
 	envEntraAudience = "CAPPY_ENTRA_AUDIENCE"

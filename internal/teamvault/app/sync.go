@@ -226,6 +226,10 @@ func (s *Settle) Seen(fingerprint string) {
 	s.seen, s.last, s.pending = true, fingerprint, false
 }
 
+// Pending reports a change seen and not yet quiet for Quiet: an edit still
+// being made, which a pull on its interval does not commit half-way.
+func (s *Settle) Pending() bool { return s.pending }
+
 // Due reports whether the tree, fingerprinted at now, is settled
 // after a change not yet reported.
 func (s *Settle) Due(fingerprint string, now time.Time) bool {

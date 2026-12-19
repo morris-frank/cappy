@@ -69,14 +69,14 @@ concurrency:
 
 jobs:
   check:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    # Blacksmith runners export a 16-colour TERM, and theme reads its profile
+    runs-on: ubuntu-24.04
+    # A runner may export a 16-colour TERM, and theme reads its profile
     # from the environment; the banner goldens are true colour.
     env:
       COLORTERM: truecolor
     steps:
       - name: Check out repository
-        uses: useblacksmith/checkout@v1 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install locked toolchain
         uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
         with:

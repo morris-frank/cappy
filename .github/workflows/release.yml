@@ -11,15 +11,11 @@ name: Release
 # same tree, so per-binary versions would name bytes that had changed without
 # the version moving. See AGENTS.md's "Releases" section.
 #
-# Nothing about the deployment's infrastructure is written here: it is the
-# repository's Actions variables, read as vars.NAME. ENTRA_TENANT,
-# ENTRA_AUDIENCE, HOSTED_WORKER_URL and HOSTED_CORPUS_URL are stamped into
-# cappy with -X beside main.version, the build failing first when
-# any is empty; RELEASE_GCP_PROJECT, RELEASE_WIF_PROVIDER,
-# RELEASE_SERVICE_ACCOUNT, RELEASE_SHARE_BUCKET and RELEASE_SHARE_HOST are the
-# share host the attach job publishes to, RELEASE_DIST_BUCKET its private
-# mirror. The GCP_* variables are the image deploy's and stale here; never
-# read them.
+# Nothing about a deployment is written or stamped here: a release names no
+# tenant, worker or corpus, and a desk supplies them at runtime
+# (CAPPY_ENTRA_TENANT, CAPPY_ENTRA_AUDIENCE, CAPPY_WORKER_URL, CAPPY_CORPUS_URL
+# in cappy.env, or config.toml). GitHub Releases is the only place assets go;
+# a deployment that wants a copy pulls it (cmd/cappy-corpus's serve_dist.go).
 
 on:
   push:
@@ -47,7 +43,7 @@ permissions:
 
 jobs:
   release-please:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # A manual run naming a tag is attaching binaries to a release that already
     # exists, and re-reading main's commits at that point would be noise.
     if: inputs.tag == ''
@@ -140,11 +136,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: blacksmith-6vcpu-macos-15
+          - runner: macos-15
             goos: darwin
             goarch: arm64
             cgo: "1"
-          - runner: blacksmith-4vcpu-ubuntu-2404
+          - runner: ubuntu-24.04
             goos: linux
             goarch: amd64
             cgo: "0"
@@ -161,19 +157,6 @@ jobs:
           cache: true
       - name: Download Go modules without changing dependency intent
         run: go mod download
-
-      # An unstamped value builds a cappy that reaches nothing with nothing
-      # set, exit 4 naming the variable; a release is never that build.
-      - name: The stamped values must be set
-        env:
-          ENTRA_TENANT: ${{ vars.ENTRA_TENANT }}
-          ENTRA_AUDIENCE: ${{ vars.ENTRA_AUDIENCE }}
-          HOSTED_WORKER_URL: ${{ vars.HOSTED_WORKER_URL }}
-          HOSTED_CORPUS_URL: ${{ vars.HOSTED_CORPUS_URL }}
-        run: |
-          for name in ENTRA_TENANT ENTRA_AUDIENCE HOSTED_WORKER_URL HOSTED_CORPUS_URL; do
-            [ -n "${!name}" ] || { echo "the Actions variable $name is empty: nothing to stamp" >&2; exit 1; }
-          done
 
       # Built here rather than reusing `mise run build`, because a release
       # binary is stamped and a development one is not: -X main.version is the
@@ -196,10 +179,6 @@ jobs:
           # calls are @available-guarded.
           CGO_CFLAGS: -O2 -g -mmacosx-version-min=13.0
           CGO_LDFLAGS: -mmacosx-version-min=13.0
-          ENTRA_TENANT: ${{ vars.ENTRA_TENANT }}
-          ENTRA_AUDIENCE: ${{ vars.ENTRA_AUDIENCE }}
-          HOSTED_WORKER_URL: ${{ vars.HOSTED_WORKER_URL }}
-          HOSTED_CORPUS_URL: ${{ vars.HOSTED_CORPUS_URL }}
         run: |
           mkdir -p dist
           # -s -w alongside the stamp: a third of a Go binary is a symbol table
@@ -208,7 +187,7 @@ jobs:
           # names and line numbers survive in a crash report from a machine that
           # is not this one.
           go build -trimpath \
-            -ldflags "-s -w -X main.version=${TAG#v} -X main.defaultEntraTenant=$ENTRA_TENANT -X main.defaultEntraAudience=$ENTRA_AUDIENCE -X main.hostedWorker=$HOSTED_WORKER_URL -X main.hostedCorpus=$HOSTED_CORPUS_URL" \
+            -ldflags "-s -w -X main.version=${TAG#v}" \
             -o "dist/cappy-${GOOS}-${GOARCH}" ./cmd/cappy
 
       # The gap this matrix exists to close is invisible everywhere else: a
@@ -352,13 +331,9 @@ jobs:
     # skipped on a manual run — and the explicit success check because
     # always() would otherwise publish after a failed build.
     if: always() && needs.binaries.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    # id-token: write on this job alone: it mints the GitHub OIDC token that
-    # Workload Identity Federation trades for the share-bucket publisher in
-    # RELEASE_GCP_PROJECT, which is how Cappy reaches a public URL with no JSON key.
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-      id-token: write
     steps:
       - name: Collect what the matrix built
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
@@ -402,62 +377,3 @@ jobs:
             dist/SHA256SUMS \
             dist/SHA256SUMS.minisig \
             --clobber
-
-      # cappy is private, so the release above is no download for a non-dev.
-      # The darwin zip and its manifest also go to RELEASE_SHARE_HOST's cappy/,
-      # under the tag and under latest/, after the release succeeded and
-      # clobbering on a re-run. Never the linux asset: the share
-      # host is public the moment an object lands. Provider and account are
-      # stacks/core/static's `mario_release_publisher` output in
-      # the deployment's Terraform; the grant covers cappy/ alone and denies listing,
-      # which even `gcloud storage cp` to a named object needs, so each object
-      # goes up through the JSON API's media upload.
-      - name: Authenticate to the share bucket
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
-        with:
-          project_id: ${{ vars.RELEASE_GCP_PROJECT }}
-          workload_identity_provider: ${{ vars.RELEASE_WIF_PROVIDER }}
-          service_account: ${{ vars.RELEASE_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
-      - name: Publish Cappy to the share host
-        env:
-          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
-          BUCKET: ${{ vars.RELEASE_SHARE_BUCKET }}
-          HOST: ${{ vars.RELEASE_SHARE_HOST }}
-        run: |
-          [ -n "$BUCKET" ] || { echo "the Actions variable RELEASE_SHARE_BUCKET is empty" >&2; exit 1; }
-          token=$(gcloud auth print-access-token)
-          for prefix in "$TAG" latest; do
-            for asset in Cappy-darwin-arm64.zip SHA256SUMS SHA256SUMS.minisig; do
-              curl -fsS -o /dev/null -X POST --data-binary "@dist/$asset" \
-                -H "Authorization: Bearer $token" -H "Content-Type: application/octet-stream" \
-                "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&name=cappy/$prefix/$asset"
-            done
-          done
-          echo "published https://$HOST/cappy/$TAG/Cappy-darwin-arm64.zip"
-
-      # The linux asset and its signed manifest go to RELEASE_DIST_BUCKET's
-      # cappy/, under the tag and under latest/: the private release mirror
-      # mario-corpus serves behind IAP at /dist/cappy/ (cmd/cappy-corpus's
-      # serve_dist.go), which is how a shared worker with no GitHub seat
-      # installs a pinned cappy. Never public. The same publisher, granted
-      # cappy/ of that bucket by the deployment's Terraform core/corpus. Unset, the
-      # step says it skipped, since the GitHub release above already shipped.
-      - name: Publish cappy's linux asset to the release mirror
-        env:
-          TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
-          BUCKET: ${{ vars.RELEASE_DIST_BUCKET }}
-        run: |
-          if [ -z "$BUCKET" ]; then
-            echo "release mirror skipped: the Actions variable RELEASE_DIST_BUCKET is empty"
-            exit 0
-          fi
-          token=$(gcloud auth print-access-token)
-          for prefix in "$TAG" latest; do
-            for asset in cappy-linux-amd64 SHA256SUMS SHA256SUMS.minisig; do
-              curl -fsS -o /dev/null -X POST --data-binary "@dist/$asset" \
-                -H "Authorization: Bearer $token" -H "Content-Type: application/octet-stream" \
-                "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&name=cappy/$prefix/$asset"
-            done
-          done
-          echo "mirrored gs://$BUCKET/cappy/$TAG/cappy-linux-amd64"

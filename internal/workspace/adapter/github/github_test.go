@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -453,5 +454,43 @@ func TestPullRequests_NoViewerAttributesNoReviewRequest(t *testing.T) {
 	}
 	if got["o/n"][0].ReviewRequested {
 		t.Error("ReviewRequested = true with no viewer in the response")
+	}
+}
+
+// TestCollect_SkipsMissingNullAndMalformedNodes pins the unpacking alone: a
+// repository with no alias, a null one and a malformed one each contribute
+// nothing, the others still land, and the viewer reaches every pull request.
+func TestCollect_SkipsMissingNullAndMalformedNodes(t *testing.T) {
+	const document = `{"data":{
+  "r0":{"pullRequests":{"nodes":[{"number":1,"state":"OPEN",
+    "reviewRequests":{"nodes":[{"requestedReviewer":{"login":"Operator"}}]}}]},
+    "settled":{"nodes":[{"number":2,"state":"MERGED"}]}},
+  "r2":null,
+  "r3":{"pullRequests":"not a connection"},
+  "r4":{"pullRequests":{"nodes":[{"number":5,"state":"OPEN"}]}},
+  "viewer":{"login":"operator"}}}`
+
+	got, err := github.Collect(document,
+		remotes("Acme/One", "acme/missing", "acme/null", "acme/malformed", "acme/five"))
+	if err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	k := keys(got)
+	slices.Sort(k)
+	if strings.Join(k, ",") != "acme/five,acme/one" {
+		t.Fatalf("keys = %v, want only acme/five and acme/one", k)
+	}
+	one := got["acme/one"]
+	if len(one) != 2 || one[0].Number != 1 || one[1].Number != 2 {
+		t.Fatalf("acme/one = %+v, want open #1 then settled #2", one)
+	}
+	if !one[0].ReviewRequested {
+		t.Error("the viewer's review request on #1 was not attributed: the viewer did not reach toDomain")
+	}
+	if one[1].State != domain.PRMerged {
+		t.Errorf("#2 state = %v, want merged", one[1].State)
+	}
+	if five := got["acme/five"]; len(five) != 1 || five[0].ReviewRequested {
+		t.Errorf("acme/five = %+v, want #5 with no review request", five)
 	}
 }

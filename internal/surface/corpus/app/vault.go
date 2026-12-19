@@ -115,39 +115,26 @@ const VaultRenderEvery = 15 * time.Minute
 // Nobody verified, or a listener with no vault, is ErrNotFound and never an
 // empty reset, which a desk would take as a vault emptied and prune.
 func (a *Answers) VaultChanges(ctx context.Context, since string) (console.Result, error) {
-	if _, known := ReaderFrom(ctx); !known || a.vault == nil {
+	reader, known := ReaderFrom(ctx)
+	if !known || a.vault == nil {
 		return console.Result{}, ErrNotFound
 	}
 	from, to, offset := parseVaultSince(since)
-	reader, _ := ReaderFrom(ctx)
-	// A fresh answer's version is read before its render, so one that
-	// changes in between is a newer render under an older version: the next
-	// answer renders again, and none is ever skipped.
-	version := ""
-	if to == "" {
-		var err error
-		if version, err = a.vault.Version(ctx); err != nil {
-			return console.Result{}, fmt.Errorf("read the vault's version: %w", err)
-		}
-		if a.unchanged(ctx, reader, from, version) || a.versions.recent(reader, from, a.renderEvery) {
-			return vaultResult(VaultChangesResult{Since: from, Cursor: from}), nil
-		}
+	version, skip, err := a.answerVersion(ctx, reader, from, to)
+	if err != nil {
+		return console.Result{}, err
 	}
-	rendered, current := a.renders.get(reader, to), map[string]string(nil)
-	if rendered == nil {
-		render, err := a.renderVault(ctx, reader, version)
-		if errors.Is(err, ErrVaultRendering) && to == "" && from != "" && from == a.newest(ctx, reader) {
-			// Stale while it renders: the desk holds the newest render answered,
-			// and the next poll answers from the one under way.
-			return vaultResult(VaultChangesResult{Since: from, Cursor: from}), nil
-		}
-		if err != nil {
-			return console.Result{}, err
-		}
-		rendered, current = render.files, render.current
-		if to == "" {
-			version = render.version // read before the render, as above
-		}
+	if skip {
+		return unchangedSince(from), nil
+	}
+	rendered, current, version, err := a.answerRender(ctx, reader, to, version)
+	if errors.Is(err, ErrVaultRendering) && to == "" && from != "" && from == a.newest(ctx, reader) {
+		// Stale while it renders: the desk holds the newest render answered,
+		// and the next poll answers from the one under way.
+		return unchangedSince(from), nil
+	}
+	if err != nil {
+		return console.Result{}, err
 	}
 	old, held, err := a.snapshot(ctx, from)
 	if err != nil {
@@ -155,7 +142,7 @@ func (a *Answers) VaultChanges(ctx context.Context, since string) (console.Resul
 	}
 	if to == "" && held && maps.Equal(old, current) {
 		a.putVersion(ctx, reader, from, version)
-		return vaultResult(VaultChangesResult{Since: from, Cursor: from}), nil
+		return unchangedSince(from), nil
 	}
 	to, target, kept, err := a.vaultTarget(ctx, to, current)
 	if err != nil {
@@ -168,15 +155,8 @@ func (a *Answers) VaultChanges(ctx context.Context, since string) (console.Resul
 	if version != "" {
 		a.putVersion(ctx, reader, to, version)
 	}
-
-	page := VaultChangesResult{Cursor: to, Reset: !held}
-	if held {
-		page.Since = from
-		if offset == 0 {
-			page.Removed = removedPaths(old, target)
-		}
-	}
-	if err := fillVaultPage(ctx, &page, rendered, changedPaths(old, target), from, offset); err != nil {
+	page, err := changesPage(ctx, rendered, old, target, held, from, to, offset)
+	if err != nil {
 		return console.Result{}, err
 	}
 	// Only a page with more to come keeps the render: a desk's routine poll is
@@ -185,6 +165,60 @@ func (a *Answers) VaultChanges(ctx context.Context, since string) (console.Resul
 		a.renders.put(reader, to, rendered)
 	}
 	return vaultResult(page), nil
+}
+
+// answerVersion is the version a fresh answer runs under, and whether from
+// was answered under it already or too recently to render again; a
+// continuation (to set) reads none. It is read before the render, so one that
+// changes in between is a newer render under an older version: the next
+// answer renders again, and none is ever skipped.
+func (a *Answers) answerVersion(ctx context.Context, reader, from, to string) (string, bool, error) {
+	if to != "" {
+		return "", false, nil
+	}
+	version, err := a.vault.Version(ctx)
+	if err != nil {
+		return "", false, fmt.Errorf("read the vault's version: %w", err)
+	}
+	return version, a.unchanged(ctx, reader, from, version) || a.versions.recent(reader, from, a.renderEvery), nil
+}
+
+// answerRender is the render an answer slices, its manifest and the version
+// the answer records: a continuation's render kept under to, with no
+// manifest, else renderVault's, whose version, read before it began, a fresh
+// answer records in place of version.
+func (a *Answers) answerRender(ctx context.Context, reader, to, version string) (map[string]VaultFile, map[string]string, string, error) {
+	if rendered := a.renders.get(reader, to); rendered != nil {
+		return rendered, nil, version, nil
+	}
+	render, err := a.renderVault(ctx, reader, version)
+	if err != nil {
+		return nil, nil, version, err
+	}
+	if to == "" {
+		version = render.version
+	}
+	return render.files, render.current, version, nil
+}
+
+// changesPage is the page of the answer from old to target at offset: since
+// and, on its first page, the removals where old is held, else a reset; and
+// the changed files from offset as rendered.
+func changesPage(ctx context.Context, rendered map[string]VaultFile, old, target map[string]string, held bool, from, to string, offset int) (VaultChangesResult, error) {
+	page := VaultChangesResult{Cursor: to, Reset: !held}
+	if held {
+		page.Since = from
+		if offset == 0 {
+			page.Removed = removedPaths(old, target)
+		}
+	}
+	err := fillVaultPage(ctx, &page, rendered, changedPaths(old, target), from, offset)
+	return page, err
+}
+
+// unchangedSince answers from back with nothing changed.
+func unchangedSince(from string) console.Result {
+	return vaultResult(VaultChangesResult{Since: from, Cursor: from})
 }
 
 // ErrVaultRendering is a vault whose render is under way and not done in

@@ -3,6 +3,7 @@ package steptrace
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"iter"
 	"log/slog"
@@ -286,6 +287,11 @@ func (w *timedWriter) ReadFrom(r io.Reader) (int64, error) {
 // Unwrap lets http.ResponseController reach the connection underneath.
 func (w *timedWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
+// KeepFor is how long InDir keeps a snapshot: each write removes the older
+// ones, so a slow read every Cooldown stays a few hundred files, not the
+// 3,359 (8.9 GB) the worker held by 2026-12-19.
+const KeepFor = 7 * 24 * time.Hour
+
 // InDir is a Keep writing each snapshot as a new file under dir, made owner-only
 // where it is not there: a trace names this machine's paths and goroutines.
 func InDir(dir string) func(context.Context, string, io.Reader) error {
@@ -297,6 +303,24 @@ func InDir(dir string) func(context.Context, string, io.Reader) error {
 		if err != nil {
 			return err
 		}
-		return atomicfile.WriteNew(filepath.Join(dir, name), data, 0o600)
+		if err := atomicfile.WriteNew(filepath.Join(dir, name), data, 0o600); err != nil {
+			return err
+		}
+		return prune(dir, time.Now().Add(-KeepFor))
 	}
+}
+
+// prune removes every snapshot under dir last written before cutoff.
+func prune(dir string, cutoff time.Time) error {
+	old, err := filepath.Glob(filepath.Join(dir, "*.trace"))
+	if err != nil {
+		return err
+	}
+	var errs []error
+	for _, path := range old {
+		if info, err := os.Stat(path); err == nil && info.ModTime().Before(cutoff) {
+			errs = append(errs, os.Remove(path))
+		}
+	}
+	return errors.Join(errs...)
 }

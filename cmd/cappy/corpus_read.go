@@ -100,6 +100,76 @@ func corpusSearch(ctx context.Context, query, in string, sources []string, limit
 	return nil
 }
 
+// corpusListEntry is the part of a listed document the plain output draws.
+// JSON keeps the raw object so a new server field is never stripped here.
+type corpusListEntry struct {
+	Source       string   `json:"source"`
+	Title        string   `json:"title"`
+	Locator      string   `json:"locator"`
+	Date         string   `json:"date"`
+	Participants []string `json:"participants"`
+}
+
+func newListCmd() *cobra.Command {
+	var (
+		sources []string
+		asJSON  bool
+	)
+	cmd := cli.OperationCmd(console.SurfaceCappy, "cappy", "document-list")
+	cmd.Long = "List every document this identity may read on " + envCorpusURL + "'s serve, without\n" +
+		"their markdown. --source keeps only this source kind; repeatable. --json writes\n" +
+		"{documents, reader, corpus}, preserving each document object's fields. reader is the\n" +
+		"server-verified identity, so a client can keep one reader's offline cache separate."
+	cmd.Flags().StringSliceVar(&sources, "source", nil, "Keep only documents from this source kind; repeatable")
+	cmd.Flags().BoolVar(&asJSON, "json", false, "Write one JSON object instead of lines")
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		return corpusList(cmd.Context(), sources, asJSON, cmd.OutOrStdout(), os.Getenv)
+	}
+	return cmd
+}
+
+func corpusList(ctx context.Context, sources []string, asJSON bool, out io.Writer, getenv func(string) string) error {
+	corpus, err := readerCorpus(ctx, getenv)
+	if err != nil {
+		return err
+	}
+	var result struct {
+		Reader    string            `json:"reader"`
+		Documents []json.RawMessage `json:"documents"`
+	}
+	if err := corpus.hosted.Read(ctx, corpusPrefix+"/documents", url.Values{}, &result); errors.Is(err, hostedcustody.ErrUnavailable) {
+		return cli.NewExitError(cli.ExitDependencyUnavailable, fmt.Errorf("list: %w", err))
+	} else if err != nil {
+		return fmt.Errorf("list: %w", err)
+	}
+	documents := []json.RawMessage{}
+	entries := []corpusListEntry{}
+	for _, raw := range result.Documents {
+		var entry corpusListEntry
+		if err := json.Unmarshal(raw, &entry); err != nil {
+			return fmt.Errorf("list: decode a document: %w", err)
+		}
+		if len(sources) != 0 && !slices.Contains(sources, entry.Source) {
+			continue
+		}
+		documents = append(documents, raw)
+		entries = append(entries, entry)
+	}
+	if asJSON {
+		return json.NewEncoder(out).Encode(struct {
+			Documents []json.RawMessage `json:"documents"`
+			Reader    string            `json:"reader,omitempty"`
+			Corpus    string            `json:"corpus"`
+		}{Documents: documents, Reader: result.Reader, Corpus: corpus.base})
+	}
+	flat := strings.NewReplacer("\t", " ", "\n", " ", "\r", " ")
+	for _, entry := range entries {
+		cli.Writef(out, "%s\t%s\t%s\t%s\t%s\n", entry.Source, entry.Locator, entry.Date,
+			flat.Replace(strings.Join(entry.Participants, ";")), flat.Replace(entry.Title))
+	}
+	return nil
+}
+
 func newFetchCmd() *cobra.Command {
 	var asJSON bool
 	cmd := cli.OperationCmd(console.SurfaceCappy, "cappy", "document-read")
@@ -119,6 +189,7 @@ func corpusFetch(ctx context.Context, locator string, asJSON bool, out io.Writer
 		return err
 	}
 	var result struct {
+		Reader   string          `json:"reader"`
 		Document json.RawMessage `json:"document"`
 	}
 	err = corpus.hosted.Read(ctx, corpusPrefix+"/fetch", url.Values{"locator": {locator}}, &result)
@@ -129,8 +200,13 @@ func corpusFetch(ctx context.Context, locator string, asJSON bool, out io.Writer
 		return fmt.Errorf("fetch: %w", err)
 	}
 	if asJSON {
-		cli.Writef(out, "%s\n", result.Document)
-		return nil
+		var document map[string]json.RawMessage
+		if err := json.Unmarshal(result.Document, &document); err != nil {
+			return fmt.Errorf("fetch: %w", err)
+		}
+		document["reader"], _ = json.Marshal(result.Reader)
+		document["corpus"], _ = json.Marshal(corpus.base)
+		return json.NewEncoder(out).Encode(document)
 	}
 	var document struct {
 		Markdown string `json:"markdown"`

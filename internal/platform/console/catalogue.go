@@ -384,7 +384,7 @@ func operations() []Operation {
 			Summary:    "List every document the reader may fetch, newest meeting first, without its markdown",
 			Capability: "search",
 			Arity:      ArityNone,
-			Bindings:   []Binding{rest("documents")},
+			Bindings:   []Binding{rest("documents"), cappy("list")},
 		},
 		{
 			// REST only: an agent wants documents and a copier wants keys.

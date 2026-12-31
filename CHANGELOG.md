@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.146.0](https://github.com/morris-frank/cappy/compare/v3.145.0...v3.146.0) (2026-12-31)
+
+
+### Fixes
+
+* **deploy:** cross-compile corpus image for target ([#10](https://github.com/morris-frank/cappy/issues/10)) ([78f30c4](https://github.com/morris-frank/cappy/commit/78f30c42024ecb4067b7d144e6062175bcb37c7c))
+
 ## [3.145.0](https://github.com/morris-frank/cappy/compare/v3.144.0...v3.145.0) (2026-12-31)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.145.0](https://github.com/morris-frank/cappy/compare/v3.144.0...v3.145.0) (2026-12-31)
+
+
+### Features
+
+* list readable corpus documents with verified identity ([#8](https://github.com/morris-frank/cappy/issues/8)) ([e91e1cb](https://github.com/morris-frank/cappy/commit/e91e1cb735e56596600b40cb17e913dceed45cd3))
+
 ## [3.144.0](https://github.com/morris-frank/cappy/compare/v3.143.0...v3.144.0) (2026-12-19)
 
 

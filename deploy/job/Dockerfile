@@ -9,7 +9,10 @@
 # Slack, Zotero, the public sources and a bucket, and everything else in an image is attack surface that has
 # to be patched — so this shares the repository and nothing else, which is what
 # keeps the two from drifting into one image that suits neither.
-FROM golang:1.26-bookworm AS build
+# Use the builder's native Go toolchain and cross-compile for the target;
+# emulating the target toolchain crashes on Apple Silicon.
+FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /src
 # go.mod and go.sum first so the module download layer survives source edits.
 COPY go.mod go.sum ./
@@ -32,7 +35,7 @@ ARG VERSION=dev
 # The build cache is a cache mount, not layer content: in the layer, every
 # deploy left a fresh ~420MB of it behind until Docker's disk filled.
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -trimpath -ldflags "-X main.version=$VERSION" -o /out/cappy-corpus ./cmd/cappy-corpus
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-X main.version=$VERSION" -o /out/cappy-corpus ./cmd/cappy-corpus
 
 # Distroless static: certificates, timezone stubs, /etc/passwd, and no shell.
 # Pinned by digest, because a tag is a moving target and an image nobody can

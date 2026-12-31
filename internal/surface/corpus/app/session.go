@@ -19,23 +19,27 @@ const sessionSource = "sessions"
 // holds: how many turns its transcript draws and how large that is. The
 // index keeps a document's lead alone, so it carries these beside it.
 type SessionFacts struct {
-	Turns int `json:"turns"`
-	Bytes int `json:"bytes"`
+	Turns     int  `json:"turns"`
+	UserTurns *int `json:"userTurns,omitempty"`
+	Bytes     int  `json:"bytes"`
 	// Prompts is how many of its user turns a person typed, as userTurn
 	// reads them: nil where an index counted before it was counted.
 	Prompts *int `json:"prompts,omitempty"`
 }
 
-// SessionFactsOf counts a session note's turns and typed prompts and measures it.
+// SessionFactsOf counts a session note's turns, user turns and typed prompts and measures it.
 func SessionFactsOf(markdown string) *SessionFacts {
 	_, turns := readSession(withoutFrontmatter(markdown))
-	typed := 0
+	typed, userTurns := 0, 0
 	for _, turn := range turns {
+		if turn.Role == "user" {
+			userTurns++
+		}
 		if turn.typed() {
 			typed++
 		}
 	}
-	return &SessionFacts{Turns: len(turns), Bytes: len(markdown), Prompts: &typed}
+	return &SessionFacts{Turns: len(turns), UserTurns: &userTurns, Bytes: len(markdown), Prompts: &typed}
 }
 
 // typed is whether a person typed the turn: a user turn, not blank, that

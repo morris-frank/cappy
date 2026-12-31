@@ -769,9 +769,12 @@ type Entry struct {
 	Topic      *Topic `json:"-"`
 	TopicModel string `json:"-"`
 	// Session and Duration are an agent session's turns and size, and how
-	// long it ran ("" unknown).
-	Session  *SessionFacts `json:"-"`
-	Duration string        `json:"-"`
+	// long it ran ("" unknown). StartedAt and EndedAt preserve the exact
+	// RFC3339 boundaries a listing client needs beside the day in Date.
+	Session   *SessionFacts `json:"session,omitempty"`
+	Duration  string        `json:"-"`
+	StartedAt string        `json:"startedAt,omitempty"`
+	EndedAt   string        `json:"endedAt,omitempty"`
 	// Agent, Models and Repository are a session's harness, the models it
 	// answered under and its repository, as its Filter menu offers them.
 	Agent, Repository string   `json:"-"`
@@ -819,6 +822,8 @@ func (d Document) Entry() Entry {
 		if entry.Session = d.Session; entry.Session == nil {
 			entry.Session = SessionFactsOf(d.Markdown)
 		}
+		entry.StartedAt = frontmatterValue(fields, "startedAt")
+		entry.EndedAt = frontmatterValue(fields, "endedAt")
 		ended, _ := time.Parse(time.RFC3339, frontmatterValue(fields, "endedAt"))
 		entry.Duration = duration(started, ended)
 		if harness := frontmatterValue(fields, "agent"); harness != "" {
@@ -1192,6 +1197,7 @@ type SearchResult struct {
 // FetchResult is document-read's payload.
 type FetchResult struct {
 	SchemaVersion int      `json:"schemaVersion"`
+	Reader        string   `json:"reader,omitempty"`
 	Document      Document `json:"document"`
 }
 
@@ -1199,6 +1205,7 @@ type FetchResult struct {
 type ListResult struct {
 	SchemaVersion int     `json:"schemaVersion"`
 	Scope         string  `json:"scope"`
+	Reader        string  `json:"reader,omitempty"`
 	Documents     []Entry `json:"documents"`
 }
 
@@ -1228,8 +1235,9 @@ func (a *Answers) List(ctx context.Context, _ string) (console.Result, error) {
 		return console.Result{}, fmt.Errorf("list the corpus: %w", err)
 	}
 	entries, scope := orEmpty(entries), scopeOf(ctx)
+	reader, _ := ReaderFrom(ctx)
 	return answered("document-list", fmt.Sprintf("%d documents in %s", len(entries), scope),
-		ListResult{SchemaVersion: resultVersion, Scope: scope, Documents: entries}), nil
+		ListResult{SchemaVersion: resultVersion, Scope: scope, Reader: reader, Documents: entries}), nil
 }
 
 // scopeOf names the scope ctx is answered from: ScopeReadable where a reader
@@ -1253,7 +1261,8 @@ func (a *Answers) Fetch(ctx context.Context, locator string) (console.Result, er
 	if !found {
 		return console.Result{}, ErrNotFound
 	}
-	return answered("document-read", "one document", FetchResult{SchemaVersion: resultVersion, Document: doc}), nil
+	reader, _ := ReaderFrom(ctx)
+	return answered("document-read", "one document", FetchResult{SchemaVersion: resultVersion, Reader: reader, Document: doc}), nil
 }
 
 // answered is operation's ok result: summary for a human, data its versioned

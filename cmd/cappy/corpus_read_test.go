@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -48,6 +49,73 @@ func TestAnAgentSearchesAndFetchesWithTheInjectedToken(t *testing.T) {
 	}
 	if got := out.String(); got != "# b\n" {
 		t.Errorf("fetch = %q", got)
+	}
+}
+
+// A listing keeps every readable owner's sessions and exposes the facts the
+// sessions browser needs without fetching every transcript.
+func TestAnAgentListsEveryReadableSession(t *testing.T) {
+	t.Setenv("CAPPY_DATA_DIR", t.TempDir())
+	serve := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/documents" || r.Header.Get("Authorization") != "Bearer jwt" {
+			http.Error(w, "no", http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"data":{"reader":"ada@example.com","documents":[{"source":"sessions","title":"one","locator":"claude-code/1","date":"2026-12-01","participants":["ada@example.com"],"startedAt":"2026-12-01T09:00:00Z","endedAt":"2026-12-01T10:00:00Z","session":{"turns":4,"userTurns":1,"bytes":100,"prompts":1}},{"source":"sessions","title":"two","locator":"codex/2","date":"2026-12-02","participants":["bob@example.com"],"session":{"turns":2,"userTurns":1,"bytes":50,"prompts":1}},{"source":"slack","title":"other","locator":"slack/3"}]}}`))
+	}))
+	defer serve.Close()
+	env := envOf(map[string]string{envCorpusURL: serve.URL, envCorpusToken: "jwt"})
+
+	var out bytes.Buffer
+	if err := corpusList(t.Context(), []string{"sessions"}, true, &out, env); err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		Reader    string `json:"reader"`
+		Corpus    string `json:"corpus"`
+		Documents []struct {
+			Locator      string   `json:"locator"`
+			Participants []string `json:"participants"`
+			Session      *struct {
+				UserTurns int `json:"userTurns"`
+			} `json:"session"`
+		} `json:"documents"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Documents) != 2 || result.Documents[0].Participants[0] != "ada@example.com" || result.Documents[1].Participants[0] != "bob@example.com" || result.Documents[0].Session.UserTurns != 1 {
+		t.Errorf("list = %s, want both owners' sessions with their facts", out.String())
+	}
+	if result.Reader != "ada@example.com" || result.Corpus != serve.URL {
+		t.Errorf("list identity = %q at %q, want the verified reader and corpus", result.Reader, result.Corpus)
+	}
+}
+
+// A JSON fetch carries the verified identity beside the unchanged document
+// fields, so a client can re-check it before writing a reader-scoped cache.
+func TestAJSONFetchNamesTheVerifiedReaderAndCorpus(t *testing.T) {
+	t.Setenv("CAPPY_DATA_DIR", t.TempDir())
+	serve := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"data":{"reader":"ada@example.com","document":{"locator":"codex/1","markdown":"# one\n"}}}`))
+	}))
+	defer serve.Close()
+	env := envOf(map[string]string{envCorpusURL: serve.URL, envCorpusToken: "jwt"})
+	var out bytes.Buffer
+	if err := corpusFetch(t.Context(), "codex/1", true, &out, env); err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Locator  string `json:"locator"`
+		Markdown string `json:"markdown"`
+		Reader   string `json:"reader"`
+		Corpus   string `json:"corpus"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Locator != "codex/1" || got.Markdown != "# one\n" || got.Reader != "ada@example.com" || got.Corpus != serve.URL {
+		t.Errorf("fetch = %s, want document fields plus verified identity", out.String())
 	}
 }
 

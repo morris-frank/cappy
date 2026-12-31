@@ -137,7 +137,7 @@ func newRootCmd() *cobra.Command {
 		{"capture", "Capture", []*cobra.Command{
 			cli.Area("capture", "Render hosted custody into the vault", newPublishCmd()),
 		}},
-		{"corpus", "Corpus", []*cobra.Command{newSearchCmd(), newFetchCmd()}},
+		{"corpus", "Corpus", []*cobra.Command{newSearchCmd(), newListCmd(), newFetchCmd()}},
 		{"desk", "Desk", []*cobra.Command{launch, newSetupCmd(), newWatchCmd(), newInstallCmd(), newWorkerCmd(), newUpgradeCmd(), newVaultCmd(), newGitCredentialCmd(), newLoginCmd()}},
 	} {
 		root.AddGroup(&cobra.Group{ID: topic.id, Title: topic.title})

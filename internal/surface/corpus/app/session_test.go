@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"encoding/json"
 	"log/slog"
 	"strings"
 	"testing"
@@ -63,6 +64,73 @@ The lower block responded only where phosphorus was already low.
 
 func sessionDoc() Document {
 	return Document{Source: "sessions", Title: "Nitrate panel review", Locator: "claude-code/3f6c2a1e", Markdown: sessionNote}
+}
+
+// The document listing carries a session's counts and exact boundaries; the
+// browser can therefore list every owner without fetching every transcript.
+func TestASessionListingCarriesFactsAndTimestamps(t *testing.T) {
+	result, err := NewAnswers(&fakeCorpus{docs: []Document{sessionDoc()}}, nil).List(WithReader(t.Context(), "ada@acme.example"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(result.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload struct {
+		Reader    string `json:"reader"`
+		Documents []struct {
+			Participants []string      `json:"participants"`
+			StartedAt    string        `json:"startedAt"`
+			EndedAt      string        `json:"endedAt"`
+			Session      *SessionFacts `json:"session"`
+		} `json:"documents"`
+	}
+	if err := json.Unmarshal(data, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Reader != "ada@acme.example" {
+		t.Errorf("reader = %q, want the verified reader for cache scoping", payload.Reader)
+	}
+	got := payload.Documents[0]
+	if len(got.Participants) != 1 || got.Participants[0] != "ada@acme.example" || got.StartedAt != "2026-08-04T09:00:00Z" || got.EndedAt != "2026-08-04T10:12:30Z" {
+		t.Errorf("session listing = %s, want owner and exact timestamps", data)
+	}
+	if got.Session == nil || got.Session.Turns != 4 || got.Session.UserTurns == nil || *got.Session.UserTurns != 1 || got.Session.Prompts == nil || *got.Session.Prompts != 1 || got.Session.Bytes != len(sessionNote) {
+		t.Errorf("session facts = %+v, want four turns, one user turn and one typed prompt", got.Session)
+	}
+}
+
+// A fetch names the same verified reader as the listing for cache scoping.
+func TestASessionFetchNamesTheVerifiedReader(t *testing.T) {
+	result, err := NewAnswers(&fakeCorpus{docs: []Document{sessionDoc()}}, nil).Fetch(WithReader(t.Context(), "ada@acme.example"), "claude-code/3f6c2a1e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(result.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload struct {
+		Reader string `json:"reader"`
+	}
+	if err := json.Unmarshal(data, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Reader != "ada@acme.example" {
+		t.Errorf("reader = %q, want ada@acme.example", payload.Reader)
+	}
+}
+
+// An index written before user turns were counted stays unknown, not zero.
+func TestAnOldSessionFactsRecordKeepsUserTurnsUnknown(t *testing.T) {
+	var facts SessionFacts
+	if err := json.Unmarshal([]byte(`{"turns":4,"bytes":10}`), &facts); err != nil {
+		t.Fatal(err)
+	}
+	if facts.UserTurns != nil {
+		t.Errorf("UserTurns = %d, want nil for an old index", *facts.UserTurns)
+	}
 }
 
 // A session is dated by when it started, and its row counts its turns

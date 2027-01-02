@@ -142,7 +142,7 @@ func TestAnUnknownClaimAndAPendingTranscriptStayReadable(t *testing.T) {
 	keepsTheRecord(t, body)
 	for _, want := range []string{
 		`<dt>Claim</dt><dd><span class="meta">claim unknown</span></dd>`,
-		`<dt>Date</dt><dd><time class="num" datetime="2026-10-28" title="2026-10-28">Oct 28</time> <span class="meta">claim unknown</span> <span class="meta">source not recorded</span></dd>`,
+		`<dt>Date</dt><dd><time class="num" datetime="2026-10-28" title="2026-10-28">Oct 28` + ofYear(2026) + `</time> <span class="meta">claim unknown</span> <span class="meta">source not recorded</span></dd>`,
 		`<dt>Transcript</dt><dd><span class="state-pending">Pending</span>`,
 	} {
 		if !strings.Contains(drawer, want) {

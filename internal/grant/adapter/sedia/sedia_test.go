@@ -33,9 +33,10 @@ func page(n int) map[string]any {
 		"url": []string{"https://example.org/competitive-calls-cs/1"},
 	}
 	results := []any{}
-	if n == 1 {
+	switch n {
+	case 1:
 		results = []any{map[string]any{"metadata": topic}}
-	} else if n == 2 {
+	case 2:
 		results = []any{map[string]any{"metadata": cascade}}
 	}
 	return map[string]any{"totalResults": 2, "results": results}

@@ -26,7 +26,8 @@ func TestReachFollowsTheChainFromAPassIntoCustody(t *testing.T) {
 	transcript := capture("aa", intake("transcript"), func(c *domain.Capture) { c.PairKey = "pair-1" })
 	teamsRecording := capture("bb", recording, intake("teams-recording"), func(c *domain.Capture) { c.PairKey = "pair-1" })
 	driveRecording := capture("bb", recording, intake("drive-recording"), func(c *domain.Capture) { c.SourceKind = "onedrive" })
-	unrelated := capture("cc", intake("unrelated"), func(c *domain.Capture) { c.PairKey = "pair-2" })
+	unrelated := capture("cc", intake("unrelated"), at(time.Date(2026, 8, 5, 9, 30, 0, 0, time.UTC), domain.DatePrecisionDateTime),
+		func(c *domain.Capture) { c.PairKey = "pair-2" })
 
 	held := []domain.Capture{transcript, unrelated, teamsRecording, driveRecording}
 	got := intakeIDs(domain.Reach(held, []domain.Capture{driveRecording}, nil, berlin))
@@ -64,7 +65,8 @@ func TestReachTakesNothingGroupWouldNotJoin(t *testing.T) {
 		capture("bb", intake("next-week"), at(time.Date(2026, 8, 11, 9, 0, 0, 0, time.UTC), domain.DatePrecisionDateTime),
 			func(c *domain.Capture) { c.PairKey = "reused" }),
 		capture("aa", intake("dateless"), at(time.Time{}, domain.DatePrecisionDate)),
-		capture("dd", intake("series"), func(c *domain.Capture) { c.SeriesKey = "standup" }),
+		// A recording: any transcript of the pass's date is reached for its words.
+		capture("dd", recording, intake("series"), func(c *domain.Capture) { c.SeriesKey = "standup" }),
 	}
 
 	if got := domain.Reach(held, pass, nil, berlin); len(got) != 1 {

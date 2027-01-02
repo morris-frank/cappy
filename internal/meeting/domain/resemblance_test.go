@@ -2,6 +2,7 @@ package domain_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -110,7 +111,10 @@ func TestResemblanceLeavesApart(t *testing.T) {
 			if meetings := domain.Assemble(held, nil, berlin); len(meetings) != 2 {
 				t.Fatalf("got %d meetings, want 2", len(meetings))
 			}
-			if reached := domain.Reach(held[:1], held[1:], nil, berlin); len(reached) != 1 {
+			// A recording, or every transcript of its date is reached for its words.
+			probe := held[0]
+			recording(&probe)
+			if reached := domain.Reach([]domain.Capture{probe}, held[1:], nil, berlin); len(reached) != 1 {
 				t.Errorf("Reach() = %v, want nothing reached", intakeIDs(reached))
 			}
 		})
@@ -225,5 +229,82 @@ func TestLiveFilingJoinsItsRecordedCallOnTime(t *testing.T) {
 	}
 	if len(meetings) != 3 {
 		t.Errorf("got %d meetings, want the two calls and the unmatched filing", len(meetings))
+	}
+}
+
+// talk is a made-up conversation of n words drawn from seed, every
+// fifteenth word misheard where misheard is set, as a second recorder's
+// speech-to-text would.
+func talk(seed uint32, n int, misheard bool) func(*domain.Capture) {
+	vocabulary := strings.Fields("soil sample plot yield trial nitrogen root fungus crop field site season model batch lab report week data result check plan")
+	return func(c *domain.Capture) {
+		words := make([]string, n)
+		for i := range words {
+			seed = seed*1664525 + 1013904223
+			words[i] = vocabulary[seed>>24%uint32(len(vocabulary))]
+			if misheard && i%15 == 7 {
+				words[i] = "uh"
+			}
+		}
+		c.Utterances = nil
+		for i := 0; i < n; i += 20 {
+			c.Utterances = append(c.Utterances, domain.Utterance{Speaker: "Speaker 0", Text: strings.Join(words[i:min(i+20, n)], " ")})
+		}
+	}
+}
+
+// Two captures whose transcripts hold the same words are one call, whatever
+// their titles, attendees, sources or start: a Jamie transcript and a filed
+// copy of the call's captions that started forty minutes apart.
+func TestSameWordsJoinTwoCapturesOfOneCall(t *testing.T) {
+	jamie := recorded("aa", "jamie", 0, "Daily Brief")
+	talk(1, 600, false)(&jamie)
+	filed := recorded("bb", "local-file", 40, "f00d.vtt")
+	talk(1, 600, true)(&filed)
+	held := []domain.Capture{jamie, filed}
+
+	if reached := domain.Reach(held[:1], held[1:], nil, berlin); len(reached) != 2 {
+		t.Fatalf("Reach() = %v, want the other transcript of the day", intakeIDs(reached))
+	}
+	if meetings := domain.Assemble(held, nil, berlin); len(meetings) != 1 {
+		t.Fatalf("got %d meetings, want one", len(meetings))
+	}
+	separate := override(domain.OverrideSeparate, anchors("sha256:aa", "sha256:bb"))
+	if meetings := domain.Assemble(held, []domain.Override{separate}, berlin); len(meetings) != 2 {
+		t.Fatalf("got %d meetings, want the separate to hold", len(meetings))
+	}
+}
+
+// What the same words leave apart: a recurring meeting whose agenda was
+// read out in both, and one call's words on another day.
+func TestSameWordsLeaveApart(t *testing.T) {
+	agenda := func(c *domain.Capture) {
+		c.Utterances = append(c.Utterances, domain.Utterance{Speaker: "Ada", Text: strings.Repeat("first the lab report then the trial plan then the site check ", 3)})
+	}
+	morning := recorded("aa", "jamie", 0, "Weekly")
+	talk(1, 600, false)(&morning)
+	agenda(&morning)
+	evening := recorded("bb", "jamie", 240, "Weekly")
+	talk(2, 600, false)(&evening)
+	agenda(&evening)
+	nextDay := recorded("cc", "local-file", 24*60, "f00d.vtt")
+	talk(1, 600, true)(&nextDay)
+
+	// A Jamie recorder left running from the meeting before into the call:
+	// half its words are the call's, half another conversation.
+	straddling := recorded("dd", "jamie", -30, "Before")
+	talk(3, 600, false)(&straddling)
+	call := recorded("ee", "teams", 0, "Call")
+	talk(1, 600, false)(&call)
+	straddling.Utterances = append(straddling.Utterances, call.Utterances...)
+	talk(4, 600, false)(&call)
+	call.Utterances = append(straddling.Utterances[30:], call.Utterances...)
+
+	for name, pair := range map[string][]domain.Capture{
+		"a shared agenda": {morning, evening}, "another day": {morning, nextDay}, "a recorder straddling two meetings": {straddling, call},
+	} {
+		if meetings := domain.Assemble(pair, nil, berlin); len(meetings) != 2 {
+			t.Errorf("%s: got %d meetings, want 2", name, len(meetings))
+		}
 	}
 }

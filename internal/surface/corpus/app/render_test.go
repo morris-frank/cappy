@@ -20,6 +20,15 @@ import (
 	"github.com/morris-frank/cappy/internal/platform/web"
 )
 
+// ofYear is what web.PrettyDate adds to a date outside today's year, so a
+// fixture's fixed date reads the same in any year the tests run.
+func ofYear(year int) string {
+	if year == time.Now().Year() {
+		return ""
+	}
+	return ", " + strconv.Itoa(year)
+}
+
 func TestShowRendersADocumentsMarkdownWithItsScriptStripped(t *testing.T) {
 	doc := Document{Source: "slack", Title: "trial", Locator: "slack/channels/C1/messages/1", Markdown: "# Plot 4\n\nnitrogen **up**\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[click](javascript:alert(3))\n"}
 	page := NewPage(NewAnswers(&fakeCorpus{docs: []Document{doc}}, nil), slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)))
@@ -202,7 +211,7 @@ func TestShowDrawsNoSummaryOrPlayerAMeetingLacks(t *testing.T) {
 			t.Errorf("the page draws %q:\n%s", banned, body)
 		}
 	}
-	if want := `<dt>Date</dt><dd><time class="num" datetime="2026-10-01" title="2026-10-01">Oct 1</time> <span class="claim claim-measured"><span class="claim-glyph" aria-hidden="true"></span>recorded</span> <span class="meta">from graph</span></dd>`; !strings.Contains(body, want) {
+	if want := `<dt>Date</dt><dd><time class="num" datetime="2026-10-01" title="2026-10-01">Oct 1` + ofYear(2026) + `</time> <span class="claim claim-measured"><span class="claim-glyph" aria-hidden="true"></span>recorded</span> <span class="meta">from graph</span></dd>`; !strings.Contains(body, want) {
 		t.Errorf("the date does not carry its claim's mark and word:\n%s", body)
 	}
 }

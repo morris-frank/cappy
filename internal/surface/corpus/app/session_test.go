@@ -174,7 +174,7 @@ func TestASessionsPageIsAConversation(t *testing.T) {
 	_, aside, _ := strings.Cut(rest, `<aside class="lane lane-aside show-side"`)
 	for _, want := range []string{
 		// Date is when it started alone; how long it ran is its own row.
-		`<dt>Date</dt><dd><time class="num" datetime="2026-08-04T09:00:00Z" title="2026-08-04 09:00 UTC">Aug 4, 09:00</time></dd>`,
+		`<dt>Date</dt><dd><time class="num" datetime="2026-08-04T09:00:00Z" title="2026-08-04 09:00 UTC">Aug 4` + ofYear(2026) + `, 09:00</time></dd>`,
 		`<dt>Duration</dt><dd><span class="num">1 h 12 min</span></dd>`,
 		`<dt>Turns</dt><dd><span class="num">4</span></dd>`,
 		// A bare directory names no remote, so repository and branch are one plain row.

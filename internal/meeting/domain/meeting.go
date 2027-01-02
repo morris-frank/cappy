@@ -477,8 +477,8 @@ const (
 	// OutcomeForeign found a file under this name that cappy did not write.
 	OutcomeForeign PublishOutcome = "foreign"
 	// OutcomeDuplicate found a second note carrying this meeting's identity —
-	// the one a meeting that absorbed another left behind. It is reported and
-	// left on disk, never deleted or rewritten.
+	// the one a meeting that absorbed another left behind — that somebody wrote
+	// into. It is reported and kept; an untouched one is removed.
 	OutcomeDuplicate PublishOutcome = "duplicate"
 	// OutcomeQuarantined declined to publish a meeting with no date. The date
 	// gate lives at the projection: a note with no date has nowhere to be filed

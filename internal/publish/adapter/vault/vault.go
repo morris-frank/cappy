@@ -77,9 +77,11 @@ func (p Publisher) inspectAll(ctx context.Context, publication publish.Publicati
 // beside one of cappy's own whenever the candidate order shifted — which is
 // exactly what a meeting gaining a part does.
 //
-// Every later note carrying the identity is reported beside it and left
-// alone. Two can exist when a meeting absorbs another whose note was already
-// published; deleting one would guess which holds somebody's words.
+// Every later note carrying the identity is superseded: two can exist when a
+// meeting absorbs another whose note was already published. One that is
+// cappy's render and nothing else is a projection and is removed (operator
+// decision of 2027-01-02, reversing "left alone"); one anybody wrote into is
+// reported beside it and kept.
 func (p Publisher) adopt(ctx context.Context, publication publish.Publication, names []string, found []inspection) (publish.Result, bool, error) {
 	i := slices.IndexFunc(found, inspection.ours)
 	if i < 0 {
@@ -94,11 +96,35 @@ func (p Publisher) adopt(ctx context.Context, publication publish.Publication, n
 		}
 	}
 	for j := i + 1; j < len(found); j++ {
-		if found[j].ours() {
+		if !found[j].ours() {
+			continue
+		}
+		removed, err := p.removeUntouched(ctx, publication, found[j], names[j])
+		if err != nil {
+			return publish.Result{}, false, err
+		}
+		if !removed {
 			result.Duplicates = append(result.Duplicates, p.result(publish.OutcomeDuplicate, names[j]))
 		}
 	}
 	return result, true, nil
+}
+
+// removeUntouched removes a superseded note that okf.Reopen reads as cappy's
+// render alone: its territory sealed, no key and no line outside it. A store
+// that cannot remove keeps the note, reported.
+func (p Publisher) removeUntouched(ctx context.Context, publication publish.Publication, seen inspection, key string) (bool, error) {
+	remover, ok := p.objects.(objectstore.Remover)
+	if !ok {
+		return false, nil
+	}
+	if _, ok := okf.Reopen(seen.note, publish.Territory(publication.Note.Vocabulary), publish.IntegrityKey); !ok {
+		return false, nil
+	}
+	if err := remover.Remove(ctx, key); err != nil && !errors.Is(err, objectstore.ErrNotFound) {
+		return false, fmt.Errorf("vault: remove superseded %s: %w", p.objects.Location(key), err)
+	}
+	return true, nil
 }
 
 // create writes the note at the first free candidate name, found holding one

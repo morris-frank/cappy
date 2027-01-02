@@ -81,8 +81,9 @@ type Result struct {
 	Outcome domain.PublishOutcome
 	// Path is the note, or empty for a quarantined meeting that has none.
 	Path string
-	// Duplicates are the other notes carrying this meeting's identity, each an
-	// OutcomeDuplicate that publishing left alone.
+	// Duplicates are the other notes carrying this meeting's identity that
+	// somebody wrote into, each an OutcomeDuplicate publishing kept; one that
+	// is cappy's render alone is removed instead.
 	Duplicates []string
 }
 

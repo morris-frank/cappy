@@ -17,9 +17,11 @@ import (
 	automationapp "github.com/morris-frank/cappy/internal/automation/app"
 	automationdomain "github.com/morris-frank/cappy/internal/automation/domain"
 	"github.com/morris-frank/cappy/internal/intake/adapter/msgraph"
+	meetingdomain "github.com/morris-frank/cappy/internal/meeting/domain"
 	"github.com/morris-frank/cappy/internal/platform/cli"
 	"github.com/morris-frank/cappy/internal/platform/config"
 	"github.com/morris-frank/cappy/internal/platform/console"
+	"github.com/morris-frank/cappy/internal/platform/objectstore"
 	"github.com/morris-frank/cappy/internal/platform/runtime"
 	"github.com/morris-frank/cappy/internal/platform/theme"
 	"github.com/morris-frank/cappy/internal/runlog/adapter/runstore"
@@ -44,9 +46,17 @@ const (
 	recordLookback    = 15 * time.Minute
 )
 
+// defaultReconcileDays is how far back a run checks for missing transcripts,
+// and reconcileGrace how long after a meeting's end its transcript may still
+// arrive before its absence is a gap.
+const (
+	defaultReconcileDays = 1
+	reconcileGrace       = 2 * time.Hour
+)
+
 func newRecordCmd() *cobra.Command {
 	var dryRun bool
-	var days int
+	var days, reconcileDays int
 
 	cmd := cli.OperationCmd(console.SurfaceCorpus, "cappy-corpus", "capture-record")
 	cmd.Long = `For every user on the Graph consent register, as that user and with their
@@ -55,14 +65,21 @@ organise whose every invitee is on ` + envRecordingDomains + ` and registered
 too, and off for every other meeting they organise. A distribution list is
 never a registered user, so a meeting invited to one does not record.
 
+Then, for the meetings the same gate admitted over the last --reconcile-days,
+whose end and a grace of two hours have passed, check that the corpus holds a
+transcript of each, and list the ones it does not: nothing held, or held with
+no transcript. A calendar not read is listed as unread, never as no gaps.
+
 Re-decided on every run. A user whose token is dead is skipped and nothing of
 theirs is written. Disabled, and a no-op that says so, while
 ` + envRecordingDomains + ` is unset or config.toml's [teams_signin] is incomplete.`
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		return autoRecord(cmd.Context(), !dryRun, days, cmd.OutOrStdout(), cmd.ErrOrStderr())
+		return autoRecord(cmd.Context(), !dryRun, days, reconcileDays, cmd.OutOrStdout(), cmd.ErrOrStderr())
 	}
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Decide every meeting and write none")
 	cmd.Flags().IntVar(&days, "days", defaultRecordDays, "How many days ahead to read each calendar")
+	cmd.Flags().IntVar(&reconcileDays, "reconcile-days", defaultReconcileDays,
+		"How many days back to check each admitted meeting for a transcript in the corpus; 0 checks none")
 	return cmd
 }
 
@@ -75,6 +92,36 @@ type recordResult struct {
 	Window   *recordWindow `json:"window,omitempty"`
 	Domains  []string      `json:"internalDomains,omitempty"`
 	Users    []recordUser  `json:"users"`
+	// Transcripts is the missing-transcript check, absent where it did not
+	// run; Unchecked is why it failed as a whole.
+	Transcripts []transcriptCheck `json:"transcripts,omitempty"`
+	Unchecked   string            `json:"transcriptsUnchecked,omitempty"`
+}
+
+// transcriptCheck is one registered user's admitted meetings checked against
+// the corpus. Unread is why their calendar was not read: unknown, not zero.
+type transcriptCheck struct {
+	UPN        string          `json:"upn"`
+	Unread     string          `json:"unread,omitempty"`
+	Checked    int             `json:"checked"`
+	Pending    int             `json:"pending"`
+	Gaps       []transcriptGap `json:"gaps"`
+	Duplicates []duplicateGap  `json:"duplicates,omitempty"`
+}
+
+type transcriptGap struct {
+	Subject string   `json:"subject,omitempty"`
+	Start   string   `json:"start"`
+	Reason  string   `json:"reason"`
+	Held    []string `json:"held,omitempty"`
+}
+
+// duplicateGap is an untranscribed meeting beside the transcribed one of the
+// same occurrence: a merge assembly missed, not a missing transcript.
+type duplicateGap struct {
+	Date  string `json:"date"`
+	Shell string `json:"shell"`
+	Of    string `json:"of"`
 }
 
 type recordWindow struct {
@@ -100,7 +147,7 @@ type recordRow struct {
 	Error     string `json:"error,omitempty"`
 }
 
-func autoRecord(ctx context.Context, apply bool, days int, stdout, stderr io.Writer) error {
+func autoRecord(ctx context.Context, apply bool, days, reconcileDays int, stdout, stderr io.Writer) error {
 	cfg, err := config.LoadFromDataDir()
 	if err != nil {
 		return err
@@ -117,11 +164,94 @@ func autoRecord(ctx context.Context, apply bool, days int, stdout, stderr io.Wri
 	if err != nil {
 		return err
 	}
-	pass, err := runAutoRecord(ctx, signIn, domains, window, apply)
+	client, err := signIn.userClients(ctx)
 	if err != nil {
 		return err
 	}
-	return reportAutoRecord(ctx, pass, stdout, stderr)
+	mailboxes := automationgraph.NewMailboxes(func(userID string) automationgraph.Transport { return client(userID) })
+	register := consentRegister{signIn.tokens}
+	pass, err := runAutoRecord(ctx, register, mailboxes, domains, window, apply)
+	if err != nil {
+		return err
+	}
+	result := renderRecord(pass)
+	if reconcileDays > 0 {
+		checkTranscripts(ctx, &result, register, mailboxes, domains, reconcileDays)
+	}
+	return reportAutoRecord(ctx, pass, result, stdout, stderr)
+}
+
+// checkTranscripts runs the missing-transcript check over the last days and
+// adds it to result, a failure of the whole check recorded as Unchecked.
+func checkTranscripts(ctx context.Context, result *recordResult, register automationapp.Register, mailboxes automationapp.Mailboxes, domains []string, days int) {
+	now := time.Now()
+	zone, err := time.LoadLocation(meetingdomain.DefaultZone)
+	if err != nil {
+		result.Unchecked = err.Error()
+		return
+	}
+	window, err := automationdomain.NewWindow(now.AddDate(0, 0, -days), now)
+	if err != nil {
+		result.Unchecked = err.Error()
+		return
+	}
+	data, err := dataStore()
+	if err != nil {
+		result.Unchecked = err.Error()
+		return
+	}
+	users, err := automationapp.Reconcile(ctx, register, mailboxes, domains, window, heldMeetings{data}, now, reconcileGrace, zone)
+	if err != nil {
+		result.Unchecked = err.Error()
+		return
+	}
+	result.Transcripts = renderTranscripts(users, zone)
+}
+
+func renderTranscripts(users []automationapp.UserReconciliation, zone *time.Location) []transcriptCheck {
+	checks := make([]transcriptCheck, 0, len(users))
+	for _, user := range users {
+		check := transcriptCheck{UPN: user.UPN, Unread: errorText(user.Unread), Checked: user.Checked, Pending: user.Pending, Gaps: []transcriptGap{}}
+		for _, gap := range user.Gaps {
+			check.Gaps = append(check.Gaps, transcriptGap{Subject: gap.Subject, Start: gap.Start.In(zone).Format("2006-01-02 15:04"), Reason: string(gap.Reason), Held: gap.Held})
+		}
+		for _, d := range user.Duplicates {
+			check.Duplicates = append(check.Duplicates, duplicateGap{Date: d.Date, Shell: d.Shell, Of: d.Of})
+		}
+		checks = append(checks, check)
+	}
+	return checks
+}
+
+// heldMeetings is the corpus's meeting projection as the check reads it.
+type heldMeetings struct{ data objectstore.Store }
+
+func (h heldMeetings) Held(ctx context.Context) ([]automationdomain.HeldMeeting, error) {
+	rows, _, err := meetingRowsIn(ctx, h.data, io.Discard, false)
+	if err != nil {
+		return nil, err
+	}
+	held := make([]automationdomain.HeldMeeting, 0, len(rows))
+	for _, row := range rows {
+		m := row.Meeting
+		thread := automationdomain.ThreadID(m.SourceURL)
+		if thread == "" {
+			thread = automationdomain.ThreadFromSeriesKey(m.SeriesKey)
+		}
+		entry := automationdomain.HeldMeeting{
+			Label: row.Label, JoinURL: m.SourceURL, Thread: thread, Date: m.Date,
+			Approximate: m.DatePrecision == meetingdomain.DatePrecisionApproximate,
+			Transcribed: m.Status() == meetingdomain.StatusReady && len(m.Utterances) > 0,
+		}
+		for _, p := range m.Participants {
+			if p.Role == "organizer" {
+				entry.Organizer = p.Handle
+			}
+			entry.Attendees = append(entry.Attendees, p.Handle)
+		}
+		held = append(held, entry)
+	}
+	return held, nil
 }
 
 // autoRecordDisabled is why the pass is off, empty when it may run.
@@ -151,18 +281,14 @@ func autoRecordWindow(days int) (automationdomain.Window, error) {
 
 // runAutoRecord runs the pass and records it as one run, the pass's own
 // failure outranking the run record's.
-func runAutoRecord(ctx context.Context, signIn *teamsSignIn, domains []string, window automationdomain.Window, apply bool) (automationapp.Pass, error) {
-	client, err := signIn.userClients(ctx)
-	if err != nil {
-		return automationapp.Pass{}, err
-	}
+func runAutoRecord(ctx context.Context, register automationapp.Register, mailboxes automationapp.Mailboxes, domains []string, window automationdomain.Window, apply bool) (automationapp.Pass, error) {
 	recorder, err := newRecorder()
 	if err != nil {
 		return automationapp.Pass{}, err
 	}
 
 	startedAt := time.Now().UTC()
-	pass, err := automationapp.NewAutoRecorder(consentRegister{signIn.tokens}, automationgraph.NewMailboxes(func(userID string) automationgraph.Transport { return client(userID) }), domains, window, time.UTC, apply).Run(ctx)
+	pass, err := automationapp.NewAutoRecorder(register, mailboxes, domains, window, time.UTC, apply).Run(ctx)
 
 	summary := "cappy-corpus capture record"
 	if !apply {
@@ -191,15 +317,16 @@ func runAutoRecord(ctx context.Context, signIn *teamsSignIn, domains []string, w
 // reportAutoRecord writes the pass, partial while any user was skipped or
 // meeting failed, logs each of those, and fails the run for them off a
 // workstation.
-func reportAutoRecord(ctx context.Context, pass automationapp.Pass, stdout, stderr io.Writer) error {
+func reportAutoRecord(ctx context.Context, pass automationapp.Pass, result recordResult, stdout, stderr io.Writer) error {
 	status := console.StatusOK
 	users, meetings := pass.Incomplete()
-	if users+meetings > 0 {
+	if users+meetings > 0 || result.Unchecked != "" {
 		status = console.StatusPartial
 	}
-	if err := writeRecord(ctx, renderRecord(pass), status, stdout, stderr); err != nil {
+	if err := writeRecord(ctx, result, status, stdout, stderr); err != nil {
 		return err
 	}
+	logTranscripts(ctx, result)
 	for _, user := range pass.Users {
 		if user.Skipped != nil {
 			slog.ErrorContext(ctx, "cappy-corpus capture record skipped a user", "upn", user.UPN, "reason", user.Skipped.Error())
@@ -305,7 +432,39 @@ func (r recordResult) summary() string {
 	if failed := counts[string(automationapp.DecisionFailed)]; failed > 0 {
 		refused = fmt.Sprintf(", %d meetings refused", failed)
 	}
-	return fmt.Sprintf("%s across %d registered users, %d skipped%s%s", changes, len(r.Users), skipped, refused, dryRun)
+	return fmt.Sprintf("%s across %d registered users, %d skipped%s%s%s", changes, len(r.Users), skipped, refused, dryRun, r.transcriptSummary())
+}
+
+// transcriptSummary is the missing-transcript check in one clause, empty where
+// it did not run.
+func (r recordResult) transcriptSummary() string {
+	if r.Unchecked != "" {
+		return "; transcripts unchecked: " + r.Unchecked
+	}
+	if r.Transcripts == nil {
+		return ""
+	}
+	gaps, unread := 0, 0
+	for _, check := range r.Transcripts {
+		gaps += len(check.Gaps)
+		if check.Unread != "" {
+			unread++
+		}
+	}
+	return fmt.Sprintf("; %d meetings without a transcript, %d calendars unread", gaps, unread)
+}
+
+// logTranscripts logs each gap and unread calendar, where an operator's alert
+// on ERROR lines already looks.
+func logTranscripts(ctx context.Context, result recordResult) {
+	for _, check := range result.Transcripts {
+		if check.Unread != "" {
+			slog.ErrorContext(ctx, "cappy-corpus capture record could not check a calendar for missing transcripts", "upn", check.UPN, "reason", check.Unread)
+		}
+		for _, gap := range check.Gaps {
+			slog.ErrorContext(ctx, "cappy-corpus capture record found a meeting without a transcript", "upn", check.UPN, "start", gap.Start, "reason", gap.Reason)
+		}
+	}
 }
 
 // errorText is err's words, empty for nil.

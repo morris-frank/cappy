@@ -100,7 +100,7 @@ type Report struct {
 
 // Add pools another report into r, so a set of meetings scores as one.
 func (r *Report) Add(o Report) {
-	r.Breakdown.add(o.Breakdown)
+	r.add(o.Breakdown)
 	for lang, b := range o.ByLang {
 		mine := r.ByLang[lang]
 		mine.add(b)

@@ -27,6 +27,7 @@ import (
 	"github.com/morris-frank/cappy/internal/meeting/contract"
 	"github.com/morris-frank/cappy/internal/meeting/domain"
 	"github.com/morris-frank/cappy/internal/platform/okf"
+	"github.com/morris-frank/cappy/internal/platform/provenance"
 	publish "github.com/morris-frank/cappy/internal/publish/app"
 )
 
@@ -83,9 +84,19 @@ type Result struct {
 }
 
 // Publisher publishes meeting notes.
-type Publisher struct{ notes Notes }
+type Publisher struct {
+	notes   Notes
+	lexicon []domain.LexiconEntry
+}
 
 func New(notes Notes) Publisher { return Publisher{notes: notes} }
+
+// WithLexicon is p resolving garbled names against the team's lexicon as
+// well as each meeting's own attendees (domain.ResolveNames).
+func (p Publisher) WithLexicon(lexicon []domain.LexiconEntry) Publisher {
+	p.lexicon = lexicon
+	return p
+}
 
 // Publish renders meeting and hands it to the note store.
 //
@@ -103,7 +114,7 @@ func (p Publisher) Publish(ctx context.Context, meeting domain.Meeting, document
 		return Result{Outcome: domain.OutcomeQuarantined}, nil
 	}
 
-	published, err := p.notes.Publish(ctx, publication(meeting, documentHash, kin))
+	published, err := p.notes.Publish(ctx, publication(meeting, documentHash, kin, p.lexicon))
 	if err != nil {
 		return Result{}, err
 	}
@@ -139,14 +150,15 @@ var outcomes = map[publish.Outcome]domain.PublishOutcome{
 	publish.OutcomeDuplicate: domain.OutcomeDuplicate,
 }
 
-// Render produces the note. It is exported so the golden test can lock the
-// format without going through a store.
+// Render produces the note, names resolved against the meeting's attendees
+// alone. It is exported so the golden test can lock the format without going
+// through a store.
 func Render(meeting domain.Meeting, documentHash string) string {
-	return publish.Render(document(meeting, documentHash))
+	return publish.Render(document(meeting, documentHash, nil))
 }
 
 // publication is everything the note store needs to write this meeting's note.
-func publication(meeting domain.Meeting, documentHash string, kin []string) publish.Publication {
+func publication(meeting domain.Meeting, documentHash string, kin []string, lexicon []domain.LexiconEntry) publish.Publication {
 	return publish.Publication{
 		Names:       Candidates(meeting),
 		IdentityKey: keyMeeting,
@@ -156,13 +168,21 @@ func publication(meeting domain.Meeting, documentHash string, kin []string) publ
 		// bytes it came from, so matching it is an assertion and not a guess.
 		ClaimKey: keyRender,
 		Claims:   kin,
-		Note:     document(meeting, documentHash),
+		Note:     document(meeting, documentHash, lexicon),
 	}
 }
 
 // document is the note this meeting means to be: this renderer's frontmatter and
-// its body, for publish to type and for okf to seal and fence.
-func document(meeting domain.Meeting, documentHash string) publish.Note {
+// its body, for publish to type and for okf to seal and fence. Its words are
+// the meeting's with garbled names resolved, a projection: where any was, the
+// note claims an inference by the rule that made it.
+func document(meeting domain.Meeting, documentHash string, lexicon []domain.LexiconEntry) publish.Note {
+	made := contract.Provenance(meeting)
+	if resolved, corrections := domain.ResolveNames(meeting, lexicon); len(corrections) > 0 {
+		meeting = resolved
+		made.Claim, made.Model = provenance.Inferred, domain.NameRule
+	}
+
 	fields := []okf.Field{
 		// Unquoted, so Obsidian's Dataview reads them as dates rather than
 		// strings. Safe without quoting precisely because they are ISO 8601: no
@@ -195,7 +215,7 @@ func document(meeting domain.Meeting, documentHash string) publish.Note {
 		Vocabulary: noteVocabulary,
 		Fields:     fields,
 		Body:       body(meeting),
-		Provenance: contract.Provenance(meeting),
+		Provenance: made,
 	}
 }
 

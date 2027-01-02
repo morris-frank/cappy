@@ -81,8 +81,12 @@ func (p teamCorpus) Files(ctx context.Context) ([]corpusapp.VaultFile, error) {
 	if err != nil {
 		return nil, err
 	}
+	lexicon, err := teamLexicon()
+	if err != nil {
+		return nil, err
+	}
 	done = steptrace.Step(ctx, "vault.republish")
-	_, err = meetingapp.NewRepublisher(documents, overridestore.New(data), notePublisher{note.New(vault.New(out))}).Republish(ctx)
+	_, err = meetingapp.NewRepublisher(documents, overridestore.New(data), notePublisher{note.New(vault.New(out)).WithLexicon(lexicon)}).Republish(ctx)
 	done()
 	if err != nil {
 		return nil, fmt.Errorf("render the meetings: %w", err)

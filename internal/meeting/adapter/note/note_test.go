@@ -460,3 +460,39 @@ func TestPublishDoesNotDateANoteTwice(t *testing.T) {
 		})
 	}
 }
+
+// A name the transcript garbled is written as the attendee list spells it, and
+// the note says an inference shaped it; the stored meeting keeps what was heard.
+func TestRenderResolvesAGarbledAttendeeName(t *testing.T) {
+	heard := meeting()
+	heard.Utterances[0].Text = "Thanks, Mara Frazer, for the samples."
+
+	rendered := note.Render(heard, documentHash)
+
+	if !strings.Contains(rendered, "Thanks, Mara Fraser, for the samples.") {
+		t.Errorf("the garbled name was not resolved:\n%s", rendered)
+	}
+	if !strings.Contains(rendered, "marioClaim: inferred") || !strings.Contains(rendered, `marioModel: "`+domain.NameRule+`"`) {
+		t.Errorf("the note does not say name resolution shaped it:\n%s", rendered)
+	}
+	if heard.Utterances[0].Text != "Thanks, Mara Frazer, for the samples." {
+		t.Error("rendering changed the meeting")
+	}
+	if strings.Contains(note.Render(meeting(), documentHash), "marioClaim: inferred") {
+		t.Error("a note nothing was resolved in claims an inference")
+	}
+}
+
+func TestPublishResolvesAgainstTheTeamLexicon(t *testing.T) {
+	heard := meeting()
+	heard.Utterances[1].Text = "Only where Silvantix applied phosphorus."
+	store := &recorder{outcome: publish.OutcomePublished}
+	lexicon := []domain.LexiconEntry{{ID: "org:sylvantix", Canonical: "Sylvantix", Kind: domain.LexiconOrganisation}}
+
+	if _, err := note.New(store).WithLexicon(lexicon).Publish(context.Background(), heard, documentHash, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(store.seen.Note.Body, "Only where Sylvantix applied phosphorus.") {
+		t.Errorf("the team lexicon was not applied:\n%s", store.seen.Note.Body)
+	}
+}

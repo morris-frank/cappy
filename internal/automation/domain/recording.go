@@ -196,6 +196,8 @@ type CalendarEvent struct {
 	Subject         string
 	StartDateTime   string
 	StartTimeZone   string
+	EndDateTime     string
+	EndTimeZone     string
 	Cancelled       bool
 	AllDay          bool
 	IsOnlineMeeting bool
@@ -303,23 +305,30 @@ func EventStart(event CalendarEvent, display *time.Location) string {
 	if display == nil {
 		display = time.UTC
 	}
-
-	source := time.UTC
-	if zone := strings.TrimSpace(event.StartTimeZone); zone != "" && !strings.EqualFold(zone, "UTC") {
-		if loaded, err := time.LoadLocation(zone); err == nil {
-			source = loaded
-		}
-	}
-
-	for _, layout := range eventStartLayouts {
-		if parsed, err := time.ParseInLocation(layout, raw, source); err == nil {
-			return parsed.In(display).Format("2006-01-02 15:04")
-		}
+	if parsed, ok := EventTime(raw, event.StartTimeZone); ok {
+		return parsed.In(display).Format("2006-01-02 15:04")
 	}
 	if len(raw) > 16 {
 		return raw[:16]
 	}
 	return raw
+}
+
+// EventTime reads one dateTimeTimeZone stamp, a zone the runtime cannot load
+// read as UTC; false where the stamp will not parse.
+func EventTime(dateTime, zone string) (time.Time, bool) {
+	source := time.UTC
+	if zone = strings.TrimSpace(zone); zone != "" && !strings.EqualFold(zone, "UTC") {
+		if loaded, err := time.LoadLocation(zone); err == nil {
+			source = loaded
+		}
+	}
+	for _, layout := range eventStartLayouts {
+		if parsed, err := time.ParseInLocation(layout, strings.TrimSpace(dateTime), source); err == nil {
+			return parsed, true
+		}
+	}
+	return time.Time{}, false
 }
 
 // OnlineMeeting is the Teams meeting behind a calendar event, reduced to what

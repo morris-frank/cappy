@@ -16,7 +16,7 @@ func TestCaptureRecordIsANoOpUntilOptedIn(t *testing.T) {
 	clitest.IsolatedStore(t)
 	t.Setenv(envRecordingDomains, "")
 	var stdout, stderr bytes.Buffer
-	if err := autoRecord(t.Context(), true, defaultRecordDays, &stdout, &stderr); err != nil {
+	if err := autoRecord(t.Context(), true, defaultRecordDays, defaultReconcileDays, &stdout, &stderr); err != nil {
 		t.Fatalf("autoRecord = %v, want a disabled no-op", err)
 	}
 	var envelope struct {
@@ -38,7 +38,7 @@ func TestCaptureRecordOptedInWithoutTeamsSignInIsDisabled(t *testing.T) {
 	clitest.IsolatedStore(t)
 	t.Setenv(envRecordingDomains, "acme.example")
 	var stdout bytes.Buffer
-	if err := autoRecord(t.Context(), true, defaultRecordDays, &stdout, &bytes.Buffer{}); err != nil {
+	if err := autoRecord(t.Context(), true, defaultRecordDays, defaultReconcileDays, &stdout, &bytes.Buffer{}); err != nil {
 		t.Fatalf("autoRecord = %v, want a disabled no-op", err)
 	}
 	if !bytes.Contains(stdout.Bytes(), []byte("[teams_signin] is not configured")) {
@@ -95,5 +95,30 @@ func TestRenderRecordSummarisesAPass(t *testing.T) {
 				t.Errorf("decided row = %+v, want no error", row)
 			}
 		})
+	}
+}
+
+// A gap and an unread calendar both reach the summary: an unread calendar is
+// never counted as one without gaps.
+func TestRecordSummaryNamesMissingTranscriptsAndUnreadCalendars(t *testing.T) {
+	start := time.Date(2031, 3, 3, 8, 0, 0, 0, time.UTC)
+	checks := renderTranscripts([]automationapp.UserReconciliation{
+		{UPN: "a@acme.example", Reconciliation: automationdomain.Reconciliation{Checked: 2, Gaps: []automationdomain.Gap{
+			{Subject: "standup", Start: start, Reason: automationdomain.GapNoTranscript, Held: []string{"2031-03-03 standup"}},
+		}}},
+		{UPN: "b@acme.example", Unread: errors.New("token revoked")},
+	}, time.UTC)
+	result := recordResult{Enabled: true, Applied: true, Users: []recordUser{}, Transcripts: checks}
+	if got, want := result.transcriptSummary(), "; 1 meetings without a transcript, 1 calendars unread"; got != want {
+		t.Errorf("summary = %q, want %q", got, want)
+	}
+	if gap := checks[0].Gaps[0]; gap.Start != "2031-03-03 08:00" || gap.Reason != "no-transcript" {
+		t.Errorf("gap = %+v", gap)
+	}
+	if checks[1].Gaps == nil || checks[1].Unread != "token revoked" {
+		t.Errorf("unread user = %+v, want its reason and an empty gap list", checks[1])
+	}
+	if got := (recordResult{Unchecked: "bucket unreadable"}).transcriptSummary(); got != "; transcripts unchecked: bucket unreadable" {
+		t.Errorf("unchecked summary = %q", got)
 	}
 }

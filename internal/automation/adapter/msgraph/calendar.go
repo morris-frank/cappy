@@ -15,8 +15,9 @@ import (
 const calendarPageSize = 100
 
 // recordingEventSelect is the projection the calendar read asks for: the
-// gate's fields and the attendee list, and no meeting body.
-const recordingEventSelect = "id,subject,start,isCancelled,isAllDay,isOnlineMeeting,onlineMeeting,organizer,attendees"
+// gate's fields, the attendee list and the end reconciliation waits past, and
+// no meeting body.
+const recordingEventSelect = "id,subject,start,end,isCancelled,isAllDay,isOnlineMeeting,onlineMeeting,organizer,attendees"
 
 // graphDateTime is Graph's dateTimeTimeZone: a wall time and the zone it is to
 // be read in, never an offset.
@@ -46,6 +47,7 @@ type recordingEvent struct {
 	Organizer graphRecipient   `json:"organizer"`
 	Attendees []graphRecipient `json:"attendees"`
 	Start     graphDateTime    `json:"start"`
+	End       graphDateTime    `json:"end"`
 }
 
 // CalendarWindow reads the user's own expanded calendar over the window.
@@ -83,6 +85,8 @@ func (m Mailbox) CalendarWindow(ctx context.Context, window domain.Window) ([]do
 			Organizer:       event.Organizer.EmailAddress.Address,
 			StartDateTime:   event.Start.DateTime,
 			StartTimeZone:   event.Start.TimeZone,
+			EndDateTime:     event.End.DateTime,
+			EndTimeZone:     event.End.TimeZone,
 		}
 		for _, attendee := range event.Attendees {
 			// Every attendee, whatever their type and answer: the gate decides.

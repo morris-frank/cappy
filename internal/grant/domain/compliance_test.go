@@ -101,3 +101,12 @@ func TestCompliancePagesAreAnEstimate(t *testing.T) {
 		t.Fatalf("pages without words per page: %s, want unknown", s)
 	}
 }
+
+// A public proposal's budget mixed "3,104.45" with "20 104,45" in one table;
+// both are one number, and the table adds up.
+func TestBudgetReadsBothDecimalConventions(t *testing.T) {
+	table := "| Item | Cost |\n|---|---|\n| A | 10,000 |\n| B | 3,104.45 |\n| C | 5 195,55 |\n| Total | 18 300,00 |\n"
+	if got := Check(table, Rules{Budget: true}); got[0].Status != Pass {
+		t.Fatalf("budget: %+v, want pass", got[0])
+	}
+}

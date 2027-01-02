@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -10,18 +11,120 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/spf13/cobra"
 
+	grantapp "github.com/morris-frank/cappy/internal/grant/app"
 	grant "github.com/morris-frank/cappy/internal/grant/domain"
+	llmopenrouter "github.com/morris-frank/cappy/internal/llm/adapter/openrouter"
+	"github.com/morris-frank/cappy/internal/platform/atomicfile"
 	"github.com/morris-frank/cappy/internal/platform/cli"
 	"github.com/morris-frank/cappy/internal/platform/console"
+	"github.com/morris-frank/cappy/internal/platform/secrets"
 )
 
 // The grant area is cappy-corpus's rather than the desk's: grading asks a
 // model, the desk may not link internal/llm (CAPPY_OPENROUTER_API_KEY is not
 // the desk's), and a grant draft is written from what custody holds. Comply
 // and backtest need no key and sit beside the grader, so one area is one place.
+
+// gradeModel judges a whole proposal against a funder's criteria, which is
+// not the reshaping the adapter's small default is for. It takes no
+// temperature on OpenRouter (its model list, read 2027-01-02), so two
+// grades of one draft may differ: a backtest grades each draft once.
+const gradeModel = "anthropic/claude-sonnet-5.6"
+
+func defaultGradeCompleter(apiKey string) grantapp.Completer {
+	return llmopenrouter.New(apiKey, llmopenrouter.WithModel(gradeModel))
+}
+
+// newGradeCompleter is a variable so tests grade without a paid call.
+var newGradeCompleter = defaultGradeCompleter
+
+func newGrantGradeCmd() *cobra.Command {
+	var rubricPath, record string
+	var asJSON bool
+	cmd := cli.OperationCmd(console.SurfaceCorpus, "cappy-corpus", "grant-grade")
+	cmd.Long = "Score a markdown draft against a funder's published evaluation criteria (a JSON\n" +
+		"rubric: criteria, sub-criteria in the funder's words, weights, scale, thresholds)\n" +
+		"through a model, and list per criterion the draft's sentences that cost points.\n" +
+		"A quoted sentence the draft does not contain is dropped and counted. The grade is\n" +
+		"a model's inference, never an evaluator's score. --record writes it, dated, to a\n" +
+		"new file: a prediction made before a submission is never rewritten (exit 5)."
+	cmd.Flags().StringVar(&rubricPath, "rubric", "", "the funder's criteria, as JSON")
+	cmd.Flags().StringVar(&record, "record", "", "write the dated grade to this new file")
+	cmd.Flags().BoolVar(&asJSON, "json", false, "write the grade as JSON instead of text")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if rubricPath == "" {
+			return cli.InvalidInvocation(cmd, "name the funder's --rubric")
+		}
+		draft, err := os.ReadFile(args[0])
+		if err != nil {
+			return cli.NewExitError(cli.ExitInvalidInvocation, fmt.Errorf("grade: %w", err))
+		}
+		raw, err := os.ReadFile(rubricPath)
+		if err != nil {
+			return cli.NewExitError(cli.ExitInvalidInvocation, fmt.Errorf("grade: %w", err))
+		}
+		rubric, err := grant.ParseRubric(raw)
+		if err != nil {
+			return cli.NewExitError(cli.ExitInvalidInvocation, err)
+		}
+		// Refused before a model is paid; WriteNew below is what guarantees it.
+		if record != "" {
+			if _, err := os.Stat(record); err == nil {
+				return cli.NewExitError(exitConflict, fmt.Errorf("grade: %s already holds a prediction", record))
+			}
+		}
+		apiKey, err := secrets.Resolve(openrouterCredentialNames...)
+		if err != nil {
+			return cli.NewExitError(exitDependencyUnavailable, fmt.Errorf("grade: %w", err))
+		}
+		g, err := grantapp.NewGrader(newGradeCompleter(apiKey)).Grade(cmd.Context(), rubric, string(draft))
+		if err != nil {
+			return err
+		}
+		g.At = time.Now().UTC()
+		out, err := json.MarshalIndent(g, "", "  ")
+		if err != nil {
+			return err
+		}
+		if record != "" {
+			if err := atomicfile.WriteNew(record, append(out, '\n'), 0o644); err != nil {
+				if errors.Is(err, atomicfile.ErrExists) {
+					return cli.NewExitError(exitConflict, fmt.Errorf("grade: %s already holds a prediction", record))
+				}
+				return fmt.Errorf("grade: %w", err)
+			}
+		}
+		if asJSON {
+			cli.Writef(cmd.OutOrStdout(), "%s\n", out)
+			return nil
+		}
+		writeGrade(cmd.OutOrStdout(), rubric, g)
+		return nil
+	}
+	return cmd
+}
+
+func writeGrade(w io.Writer, r grant.Rubric, g grantapp.Grade) {
+	cli.Writef(w, "%s — inferred by %s\n", r.ID, g.Provenance.Model)
+	for i, c := range g.Criteria {
+		cli.Writef(w, "\n%s: %v / %v (threshold %v)\n%s\n", c.Name, c.Score, r.Scale.Max, r.Criteria[i].Threshold, c.Justification)
+		for _, p := range c.Penalties {
+			cli.Writef(w, "  - \"%s\" — %s\n", p.Quote, p.Reason)
+		}
+	}
+	verdict := "meets every threshold"
+	if !g.Pass {
+		verdict = "under a threshold"
+	}
+	cli.Writef(w, "\ntotal %v (overall threshold %v): %s\n", g.Total, r.Threshold, verdict)
+	if n := len(g.Dropped); n > 0 {
+		cli.Writef(w, "%d quoted sentence(s) the draft does not contain were dropped\n", n)
+	}
+}
 
 func newGrantComplyCmd() *cobra.Command {
 	var rulesPath string

@@ -5,9 +5,9 @@
 // OpenRouter rather than a vendor directly, and that is the decision this
 // package records: it speaks one wire format for every model behind it, so
 // choosing a different model later is a string rather than a second adapter.
-// The string is hardcoded today — see model below.
+// The default is model below; WithModel is a pass that needs another.
 //
-// Both endpoints — the OpenAI-compatible chat endpoint with one hardcoded
+// Both endpoints — the OpenAI-compatible chat endpoint with a default
 // model, and the alpha decisions endpoint with another — are hand-written on
 // httpx with no SDK, and never retried.
 package openrouter
@@ -31,11 +31,10 @@ const (
 	// taken from a client library: no go-sdk is a dependency for one POST.
 	defaultDecisionsEndpoint = "https://openrouter.ai/api/alpha/decisions"
 
-	// model is hardcoded for this slice, and it is small on purpose: the work
-	// is rewriting a few hundred words into a shorter shape, which is the
-	// cheapest thing a model does. Selection and price awareness are a later
-	// decision — the one this adapter is built so as not to prejudge, since a
-	// second model is this constant becoming a field.
+	// model is the default, and it is small on purpose: the work is
+	// rewriting a few hundred words into a shorter shape, which is the
+	// cheapest thing a model does. A pass that judges rather than reshapes
+	// (a grant grade) names a larger one through WithModel.
 	model = "anthropic/claude-haiku-4.5"
 
 	// decisionModel answers a choice question with one of the offered keys
@@ -55,6 +54,7 @@ const (
 // Client completes chat prompts by calling OpenRouter over HTTP.
 type Client struct {
 	apiKey            string
+	model             string
 	endpoint          string
 	decisionsEndpoint string
 	httpClient        *http.Client
@@ -75,6 +75,11 @@ func WithDecisionsURL(endpoint string) Option {
 	return func(c *Client) { c.decisionsEndpoint = endpoint }
 }
 
+// WithModel asks m instead of the default model.
+func WithModel(m string) Option {
+	return func(c *Client) { c.model = m }
+}
+
 // WithHTTPClient replaces the client the adapter calls with.
 func WithHTTPClient(client *http.Client) Option {
 	return func(c *Client) { c.httpClient = client }
@@ -88,7 +93,7 @@ func WithHTTPClient(client *http.Client) Option {
 // one thing that matters for a paid endpoint: httpx never replays a POST, so a
 // completion that timed out is not silently bought twice.
 func New(apiKey string, opts ...Option) *Client {
-	c := &Client{apiKey: apiKey, endpoint: defaultEndpoint, decisionsEndpoint: defaultDecisionsEndpoint, httpClient: httpx.New()}
+	c := &Client{apiKey: apiKey, model: model, endpoint: defaultEndpoint, decisionsEndpoint: defaultDecisionsEndpoint, httpClient: httpx.New()}
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -97,7 +102,7 @@ func New(apiKey string, opts ...Option) *Client {
 
 // Model is the model Complete asks, for a caller that keeps an answer and
 // must say which model wrote it.
-func (c *Client) Model() string { return model }
+func (c *Client) Model() string { return c.model }
 
 // DecisionModel is the model Decide asks, which a decision's provenance
 // names: Model is the chat one.
@@ -136,7 +141,7 @@ type completionResponse struct {
 // message, and returns the first choice's content.
 func (c *Client) Complete(ctx context.Context, instruction, msg string) (string, error) {
 	payload, err := json.Marshal(completionRequest{
-		Model: model,
+		Model: c.model,
 		Messages: []message{
 			{Role: "system", Content: instruction},
 			{Role: "user", Content: msg},

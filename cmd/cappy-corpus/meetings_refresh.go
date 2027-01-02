@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -20,6 +21,7 @@ import (
 	"github.com/morris-frank/cappy/internal/intake/adapter/teams"
 	intakeapp "github.com/morris-frank/cappy/internal/intake/app"
 	intakedomain "github.com/morris-frank/cappy/internal/intake/domain"
+	"github.com/morris-frank/cappy/internal/platform/config"
 	"github.com/morris-frank/cappy/internal/platform/contenthash"
 	"github.com/morris-frank/cappy/internal/platform/httpx"
 	"github.com/morris-frank/cappy/internal/platform/lease"
@@ -918,12 +920,17 @@ func assembleFrom(ctx context.Context, data objectstore.Store, vaultDir string, 
 		return meetingapp.Summary{}, meetingEdges{}, err
 	}
 
+	lexicon, err := teamLexicon()
+	if err != nil {
+		return meetingapp.Summary{}, meetingEdges{}, err
+	}
+
 	documents := docstore.New(data)
 	written := &writtenNotes{}
 	var publisher meetingapp.NotePublisher = noNotes{}
 	if notes != nil {
 		written.Store = notes
-		publisher = notePublisher{note.New(vault.New(written))}
+		publisher = notePublisher{note.New(vault.New(written)).WithLexicon(lexicon)}
 	}
 	projecting := &projectingDocuments{documentStore: documentStore{documents}}
 	assembler := meetingapp.New(
@@ -1083,6 +1090,22 @@ func (d documentStore) Put(ctx context.Context, document []byte) (string, bool, 
 }
 
 type notePublisher struct{ publisher note.Publisher }
+
+// teamLexicon is config.toml's [[lexicon]], the names a note's transcript is
+// read against beside each meeting's attendees.
+func teamLexicon() ([]meetingdomain.LexiconEntry, error) {
+	cfg, err := config.LoadFromDataDir()
+	if err != nil {
+		return nil, err
+	}
+	entries := make([]meetingdomain.LexiconEntry, 0, len(cfg.Lexicon))
+	for _, term := range cfg.Lexicon {
+		entries = append(entries, meetingdomain.LexiconEntry{
+			ID: cmp.Or(term.ID, term.Name), Canonical: term.Name, Kind: meetingdomain.LexiconKind(term.Kind), Aliases: term.Aliases,
+		})
+	}
+	return entries, nil
+}
 
 func (n notePublisher) Publish(ctx context.Context, meeting meetingdomain.Meeting, documentHash string, kin []string) (meetingdomain.PublishOutcome, string, []string, error) {
 	result, err := n.publisher.Publish(ctx, meeting, documentHash, kin)

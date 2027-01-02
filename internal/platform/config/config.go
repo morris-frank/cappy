@@ -38,6 +38,20 @@ type Config struct {
 	Feeds       []Feed      `toml:"feeds"`
 	// Literature is every saved query `cappy-corpus capture pull literature` asks.
 	Literature []Literature `toml:"literature"`
+	// Lexicon is every [[lexicon]] term a meeting note's transcript is read against.
+	Lexicon []Term `toml:"lexicon"`
+}
+
+// Term is one [[lexicon]] entry, kept by hand: a name the team spells one way
+// (kind person, organisation, project, crop, pathogen or term), and other
+// spellings it accepts as written. A garbled rendering of it in a transcript
+// is written as spelled in the meeting's note; the stored capture keeps what
+// was heard (meeting/domain's ResolveNames). ID defaults to the name.
+type Term struct {
+	ID      string   `toml:"id"`
+	Name    string   `toml:"name"`
+	Kind    string   `toml:"kind"`
+	Aliases []string `toml:"aliases"`
 }
 
 // Worker is one [[workers]] entry: a worker cappy can send to, by name and

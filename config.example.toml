@@ -262,3 +262,12 @@ domain = "example.com"
 # source = "biorxiv"
 # category = "microbiology"
 # keywords = ["soil", "rhizosphere"]
+
+# Names a meeting note's transcript is read against, beside each meeting's own
+# attendees: a garbled rendering is written as spelled here in the note, never
+# in the stored capture. kind is person, organisation, project, crop, pathogen
+# or term; aliases are other spellings accepted as written.
+# [[lexicon]]
+# name = "Fusarium graminearum"
+# kind = "pathogen"
+# aliases = ["Fusarium"]

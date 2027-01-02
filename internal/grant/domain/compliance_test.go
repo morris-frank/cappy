@@ -110,3 +110,21 @@ func TestBudgetReadsBothDecimalConventions(t *testing.T) {
 		t.Fatalf("budget: %+v, want pass", got[0])
 	}
 }
+
+// A subtotal row the table does not label as one ("Direct costs") equals the
+// rows above it; it is not one more cost to add into the total.
+func TestBudgetRecognisesAnUnlabelledSubtotal(t *testing.T) {
+	table := "| Item | Cost |\n|---|---|\n| A | 1 |\n| B | 2 |\n| Direct costs | 3 |\n| Indirect | 1 |\n| Total | 4 |\n"
+	if got := Check(table, Rules{Budget: true}); got[0].Status != Pass {
+		t.Fatalf("budget: %+v, want pass", got[0])
+	}
+	// A real cost that happens to equal the rows above it still counts.
+	table = "| Item | Cost |\n|---|---|\n| A | 1 |\n| B | 2 |\n| C | 3 |\n| Total | 6 |\n"
+	if got := Check(table, Rules{Budget: true}); got[0].Status != Pass {
+		t.Fatalf("budget: %+v, want pass", got[0])
+	}
+	table = "| Item | Cost |\n|---|---|\n| A | 1 |\n| B | 2 |\n| Direct costs | 3 |\n| Indirect | 1 |\n| Total | 5 |\n"
+	if got := Check(table, Rules{Budget: true}); got[0].Status != Fail {
+		t.Fatalf("budget: %+v, want fail", got[0])
+	}
+}

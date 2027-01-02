@@ -46,6 +46,7 @@ Rules:
 type Grade struct {
 	RubricID     string           `json:"rubricId"`
 	RubricSource string           `json:"rubricSource,omitempty"`
+	Scope        string           `json:"scope,omitempty"`
 	DraftSHA256  string           `json:"draftSha256"`
 	At           time.Time        `json:"at,omitzero"`
 	Criteria     []CriterionScore `json:"criteria"`
@@ -64,7 +65,18 @@ type CriterionScore struct {
 }
 
 // Grader grades drafts through a Completer.
-type Grader struct{ completer Completer }
+type Grader struct {
+	completer Completer
+	scope     string
+}
+
+// WithScope narrows the grade to the sections scope names, as when one
+// partner grades its own contribution to a consortium proposal: gaps other
+// sections own cost no points.
+func (g *Grader) WithScope(scope string) *Grader {
+	g.scope = strings.TrimSpace(scope)
+	return g
+}
 
 // NewGrader builds a Grader over the port that answers it.
 func NewGrader(c Completer) *Grader { return &Grader{completer: c} }
@@ -79,6 +91,9 @@ func (g *Grader) Grade(ctx context.Context, r grant.Rubric, draft string) (Grade
 		return Grade{}, fmt.Errorf("grade: the draft is %d characters, over the %d limit", n, MaxDraftChars)
 	}
 	instruction := gradeInstruction + criteriaText(r)
+	if g.scope != "" {
+		instruction += "\nOnly these sections are in scope: " + g.scope + "\nThe rest of the proposal is written by others. Score each criterion only on what the sections in scope are responsible for; a gap another section owns costs no points. Quote penalised sentences verbatim, as above.\n"
+	}
 	answer, err := g.completer.Complete(ctx, instruction, draft)
 	if err != nil {
 		return Grade{}, fmt.Errorf("grade: %w", err)
@@ -95,7 +110,7 @@ func (g *Grader) Grade(ctx context.Context, r grant.Rubric, draft string) (Grade
 	}
 	rubricJSON, _ := json.Marshal(r)
 	out := Grade{
-		RubricID: r.ID, RubricSource: r.Source, DraftSHA256: contenthash.String(draft),
+		RubricID: r.ID, RubricSource: r.Source, Scope: g.scope, DraftSHA256: contenthash.String(draft),
 		Provenance: provenance.Block{
 			Claim: provenance.Inferred, Model: modelOf(g.completer), PromptVersion: provenance.Prompt(gradeInstruction),
 			Inputs: []string{contenthash.String(draft), contenthash.String(string(rubricJSON))},

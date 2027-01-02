@@ -43,7 +43,7 @@ func defaultGradeCompleter(apiKey string) grantapp.Completer {
 var newGradeCompleter = defaultGradeCompleter
 
 func newGrantGradeCmd() *cobra.Command {
-	var rubricPath, record string
+	var rubricPath, record, scope string
 	var asJSON bool
 	cmd := cli.OperationCmd(console.SurfaceCorpus, "cappy-corpus", "grant-grade")
 	cmd.Long = "Score a markdown draft against a funder's published evaluation criteria (a JSON\n" +
@@ -54,6 +54,7 @@ func newGrantGradeCmd() *cobra.Command {
 		"new file: a prediction made before a submission is never rewritten (exit 5)."
 	cmd.Flags().StringVar(&rubricPath, "rubric", "", "the funder's criteria, as JSON")
 	cmd.Flags().StringVar(&record, "record", "", "write the dated grade to this new file")
+	cmd.Flags().StringVar(&scope, "scope", "", "the sections in scope, when grading one partner's share of a proposal")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "write the grade as JSON instead of text")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		if rubricPath == "" {
@@ -81,7 +82,7 @@ func newGrantGradeCmd() *cobra.Command {
 		if err != nil {
 			return cli.NewExitError(exitDependencyUnavailable, fmt.Errorf("grade: %w", err))
 		}
-		g, err := grantapp.NewGrader(newGradeCompleter(apiKey)).Grade(cmd.Context(), rubric, string(draft))
+		g, err := grantapp.NewGrader(newGradeCompleter(apiKey)).WithScope(scope).Grade(cmd.Context(), rubric, string(draft))
 		if err != nil {
 			return err
 		}

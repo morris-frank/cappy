@@ -16,6 +16,9 @@
 // Speaker labels are the point of a transcript, so diarization is asked for
 // on every request and a model that refuses it fails the call: there is
 // deliberately no fallback to a model that would answer without speakers.
+// The one exception is a consensus's other engines (WithDiarization), which
+// vote on words while the first engine says who spoke. Hinted vocabulary
+// (app.HintsFrom) travels as keyterms, bounded by what the model takes.
 package openrouter
 
 import (
@@ -74,6 +77,8 @@ type transcoder func(ctx context.Context, src, dst string) error
 // OpenRouter.
 type Backend struct {
 	apiKey         string
+	model          string
+	diarize        bool
 	endpoint       string
 	httpClient     *http.Client
 	transcode      transcoder
@@ -89,12 +94,25 @@ func WithHTTPClient(client *http.Client) Option {
 	return func(b *Backend) { b.httpClient = client }
 }
 
+// WithModel asks model instead of Model.
+func WithModel(model string) Option {
+	return func(b *Backend) { b.model = model }
+}
+
+// WithDiarization false asks for words alone, for an engine whose speakers
+// nobody reads; it then takes word timestamps explicitly.
+func WithDiarization(diarize bool) Option {
+	return func(b *Backend) { b.diarize = diarize }
+}
+
 // New builds a Backend authenticated with apiKey; where apiKey came from is the
 // caller's concern (internal/platform/secrets). httpx never replays a POST, so
 // a transcription that timed out is neither re-uploaded nor bought twice.
 func New(apiKey string, opts ...Option) *Backend {
 	b := &Backend{
 		apiKey:         apiKey,
+		model:          Model,
+		diarize:        true,
 		endpoint:       defaultEndpoint,
 		httpClient:     httpx.New(httpx.WithResponseHeaderTimeout(headerTimeout)),
 		transcode:      ffmpeg("ffmpeg"),
@@ -158,7 +176,7 @@ func (b *Backend) Transcribe(ctx context.Context, audio io.Reader, filename stri
 	}
 	defer func() { _ = f.Close() }()
 
-	transcript, err := b.send(ctx, f, kind, filename, reporter)
+	transcript, err := b.send(ctx, f, kind, filename, keyterms(b.model, app.HintsFrom(ctx).Vocabulary), reporter)
 	transcript.Transcoded = transcoded
 	return transcript, err
 }
@@ -236,11 +254,11 @@ func ffmpeg(name string) transcoder {
 }
 
 // send is the one request: kind is the format the body is declared as.
-func (b *Backend) send(ctx context.Context, audio io.Reader, kind, filename string, reporter progress.Stages) (app.Transcript, error) {
+func (b *Backend) send(ctx context.Context, audio io.Reader, kind, filename string, terms []string, reporter progress.Stages) (app.Transcript, error) {
 	reporter.Stage(progress.StageUploading)
 
 	pipe, writer := io.Pipe()
-	go func() { _ = writer.CloseWithError(writeRequest(writer, audio, kind)) }()
+	go func() { _ = writer.CloseWithError(b.writeRequest(writer, audio, kind, terms)) }()
 	defer func() { _ = pipe.Close() }()
 	body := &countingReader{r: pipe}
 
@@ -262,25 +280,58 @@ func (b *Backend) send(ctx context.Context, audio io.Reader, kind, filename stri
 		return app.Transcript{}, fmt.Errorf("openrouter: %s: read response: %w", filename, reset(err, body.n.Load()))
 	}
 	if resp.StatusCode != http.StatusOK {
-		return app.Transcript{}, fmt.Errorf("openrouter: %s: %w", filename, refusal(resp, raw))
+		return app.Transcript{}, fmt.Errorf("openrouter: %s: %w", filename, refusal(resp, raw, b.model))
 	}
 
 	var out transcriptionResponse
 	if err := json.Unmarshal(raw, &out); err != nil {
 		return app.Transcript{}, fmt.Errorf("openrouter: %s: decode response: %w: %s", filename, err, snippet(raw))
 	}
-	return mapTranscript(out), nil
+	return mapTranscript(out, b.model), nil
+}
+
+// keytermLimits is the most keyterms a model takes where it is fewer than
+// defaultKeyterms, as OpenRouter's transcription models list said on
+// 2027-01-02 and their refusals corrected it; a longer list is refused, so it
+// is cut, attendees first. A term of more than five words is dropped: some
+// models refuse one.
+var keytermLimits = map[string]int{"assemblyai/universal-3-6-pro": 100, "inworld/inworld-stt-1.5": 100, "x-ai/grok-stt-2.0": 100}
+
+const defaultKeyterms = 1000
+
+func keyterms(model string, vocabulary []string) []string {
+	limit, ok := keytermLimits[model]
+	if !ok {
+		limit = defaultKeyterms
+	}
+	var out []string
+	for _, term := range vocabulary {
+		if len(out) < limit && len(strings.Fields(term)) <= 5 {
+			out = append(out, term)
+		}
+	}
+	return out
 }
 
 // writeRequest writes the request's JSON to w, encoding audio into it as it
 // goes. The envelope is written by hand around the one field too large to
-// marshal whole; every other value is a constant or marshalled.
-func writeRequest(w io.Writer, audio io.Reader, format string) error {
+// marshal whole; every other value is marshalled.
+func (b *Backend) writeRequest(w io.Writer, audio io.Reader, format string, terms []string) error {
+	head, err := json.Marshal(struct {
+		Model          string   `json:"model"`
+		ResponseFormat string   `json:"response_format"`
+		Diarize        bool     `json:"diarize,omitempty"`
+		Granularities  []string `json:"timestamp_granularities,omitempty"`
+		Keyterms       []string `json:"keyterms,omitempty"`
+	}{b.model, "verbose_json", b.diarize, granularities(b.diarize), terms})
+	if err != nil {
+		return fmt.Errorf("encode request: %w", err)
+	}
 	formatJSON, err := json.Marshal(format)
 	if err != nil {
 		return fmt.Errorf("encode format: %w", err)
 	}
-	if _, err := fmt.Fprintf(w, `{"model":%q,"response_format":"verbose_json","diarize":true,"input_audio":{"format":%s,"data":"`, Model, formatJSON); err != nil {
+	if _, err := fmt.Fprintf(w, `%s,"input_audio":{"format":%s,"data":"`, head[:len(head)-1], formatJSON); err != nil {
 		return err
 	}
 	encoder := base64.NewEncoder(base64.StdEncoding, w)
@@ -294,6 +345,15 @@ func writeRequest(w io.Writer, audio io.Reader, format string) error {
 	return err
 }
 
+// granularities asks for word timestamps where diarization, which brings
+// them, is not asked for.
+func granularities(diarize bool) []string {
+	if diarize {
+		return nil
+	}
+	return []string{"word"}
+}
+
 // refusal words a non-200 answer. A 400 naming diarization is the model
 // refusing speaker labels, said as such, because the remedy is a different
 // model and not a retry. OpenRouter's own message for a provider's refusal is
@@ -301,7 +361,7 @@ func writeRequest(w io.Writer, audio io.Reader, format string) error {
 // bounded, are what say why. A 400, 413, 415 or 422 is app.ErrRefused, the
 // recording or the request refused, which a caller may say in these words; a
 // refused key, spent credit or rate limit is a fault of cappy's and is not.
-func refusal(resp *http.Response, raw []byte) error {
+func refusal(resp *http.Response, raw []byte, model string) error {
 	var parsed errorResponse
 	message := snippet(raw)
 	if json.Unmarshal(raw, &parsed) == nil && parsed.Error.Message != "" {
@@ -311,7 +371,7 @@ func refusal(resp *http.Response, raw []byte) error {
 		}
 	}
 	if resp.StatusCode == http.StatusBadRequest && strings.Contains(strings.ToLower(message), "diariz") {
-		return fmt.Errorf("%w: %w: %s refused speaker labels: %s", app.ErrRefused, ErrNoDiarization, Model, message)
+		return fmt.Errorf("%w: %w: %s refused speaker labels: %s", app.ErrRefused, ErrNoDiarization, model, message)
 	}
 	if refusedRecording(resp.StatusCode) {
 		return fmt.Errorf("%w: %s: %s", app.ErrRefused, resp.Status, message)
@@ -380,21 +440,23 @@ var ErrNoDiarization = errors.New("transcription without speaker labels refused"
 // utterance, timed by its first word's start and last word's end. Words and
 // not segments, because a long recording's segments come back timed 0. The
 // undiarized Text is kept only where no word came back at all.
-func mapTranscript(r transcriptionResponse) app.Transcript {
-	transcript := app.Transcript{Model: "openrouter:" + Model}
+func mapTranscript(r transcriptionResponse, model string) app.Transcript {
+	transcript := app.Transcript{Model: "openrouter:" + model}
 	var speaker *int // the raw speaker of the last utterance, which its label cannot tell from another unlabelled one
 	for _, w := range r.Words {
 		text := strings.TrimSpace(w.Word)
 		if text == "" {
 			continue
 		}
+		heard := app.Word{Text: text, Start: millis(w.Start), End: millis(w.End)}
 		if n := len(transcript.Utterances); n > 0 && sameSpeaker(speaker, w.Speaker) {
 			last := &transcript.Utterances[n-1]
 			last.Text += " " + text
-			last.End = millis(w.End)
+			last.End = heard.End
+			last.Words = append(last.Words, heard)
 			continue
 		}
-		transcript.Utterances = append(transcript.Utterances, app.Utterance{Speaker: speakerLabel(w.Speaker), Text: text, Start: millis(w.Start), End: millis(w.End)})
+		transcript.Utterances = append(transcript.Utterances, app.Utterance{Speaker: speakerLabel(w.Speaker), Text: text, Start: heard.Start, End: heard.End, Words: []app.Word{heard}})
 		speaker = w.Speaker
 	}
 	if len(transcript.Utterances) == 0 {

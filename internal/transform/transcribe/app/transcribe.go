@@ -1,9 +1,7 @@
-// Package app holds transcribe's use case and the port it needs. There is no
-// separate domain package: a Transcript is a plain, backend-agnostic
-// description of what came back from a transcription provider, and the only
-// invariant worth stating ("a filename hint travels with the bytes") lives
-// naturally on the Backend port below — there is no richer rule yet worth
-// its own package.
+// Package app holds transcribe's use cases and the ports they need: one
+// backend's transcription, and a consensus of several (consensus.go) whose
+// alignment and voting rules live in transcribe/domain. A Transcript is a
+// plain, backend-agnostic description of what came back.
 package app
 
 import (
@@ -24,11 +22,24 @@ import (
 // the recording, kept as the backend reports them rather than converted to
 // time.Duration here — this package does not yet have a use for the
 // distinction, and converting eagerly would just be lossy busywork.
+// Words, where a backend reports them, are the utterance's words one by one.
 type Utterance struct {
 	Speaker string
 	Text    string
 	Start   int64
 	End     int64
+	Words   []Word
+}
+
+// Word is one word of an utterance, timed in milliseconds like it. Heard and
+// Settled are a consensus's provenance, empty from a single backend: the
+// engines that heard the word as written, and whether a settling model chose
+// it where the engines disagreed.
+type Word struct {
+	Text       string
+	Start, End int64
+	Heard      []string
+	Settled    bool
 }
 
 // Transcript is transcribe's own description of a completed transcription.

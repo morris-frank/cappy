@@ -39,7 +39,17 @@ type Config struct {
 	// Literature is every saved query `cappy-corpus capture pull literature` asks.
 	Literature []Literature `toml:"literature"`
 	// Lexicon is every [[lexicon]] term a meeting note's transcript is read against.
-	Lexicon []Term `toml:"lexicon"`
+	Lexicon    []Term     `toml:"lexicon"`
+	Transcribe Transcribe `toml:"transcribe"`
+}
+
+// Transcribe is the [transcribe] table: which OpenRouter speech models hear a
+// recording. Unset, or one engine, is the single default model; two or more
+// are a consensus, the first of them trusted for who spoke, SettleModel (a
+// text model) choosing among their words where no majority agrees.
+type Transcribe struct {
+	Engines     []string `toml:"engines"`
+	SettleModel string   `toml:"settle_model"`
 }
 
 // Term is one [[lexicon]] entry, kept by hand: a name the team spells one way

@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -19,10 +20,12 @@ import (
 )
 
 type request struct {
-	Model          string `json:"model"`
-	ResponseFormat string `json:"response_format"`
-	Diarize        bool   `json:"diarize"`
-	File           any    `json:"file"`
+	Model          string   `json:"model"`
+	ResponseFormat string   `json:"response_format"`
+	Diarize        bool     `json:"diarize"`
+	Granularities  []string `json:"timestamp_granularities"`
+	Keyterms       []string `json:"keyterms"`
+	File           any      `json:"file"`
 	InputAudio     struct {
 		Data   string `json:"data"`
 		Format string `json:"format"`
@@ -106,9 +109,16 @@ func TestBackend_Transcribe_HappyPath(t *testing.T) {
 		t.Fatalf("Utterances = %+v, want %+v", transcript.Utterances, want)
 	}
 	for i := range want {
-		if transcript.Utterances[i] != want[i] {
-			t.Errorf("Utterances[%d] = %+v, want %+v", i, transcript.Utterances[i], want[i])
+		u := transcript.Utterances[i]
+		if u.Speaker != want[i].Speaker || u.Text != want[i].Text || u.Start != want[i].Start || u.End != want[i].End {
+			t.Errorf("Utterances[%d] = %+v, want %+v", i, u, want[i])
 		}
+	}
+	if words := transcript.Utterances[0].Words; len(words) != 2 || !reflect.DeepEqual(words[1], app.Word{Text: "there", Start: 520, End: 1000}) {
+		t.Errorf("first utterance's words = %+v, want hello and there, timed", words)
+	}
+	if got.Keyterms != nil {
+		t.Errorf("keyterms = %q, want none without hints", got.Keyterms)
 	}
 	if transcript.Text != "" {
 		t.Errorf("Text = %q, want none beside utterances", transcript.Text)
@@ -239,3 +249,23 @@ func TestBackend_Transcribe_WordsAStreamResetAsABodySizeRefusal(t *testing.T) {
 type roundTripper func(*http.Request) (*http.Response, error)
 
 func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestBackend_Transcribe_AnotherModelWithoutSpeakersTakesTheHints(t *testing.T) {
+	backend, got, _ := serve(t, http.StatusOK, map[string]any{
+		"words": []map[string]any{{"word": "Fusarium", "start": 0.1, "end": 0.6}},
+	}, openrouter.WithModel("vendor/words-only"), openrouter.WithDiarization(false))
+	ctx := app.WithHints(context.Background(), app.Hints{Vocabulary: []string{"Ada Lovelace", "Fusarium"}})
+	transcript, err := backend.Transcribe(ctx, strings.NewReader(wav("x")), "x.wav", progress.Nop{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Model != "vendor/words-only" || got.Diarize || strings.Join(got.Granularities, ",") != "word" {
+		t.Errorf("request = %+v, want the named model, word timestamps and no diarization", got)
+	}
+	if strings.Join(got.Keyterms, "|") != "Ada Lovelace|Fusarium" {
+		t.Errorf("keyterms = %q, want the hinted vocabulary", got.Keyterms)
+	}
+	if transcript.Model != "openrouter:vendor/words-only" || transcript.Utterances[0].Speaker != "?" {
+		t.Errorf("transcript = %+v", transcript)
+	}
+}

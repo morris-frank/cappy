@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -52,7 +53,7 @@ func TestTranscriber_Transcribe_Diarized(t *testing.T) {
 		t.Fatalf("Transcribe() = %+v, want %+v", got, want)
 	}
 	for i := range want.Utterances {
-		if got.Utterances[i] != want.Utterances[i] {
+		if !reflect.DeepEqual(got.Utterances[i], want.Utterances[i]) {
 			t.Errorf("Utterances[%d] = %+v, want %+v", i, got.Utterances[i], want.Utterances[i])
 		}
 	}

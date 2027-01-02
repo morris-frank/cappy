@@ -116,7 +116,9 @@ func headingsOf(draft string) []string {
 
 // budget checks every markdown table holding a row that starts "total": each
 // numeric column's total equals the sum of the rows above it since the last
-// total, and a column headed with % sums to 100 over those rows.
+// total, and a column headed with % sums to 100 over those rows. A total also
+// passes where it equals that sum with unlabelled subtotals ("Direct costs")
+// counted once, as the rows they sum.
 func budget(draft string) RuleResult {
 	var problems []string
 	checked := 0
@@ -130,15 +132,15 @@ func budget(draft string) RuleResult {
 				continue
 			}
 			checked++
+			folded := foldSubtotals(since, len(header))
 			for c := 1; c < len(header); c++ {
 				want, ok := number(cell(row, c))
 				if !ok {
 					continue
 				}
-				sum := 0.0
-				for _, r := range since {
-					v, _ := number(cell(r, c))
-					sum += v
+				sum := columnSum(since, c)
+				if alt := columnSum(folded, c); math.Abs(sum-want) > 0.5 && math.Abs(alt-want) <= 0.5 {
+					sum = alt
 				}
 				if math.Abs(sum-want) > 0.5 {
 					problems = append(problems, fmt.Sprintf("%q column %q: rows sum to %s, total says %s", cell(row, 0), header[c], fmtNum(sum), fmtNum(want)))
@@ -157,6 +159,36 @@ func budget(draft string) RuleResult {
 		return RuleResult{"budget arithmetic", Fail, strings.Join(problems, "; ")}
 	}
 	return RuleResult{"budget arithmetic", Pass, fmt.Sprintf("%d total rows add up", checked)}
+}
+
+func columnSum(rows [][]string, c int) float64 {
+	sum := 0.0
+	for _, r := range rows {
+		v, _ := number(cell(r, c))
+		sum += v
+	}
+	return sum
+}
+
+// foldSubtotals replaces each run of two or more rows with the row after it
+// where that row's every number equals the run's sum: a subtotal, which stands
+// for the rows it adds up.
+func foldSubtotals(rows [][]string, cols int) [][]string {
+	var out [][]string
+	for _, row := range rows {
+		numbers, equal := 0, len(out) >= 2
+		for c := 1; c < cols && equal; c++ {
+			if v, ok := number(cell(row, c)); ok {
+				numbers++
+				equal = math.Abs(columnSum(out, c)-v) <= 0.5
+			}
+		}
+		if equal && numbers > 0 {
+			out = nil
+		}
+		out = append(out, row)
+	}
+	return out
 }
 
 // tables are the draft's markdown tables, each a header and its body rows,

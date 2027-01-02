@@ -76,3 +76,19 @@ func TestGradeRefusesAnAnswerThatDoesNotScoreTheRubric(t *testing.T) {
 		}
 	}
 }
+
+// A partner grading its own share of a consortium proposal names that share;
+// the prompt tells the model to score only what those sections carry.
+func TestGradeCarriesTheScope(t *testing.T) {
+	f := &fakeCompleter{answer: `{"criteria":[{"name":"Excellence","score":3},{"name":"Impact","score":3}]}`}
+	g, err := NewGrader(f).WithScope("WP3 and section 1.2").Grade(t.Context(), rubric, draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(f.instruction, "WP3 and section 1.2") || g.Scope != "WP3 and section 1.2" {
+		t.Errorf("scope missing: grade %q, prompt %q", g.Scope, f.instruction)
+	}
+	if _, err := NewGrader(f).Grade(t.Context(), rubric, draft); err != nil || strings.Contains(f.instruction, "in scope") {
+		t.Error("an unscoped grade must not mention a scope")
+	}
+}

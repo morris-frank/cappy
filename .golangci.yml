@@ -100,6 +100,8 @@ linters:
               desc: "app must declare ports, not import the adapters that implement them"
             - pkg: "github.com/morris-frank/cappy/internal/extract/adapter"
               desc: "app must declare ports, not import the adapters that implement them"
+            - pkg: "github.com/morris-frank/cappy/internal/grant/adapter"
+              desc: "app must declare ports, not import the adapters that implement them"
             - pkg: "github.com/morris-frank/cappy/internal/intake/adapter"
               desc: "app must declare ports, not import the adapters that implement them"
             - pkg: "github.com/morris-frank/cappy/internal/launchpad/adapter"
@@ -216,6 +218,8 @@ linters:
           deny:
             - pkg: "github.com/morris-frank/cappy/internal/grant/domain"
               desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
+            - pkg: "github.com/morris-frank/cappy/internal/grant/adapter"
+              desc: "another context's adapter is never a collaboration point: go through grant's app port and let cmd/* supply the funder source"
         # Added by the unit that creates internal/linear, under the rule
         # internal/publish, internal/automation and internal/llm arrived with: a
         # unit creating a bounded context owns that context's depguard family

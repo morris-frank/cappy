@@ -277,6 +277,11 @@ type Meeting struct {
 	Summary      string
 	Utterances   []Utterance
 
+	// SpeakerInferences is who the unnamed labels of Utterances are taken
+	// for (InferSpeakers), beside them and never in them. Stored, because the
+	// other transcripts it may rest on are not.
+	SpeakerInferences []SpeakerInference
+
 	// Evidence is which capture each resolved field came from, in EvidenceFields
 	// order. Stored rather than derived because it is the one thing here that
 	// cannot be recovered from the assembled meeting: once the group's values
@@ -1323,6 +1328,7 @@ func buildMeeting(members []Capture, overrides, applied []Override, zone *time.L
 
 	canonical := make(map[Kind]bool, 2)
 	sources := make(map[string]bool, 2)
+	var others []OtherTranscript
 	for _, member := range members {
 		isCanonical := !canonical[member.Kind]
 		canonical[member.Kind] = true
@@ -1342,6 +1348,8 @@ func buildMeeting(members []Capture, overrides, applied []Override, zone *time.L
 		if isCanonical && member.Kind == KindTranscript {
 			meeting.Utterances = member.Utterances
 			rests[EvidenceUtterances] = restsOn(EvidenceUtterances, member)
+		} else if member.Kind == KindTranscript && len(member.Utterances) > 0 {
+			others = append(others, OtherTranscript{ContentHash: member.ContentHash, Utterances: member.Utterances})
 		}
 	}
 
@@ -1350,6 +1358,7 @@ func buildMeeting(members []Capture, overrides, applied []Override, zone *time.L
 	applyDate(&meeting, members, zone, rests)
 	meeting.Overrides = appliedOverrides(assertDate(&meeting, members, overrides, applied, zone, rests))
 	applyMetadata(&meeting, members, rests)
+	meeting.SpeakerInferences = InferSpeakers(meeting.Participants, meeting.Utterances, others)
 	meeting.Evidence = collectEvidence(rests)
 	return meeting
 }

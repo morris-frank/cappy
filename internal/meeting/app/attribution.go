@@ -2,7 +2,6 @@ package app
 
 import (
 	"cmp"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -66,7 +65,9 @@ type AttributionMatrix struct {
 	Spoke          AttributionColumn   `json:"spoke"`
 	People         []AttributionPerson `json:"people"`
 	// Unnamed is how many speakers the transcript holds under a placeholder
-	// ("Speaker 0", "SPEAKER_02", Unknown): heard, but nobody, so no row.
+	// ("Speaker 0", "SPEAKER_02", Unknown) nothing was inferred for: heard,
+	// but nobody, so no row. An inferred one is its attendee's, MatchedBy
+	// saying so.
 	Unnamed int `json:"unnamed,omitempty"`
 }
 
@@ -77,12 +78,19 @@ func Attribution(meeting domain.Meeting) *AttributionMatrix {
 	invited, namedAsSpeaker, spoke := attributionColumns(meeting, transcript, speakers, turns)
 
 	person, unnamed := personLabel(meeting), map[string]bool{}
+	inferred := map[string]domain.SpeakerInference{}
+	for _, inference := range meeting.SpeakerInferences {
+		if inference.Handle != "" {
+			inferred[inference.Label] = inference
+		}
+	}
 	people := func(labels []string) []string {
 		var kept []string
 		for _, label := range labels {
-			if placeholder.MatchString(strings.TrimSpace(label)) {
+			_, named := inferred[strings.TrimSpace(label)]
+			if domain.PlaceholderSpeaker(label) && !named {
 				unnamed[strings.ToLower(strings.TrimSpace(label))] = true
-			} else if person(label) {
+			} else if named || person(label) {
 				kept = append(kept, label)
 			}
 		}
@@ -92,7 +100,7 @@ func Attribution(meeting domain.Meeting) *AttributionMatrix {
 
 	rows := newAttributionRows()
 	for _, participant := range meeting.Participants {
-		if name := strings.TrimSpace(participant.DisplayName); participant.Handle == "" && (placeholder.MatchString(name) || !person(name)) {
+		if name := strings.TrimSpace(participant.DisplayName); participant.Handle == "" && (domain.PlaceholderSpeaker(name) || !person(name)) {
 			continue
 		}
 		rows.mark(invited, participant.Handle, participant.DisplayName)
@@ -100,6 +108,12 @@ func Attribution(meeting domain.Meeting) *AttributionMatrix {
 	links := domain.SpeakerAttendees(meeting.Participants, slices.Concat(speakers, turns))
 	heardAs := func(column *matrixColumn, name string) {
 		link, ok := links[strings.TrimSpace(name)]
+		if inference, inferredAs := inferred[strings.TrimSpace(name)]; !ok && inferredAs {
+			p := rows.handle(inference.Handle)
+			p.Name, p.MatchedBy = cmp.Or(p.Name, inference.Name), cmp.Or(p.MatchedBy, domain.MatchedByInference)
+			*column.cell(p) = MarkYes
+			return
+		}
 		if !ok {
 			rows.mark(column, "", name)
 			return
@@ -122,11 +136,6 @@ func Attribution(meeting domain.Meeting) *AttributionMatrix {
 	}
 	return &AttributionMatrix{Invited: invited.rests, NamedAsSpeaker: namedAsSpeaker.rests, Spoke: spoke.rests, People: settled, Unnamed: len(unnamed)}
 }
-
-// placeholder is a label a diariser or a transcript gives a speaker it did
-// not name: Jamie's "Speaker 0" and "Speaker -1", "SPEAKER_02", and
-// plaintext's and vtt's Unknown.
-var placeholder = regexp.MustCompile(`(?i)^(speaker[ _-]?-?\d+|unknown)$`)
 
 // personLabel is whether a bare name can be a person. Every label can, but in
 // a markdown transcript plaintext.Named decides: a summary filed as one was

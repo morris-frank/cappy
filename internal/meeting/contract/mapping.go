@@ -40,22 +40,23 @@ const EarliestReadableVersion = 1
 // section at a time.
 func ToDocument(meeting domain.Meeting) gen.MeetingDocument {
 	return gen.MeetingDocument{
-		SchemaVersion: SchemaVersion,
-		Date:          toDate(meeting.Date),
-		OccurredAt:    toOccurredAt(meeting.OccurredAt),
-		DateSource:    gen.MeetingDocumentDateSource(meeting.DateSource),
-		DatePrecision: gen.MeetingDocumentDatePrecision(meeting.DatePrecision),
-		Title:         optional(meeting.Title),
-		SourceUrl:     optional(meeting.SourceURL),
-		SeriesKey:     optional(meeting.SeriesKey),
-		Summary:       optional(meeting.Summary),
-		Sources:       toSources(meeting.Sources),
-		Participants:  toParticipants(meeting.Participants),
-		Parts:         toParts(meeting.Parts),
-		Speakers:      append([]string{}, meeting.Speakers...),
-		Utterances:    toUtterances(meeting.Utterances),
-		Evidence:      toEvidence(meeting.Evidence),
-		Overrides:     toOverrides(meeting.Overrides),
+		SchemaVersion:     SchemaVersion,
+		Date:              toDate(meeting.Date),
+		OccurredAt:        toOccurredAt(meeting.OccurredAt),
+		DateSource:        gen.MeetingDocumentDateSource(meeting.DateSource),
+		DatePrecision:     gen.MeetingDocumentDatePrecision(meeting.DatePrecision),
+		Title:             optional(meeting.Title),
+		SourceUrl:         optional(meeting.SourceURL),
+		SeriesKey:         optional(meeting.SeriesKey),
+		Summary:           optional(meeting.Summary),
+		Sources:           toSources(meeting.Sources),
+		Participants:      toParticipants(meeting.Participants),
+		Parts:             toParts(meeting.Parts),
+		Speakers:          append([]string{}, meeting.Speakers...),
+		Utterances:        toUtterances(meeting.Utterances),
+		Evidence:          toEvidence(meeting.Evidence),
+		Overrides:         toOverrides(meeting.Overrides),
+		SpeakerInferences: toSpeakerInferences(meeting.SpeakerInferences),
 
 		// Status, Availability and Attribution are derived, and materialising
 		// them here is deliberate duplication rather than a second source of
@@ -85,21 +86,22 @@ func FromDocument(document gen.MeetingDocument) (domain.Meeting, error) {
 	// store, neither of which the document holds — it is all that is left of
 	// both.
 	meeting := domain.Meeting{
-		Date:          fromDate(document.Date),
-		OccurredAt:    fromOccurredAt(document.OccurredAt),
-		DateSource:    domain.DateSource(document.DateSource),
-		DatePrecision: domain.DatePrecision(document.DatePrecision),
-		Title:         value(document.Title),
-		SourceURL:     value(document.SourceUrl),
-		SeriesKey:     value(document.SeriesKey),
-		Summary:       value(document.Summary),
-		Sources:       fromSources(document.Sources),
-		Participants:  fromParticipants(document.Participants),
-		Parts:         fromParts(document.Parts),
-		Speakers:      append([]string{}, document.Speakers...),
-		Utterances:    fromUtterances(document.Utterances),
-		Evidence:      fromEvidence(document.Evidence),
-		Overrides:     fromOverrides(document.Overrides),
+		Date:              fromDate(document.Date),
+		OccurredAt:        fromOccurredAt(document.OccurredAt),
+		DateSource:        domain.DateSource(document.DateSource),
+		DatePrecision:     domain.DatePrecision(document.DatePrecision),
+		Title:             value(document.Title),
+		SourceURL:         value(document.SourceUrl),
+		SeriesKey:         value(document.SeriesKey),
+		Summary:           value(document.Summary),
+		Sources:           fromSources(document.Sources),
+		Participants:      fromParticipants(document.Participants),
+		Parts:             fromParts(document.Parts),
+		Speakers:          append([]string{}, document.Speakers...),
+		Utterances:        fromUtterances(document.Utterances),
+		Evidence:          fromEvidence(document.Evidence),
+		Overrides:         fromOverrides(document.Overrides),
+		SpeakerInferences: fromSpeakerInferences(document.SpeakerInferences),
 	}
 	// Identities are not in the document, and without them every meeting
 	// sharing a date and title with another has one candidate name and loses it
@@ -302,6 +304,40 @@ func fromOverrides(overrides []gen.AppliedOverride) []domain.AppliedOverride {
 			Hash:   string(override.OverrideHash),
 			Kind:   domain.OverrideKind(override.Kind),
 			Reason: value(override.Reason),
+		})
+	}
+	return out
+}
+
+func toSpeakerInferences(inferences []domain.SpeakerInference) []gen.SpeakerInference {
+	var out []gen.SpeakerInference
+	for _, inference := range inferences {
+		out = append(out, gen.SpeakerInference{
+			Label:      inference.Label,
+			Name:       inference.Name,
+			Handle:     optional(inference.Handle),
+			Rule:       gen.SpeakerInferenceRule(inference.Rule),
+			Evidence:   append([]string{}, inference.Evidence...),
+			Confidence: inference.Confidence,
+		})
+	}
+	return out
+}
+
+func fromSpeakerInferences(inferences []gen.SpeakerInference) []domain.SpeakerInference {
+	var out []domain.SpeakerInference
+	for _, inference := range inferences {
+		var evidence []string
+		if len(inference.Evidence) > 0 {
+			evidence = append(evidence, inference.Evidence...)
+		}
+		out = append(out, domain.SpeakerInference{
+			Label:      inference.Label,
+			Name:       inference.Name,
+			Handle:     value(inference.Handle),
+			Rule:       domain.SpeakerRule(inference.Rule),
+			Evidence:   evidence,
+			Confidence: inference.Confidence,
 		})
 	}
 	return out

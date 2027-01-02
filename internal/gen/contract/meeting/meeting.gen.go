@@ -425,6 +425,17 @@ type MeetingDocument struct {
 	// meeting Jamie recorded.
 	Sources []MeetingDocumentSourcesElem `json:"sources" yaml:"sources" mapstructure:"sources"`
 
+	// Who an unnamed label of utterances[] ('Speaker 0', 'SPEAKER_02') is taken for,
+	// inferred and never measured: utterances[] keep the label the transcript gave,
+	// and a reader shows the name as inferred. Named only on clear evidence — another
+	// transcript of the same call, or the turns' own self-introductions and direct
+	// address restricted to participants[] — and never one person for two labels.
+	// Optional, and the compatibility note is that alone: absent where nothing was
+	// inferred, so every document without one assembles to the same bytes as before,
+	// and an older reader ignores it. Read back, because the other transcript it may
+	// rest on is not in this document. In the order the labels first speak.
+	SpeakerInferences []SpeakerInference `json:"speakerInferences,omitempty,omitzero" yaml:"speakerInferences,omitempty" mapstructure:"speakerInferences,omitempty"`
+
 	// Names the source stated as having spoken, not identities and not matched
 	// against participants[]. Distinct from the speakers in utterances[]: this is
 	// what the source asserted, and where the two disagree the disagreement is the
@@ -884,6 +895,102 @@ func (j *Provenance) UnmarshalJSON(value []byte) error {
 		return err
 	}
 	*j = Provenance(plain)
+	return nil
+}
+
+type SpeakerInference struct {
+	// The leading candidate's share of the evidence: overlapping seconds, or cue
+	// votes.
+	Confidence float64 `json:"confidence" yaml:"confidence" mapstructure:"confidence"`
+
+	// What it rests on: the other transcript's content hash, turn:N for the turns of
+	// utterances[] (from 0) the cues were read in, or label:X for the label an
+	// elimination followed.
+	Evidence []string `json:"evidence" yaml:"evidence" mapstructure:"evidence"`
+
+	// The participant's handle, where the name is one participant's.
+	Handle *string `json:"handle,omitempty,omitzero" yaml:"handle,omitempty" mapstructure:"handle,omitempty"`
+
+	// The unnamed label as the canonical transcript wrote it.
+	Label string `json:"label" yaml:"label" mapstructure:"label"`
+
+	// Who it is taken for: the participant's display name, the other transcript's
+	// speaker, or a handle where no name is listed.
+	Name string `json:"name" yaml:"name" mapstructure:"name"`
+
+	// Which rule named it: the time-aligned turns of another transcript of the call,
+	// a self-introduction, the turns after one addressing this person, or the one
+	// label left of two in a call of two once the other was inferred.
+	Rule SpeakerInferenceRule `json:"rule" yaml:"rule" mapstructure:"rule"`
+}
+
+type SpeakerInferenceRule string
+
+const SpeakerInferenceRuleDirectAddress SpeakerInferenceRule = "direct-address"
+const SpeakerInferenceRuleElimination SpeakerInferenceRule = "elimination"
+const SpeakerInferenceRuleOtherTranscript SpeakerInferenceRule = "other-transcript"
+const SpeakerInferenceRuleSelfIntroduction SpeakerInferenceRule = "self-introduction"
+
+var enumValues_SpeakerInferenceRule = []interface{}{
+	"other-transcript",
+	"self-introduction",
+	"direct-address",
+	"elimination",
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *SpeakerInferenceRule) UnmarshalJSON(value []byte) error {
+	var v string
+	if err := json.Unmarshal(value, &v); err != nil {
+		return err
+	}
+	var ok bool
+	for _, expected := range enumValues_SpeakerInferenceRule {
+		if reflect.DeepEqual(v, expected) {
+			ok = true
+			break
+		}
+	}
+	if !ok {
+		return fmt.Errorf("invalid value (expected one of %#v): %#v", enumValues_SpeakerInferenceRule, v)
+	}
+	*j = SpeakerInferenceRule(v)
+	return nil
+}
+
+// UnmarshalJSON implements json.Unmarshaler.
+func (j *SpeakerInference) UnmarshalJSON(value []byte) error {
+	var raw map[string]interface{}
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	if _, ok := raw["confidence"]; raw != nil && !ok {
+		return fmt.Errorf("field confidence in SpeakerInference: required")
+	}
+	if _, ok := raw["evidence"]; raw != nil && !ok {
+		return fmt.Errorf("field evidence in SpeakerInference: required")
+	}
+	if _, ok := raw["label"]; raw != nil && !ok {
+		return fmt.Errorf("field label in SpeakerInference: required")
+	}
+	if _, ok := raw["name"]; raw != nil && !ok {
+		return fmt.Errorf("field name in SpeakerInference: required")
+	}
+	if _, ok := raw["rule"]; raw != nil && !ok {
+		return fmt.Errorf("field rule in SpeakerInference: required")
+	}
+	type Plain SpeakerInference
+	var plain Plain
+	if err := json.Unmarshal(value, &plain); err != nil {
+		return err
+	}
+	if 1 < plain.Confidence {
+		return fmt.Errorf("field %s: must be <= %v", "confidence", 1)
+	}
+	if 0 > plain.Confidence {
+		return fmt.Errorf("field %s: must be >= %v", "confidence", 0)
+	}
+	*j = SpeakerInference(plain)
 	return nil
 }
 

@@ -617,6 +617,9 @@ func TestRoundTripOfAMeetingWithEverySectionPopulated(t *testing.T) {
 	original.Overrides = []domain.AppliedOverride{
 		{Hash: "sha256:" + zeros(63) + "2", Kind: domain.OverrideLink, Reason: "one call, two organizers' drives"},
 	}
+	original.SpeakerInferences = []domain.SpeakerInference{
+		{Label: "Speaker 0", Name: "Tess Vos", Handle: "tess@example.org", Rule: domain.InferredBySelfIntroduction, Evidence: []string{"turn:0"}, Confidence: 1},
+	}
 
 	encoded, err := json.Marshal(contract.ToDocument(original))
 	if err != nil {

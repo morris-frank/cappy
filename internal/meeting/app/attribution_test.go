@@ -141,3 +141,17 @@ func TestAttributionReadsNoPeopleFromAMarkdownSummarysLeadIns(t *testing.T) {
 		}
 	}
 }
+
+func TestAttributionTakesAnInferredLabelForItsAttendeeAndSaysSo(t *testing.T) {
+	m := Attribution(transcribed(domain.Meeting{
+		Participants:      []domain.Participant{{DisplayName: "Ada Fenwick", Handle: "ada@acme.example"}},
+		Utterances:        []domain.Utterance{{Speaker: "Speaker 0"}, {Speaker: "Speaker 1"}},
+		SpeakerInferences: []domain.SpeakerInference{{Label: "Speaker 0", Name: "Ada Fenwick", Handle: "ada@acme.example", Rule: domain.InferredBySelfIntroduction}},
+	}))
+	want := []AttributionPerson{
+		{Handle: "ada@acme.example", Name: "Ada Fenwick", Invited: MarkYes, NamedAsSpeaker: MarkUnknown, Spoke: MarkYes, MatchedBy: domain.MatchedByInference},
+	}
+	if !reflect.DeepEqual(m.People, want) || m.Unnamed != 1 {
+		t.Fatalf("people = %+v, unnamed %d; want %+v, 1", m.People, m.Unnamed, want)
+	}
+}

@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -56,7 +57,7 @@ const (
 // as a plugin that opts a note into something by writing into it needs.
 var noteVocabulary = []string{
 	"date", "occurredAt", "title", "dateSource", "datePrecision",
-	"sources", "participants", "speakers", "seriesKey", "sourceUrl",
+	"sources", "participants", "speakers", "speakersInferred", "seriesKey", "sourceUrl",
 	keyMeeting, keyRender,
 }
 
@@ -177,6 +178,9 @@ func document(meeting domain.Meeting, documentHash string) publish.Note {
 		// these was invited and the other spoke, and folding them would lose
 		// which.
 		okf.List("speakers", meeting.Speakers),
+		// What each inferred name in the body rests on, since the turn
+		// itself can only say that it was inferred.
+		okf.List("speakersInferred", inferredFrom(meeting)),
 		okf.Text("seriesKey", meeting.SeriesKey),
 		okf.Text("sourceUrl", meeting.SourceURL),
 		okf.Text(keyMeeting, meetingIdentity(meeting)),
@@ -300,7 +304,15 @@ func body(meeting domain.Meeting) string {
 		return out.String()
 	}
 
+	inferred := map[string]string{}
+	for _, inference := range meeting.SpeakerInferences {
+		inferred[inference.Label] = inference.Name + " (inferred)"
+	}
 	for _, utterance := range meeting.Utterances {
+		speaker := utterance.Speaker
+		if name, ok := inferred[strings.TrimSpace(speaker)]; ok {
+			speaker = name
+		}
 		// The turn grammar: `**speaker** · start–end`, a plain newline, the text,
 		// and a blank line between turns. An untimed turn is the same grammar
 		// with its optional half absent, rather than the same grammar lying
@@ -314,10 +326,21 @@ func body(meeting domain.Meeting) string {
 		if utterance.Timed {
 			span = " · " + clock(utterance.Start) + "–" + clock(utterance.End)
 		}
-		fmt.Fprintf(&out, "\n**%s**%s\n%s\n", utterance.Speaker, span, utterance.Text)
+		fmt.Fprintf(&out, "\n**%s**%s\n%s\n", speaker, span, utterance.Text)
 	}
 
 	return out.String()
+}
+
+// inferredFrom is each inferred label as label, name, rule, confidence and
+// evidence, in the order the labels first speak.
+func inferredFrom(meeting domain.Meeting) []string {
+	var out []string
+	for _, i := range meeting.SpeakerInferences {
+		basis := append([]string{string(i.Rule), fmt.Sprintf("%.2f", i.Confidence)}, strings.Join(i.Evidence, " "))
+		out = append(out, fmt.Sprintf("%s: %s (%s)", i.Label, i.Name, strings.Join(slices.DeleteFunc(basis, func(s string) bool { return s == "" }), ", ")))
+	}
+	return out
 }
 
 // heading uses the same sanitized title the filename does, so the two agree and

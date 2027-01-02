@@ -95,6 +95,19 @@ func TestRenderUsesTheTwoLineTurnGrammar(t *testing.T) {
 	}
 }
 
+func TestRenderShowsAnInferredNameAsInferred(t *testing.T) {
+	m := meeting()
+	m.Utterances[0].Speaker = "Speaker 0"
+	m.SpeakerInferences = []domain.SpeakerInference{{Label: "Speaker 0", Name: "Mara Fraser", Rule: domain.InferredBySelfIntroduction, Evidence: []string{"turn:0"}, Confidence: 1}}
+	rendered := note.Render(m, documentHash)
+	if !strings.Contains(rendered, "**Mara Fraser (inferred)** · 00:00:01–00:00:04\n") {
+		t.Errorf("the inferred name is not marked inferred:\n%s", rendered)
+	}
+	if !strings.Contains(rendered, `"Speaker 0: Mara Fraser (self-introduction, 1.00, turn:0)"`) {
+		t.Errorf("the note does not say what the name was inferred from:\n%s", rendered)
+	}
+}
+
 // A YAML parser reads `title: No: really` as a mapping. Obsidian would then
 // show a note with no title and no obvious reason why.
 func TestRenderQuotesFrontmatterValues(t *testing.T) {

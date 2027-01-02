@@ -92,6 +92,11 @@
       "items": { "$ref": "#/$defs/attribution" },
       "description": "One row per distinct name this meeting mentions, saying which of the three name lists asserted it. The lists answer different questions — participants[] is who the source said was there, speakers[] is who the source said spoke, and the speakers in utterances[] are what the transcript labelled its turns — and where they disagree the disagreement is the fact. This is that fact, in one place a reader can filter on. Matched on the exact label and nothing else: no identity resolution, no fuzzy match, no folding of 'Ada Fenwick' into 'A. Fenwick', because a wrong match here would invent an attendee. Sorted by label."
     },
+    "speakerInferences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/speakerInference" },
+      "description": "Who an unnamed label of utterances[] ('Speaker 0', 'SPEAKER_02') is taken for, inferred and never measured: utterances[] keep the label the transcript gave, and a reader shows the name as inferred. Named only on clear evidence — another transcript of the same call, or the turns' own self-introductions and direct address restricted to participants[] — and never one person for two labels. Optional, and the compatibility note is that alone: absent where nothing was inferred, so every document without one assembles to the same bytes as before, and an older reader ignores it. Read back, because the other transcript it may rest on is not in this document. In the order the labels first speak."
+    },
     "overrides": {
       "type": "array",
       "items": { "$ref": "#/$defs/appliedOverride" },
@@ -180,6 +185,27 @@
         }
       },
       "required": ["label", "inRoster", "statedAsSpeaker", "spokeInTranscript"],
+      "additionalProperties": false
+    },
+    "speakerInference": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "The unnamed label as the canonical transcript wrote it." },
+        "name": { "type": "string", "description": "Who it is taken for: the participant's display name, the other transcript's speaker, or a handle where no name is listed." },
+        "handle": { "type": "string", "description": "The participant's handle, where the name is one participant's." },
+        "rule": {
+          "type": "string",
+          "enum": ["other-transcript", "self-introduction", "direct-address", "elimination"],
+          "description": "Which rule named it: the time-aligned turns of another transcript of the call, a self-introduction, the turns after one addressing this person, or the one label left of two in a call of two once the other was inferred."
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "What it rests on: the other transcript's content hash, turn:N for the turns of utterances[] (from 0) the cues were read in, or label:X for the label an elimination followed."
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "The leading candidate's share of the evidence: overlapping seconds, or cue votes." }
+      },
+      "required": ["label", "name", "rule", "evidence", "confidence"],
       "additionalProperties": false
     },
     "appliedOverride": {

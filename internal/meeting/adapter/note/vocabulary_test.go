@@ -29,19 +29,20 @@ func TestEveryKeyTheRendererWritesIsInTheVocabulary(t *testing.T) {
 	// Every optional field filled in, so the rendered note carries the
 	// renderer's whole vocabulary rather than the subset one meeting needs.
 	full := domain.Meeting{
-		Date:          "2026-08-04",
-		OccurredAt:    time.Date(2026, 8, 4, 9, 30, 0, 0, time.UTC),
-		Title:         "Every field at once",
-		DateSource:    "source-provided",
-		DatePrecision: "datetime",
-		Sources:       []string{"teams"},
-		Participants:  []domain.Participant{{DisplayName: "Mara Fraser"}},
-		Speakers:      []string{"Mara Fraser"},
-		SeriesKey:     "a-series",
-		SourceURL:     "https://example.invalid/meeting",
-		Identities:    []string{"sha256:" + strings.Repeat("9", 64)},
-		Utterances:    []domain.Utterance{{Speaker: "Mara Fraser", Text: "Words."}},
-		Parts:         []domain.Part{{Kind: domain.KindTranscript, Canonical: true, ContentHash: "sha256:" + strings.Repeat("2", 64)}},
+		Date:              "2026-08-04",
+		OccurredAt:        time.Date(2026, 8, 4, 9, 30, 0, 0, time.UTC),
+		Title:             "Every field at once",
+		DateSource:        "source-provided",
+		DatePrecision:     "datetime",
+		Sources:           []string{"teams"},
+		Participants:      []domain.Participant{{DisplayName: "Mara Fraser"}},
+		Speakers:          []string{"Mara Fraser"},
+		SeriesKey:         "a-series",
+		SourceURL:         "https://example.invalid/meeting",
+		Identities:        []string{"sha256:" + strings.Repeat("9", 64)},
+		Utterances:        []domain.Utterance{{Speaker: "Mara Fraser", Text: "Words."}},
+		SpeakerInferences: []domain.SpeakerInference{{Label: "Speaker 0", Name: "Mara Fraser", Rule: domain.InferredBySelfIntroduction}},
+		Parts:             []domain.Part{{Kind: domain.KindTranscript, Canonical: true, ContentHash: "sha256:" + strings.Repeat("2", 64)}},
 	}
 
 	territory := publish.Territory(noteVocabulary)

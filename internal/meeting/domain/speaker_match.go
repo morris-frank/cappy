@@ -16,6 +16,9 @@ const (
 	// first.last, firstlast, f.last, flast, last, or a first name the address
 	// shortens (chris for Christopher).
 	MatchedByAddress SpeakerMatch = "address"
+	// MatchedByInference is an unnamed label InferSpeakers took for the
+	// attendee, never a name the transcript wrote.
+	MatchedByInference SpeakerMatch = "inferred"
 )
 
 // SpeakerLink is the attendee, by index into the participants, a speaker name

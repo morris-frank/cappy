@@ -301,3 +301,48 @@ func TestExecute_Reindex_ReassembleTranscriptsJoinsTheSameWords(t *testing.T) {
 		t.Errorf("stderr = %q, want the one meeting it re-assembled", stderr)
 	}
 }
+
+// A transcript re-assembled over the same captures and overrides as its
+// stored document is unordered against it (domain.Index), so the old reading
+// is removed or it would win half the time. The notes are the desk's
+// `cappy capture render`'s: a rebuild from the workstation writes none into
+// the vault, where the desk would take them for edits and stop updating them.
+func TestExecute_Reindex_ReassembleTranscriptsReplacesTheOldReadingAndPublishesNoNote(t *testing.T) {
+	root := hostedRoot(t)
+	vault := t.TempDir()
+	t.Setenv(envVaultDir, vault)
+	result, err := artifactstore.New(localfs.New(root), nil).Put(t.Context(), artifactstore.Request{
+		IntakeID:     "01999999-0000-7000-8000-000000000201",
+		RunID:        "01999999-0000-7000-8000-000000000202",
+		Source:       intakedomain.Source{Kind: intakedomain.SourceKindLocalFile, Locator: "call.vtt"},
+		ArtifactKind: "transcript",
+		MediaType:    "text/vtt",
+		CapturedAt:   time.Date(2026, 9, 20, 11, 0, 0, 0, time.UTC),
+		Association: intakedomain.Association{
+			OccurredAt:          time.Date(2026, 9, 20, 9, 0, 0, 0, time.UTC),
+			OccurredAtSource:    intakedomain.DateSourceProvided,
+			OccurredAtPrecision: intakedomain.DatePrecisionDateTime,
+		},
+		Body: strings.NewReader("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<v Ana>The trial read well.</v>\n"),
+	})
+	if err != nil {
+		t.Fatalf("seed transcript: %v", err)
+	}
+	stale := fromIntake(result.Intake)
+	stale.Utterances = []meetingdomain.Utterance{{Speaker: "Speaker 0", Text: "The trial read well."}}
+	staleHash := storeMeeting(t, root, stale)
+
+	if code, _, stderr := runOverride(t, "corpus", "rebuild", "--reassemble-transcripts"); code != exitOK {
+		t.Fatalf("rebuild = %d; stderr = %s", code, stderr)
+	}
+	stored, err := readStoredMeetings(t.Context(), localfs.New(root))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stored) != 1 || stored[0].Hash == staleHash {
+		t.Errorf("stored = %d documents, want the re-assembly alone", len(stored))
+	}
+	if entries, _ := os.ReadDir(vault); len(entries) != 0 {
+		t.Errorf("vault holds %d entries, want none: the notes are the desk's", len(entries))
+	}
+}

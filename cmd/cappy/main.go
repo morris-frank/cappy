@@ -122,8 +122,8 @@ func newRootCmd() *cobra.Command {
 			cli.Area("speech", "Say text aloud, narrate it, voice a transcript, or choose the speech model", newSpeakCmd(), newExplainCmd(), newDialogueCmd(), newRevoiceCmd(), newSpeechModelCmd()),
 		}},
 		{"recording", "Recordings", []*cobra.Command{
-			cli.Area("recording", "Transcribe a recording, clean it into text, or turn it into work",
-				newTranscribeCmd(), newDictateCmd(), newDispatchCmd(), newRouteCmd()),
+			cli.Area("recording", "Transcribe a recording, clean it into text, turn it into work, or score transcripts",
+				newTranscribeCmd(), newDictateCmd(), newDispatchCmd(), newRouteCmd(), newScoreCmd(), newGoldCmd()),
 		}},
 		{"backlog", "Backlog", []*cobra.Command{
 			cli.Area("backlog", "Write a task down on the worker, list the open ones, or forget one", newSaveCmd(), newBacklogListCmd(), newBacklogDeleteCmd()),

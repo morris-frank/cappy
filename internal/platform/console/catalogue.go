@@ -137,6 +137,25 @@ func operations() []Operation {
 			},
 		},
 		{
+			// The desk's alone: it reads files on this machine and sends nothing,
+			// so history is measured where it already is.
+			Name:       "recording-score",
+			Summary:    "Score transcripts against hand-checked references: word, term and who-said-what error, by language",
+			Capability: "transform/transcribe",
+			Arity:      ArityNone,
+			Bindings:   []Binding{cappy("recording score")},
+		},
+		{
+			// recording-score's starting point: a reference is a rendered note's
+			// turns, corrected by a person.
+			Name:       "recording-gold",
+			Summary:    "Write a rendered meeting note's turns as transcript lines, to hand-correct into a reference",
+			Capability: "transform/transcribe",
+			Arity:      ArityOne,
+			Argument:   "note",
+			Bindings:   []Binding{cappy("recording gold")},
+		},
+		{
 			// One row however the words arrive; it writes a task down and never
 			// scopes, routes or queues it.
 			Name:       "backlog-add",

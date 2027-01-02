@@ -496,3 +496,15 @@ func TestPublishResolvesAgainstTheTeamLexicon(t *testing.T) {
 		t.Errorf("the team lexicon was not applied:\n%s", store.seen.Note.Body)
 	}
 }
+
+// Turns reads back what Render wrote, timed and untimed, and nothing outside
+// the fence: a rendered note is what history can be scored from.
+func TestTurnsReadsBackTheRenderedTurns(t *testing.T) {
+	m := meeting()
+	m.Summary = "**Not** a turn."
+	m.Utterances = append(m.Utterances, domain.Utterance{Speaker: "Speaker 2", Text: "Untimed."})
+	got := note.Turns(note.Render(m, documentHash) + "\n**Outside** · 00:00:01–00:00:02\nnot cappy's\n")
+	if !slices.Equal(got, m.Utterances) {
+		t.Fatalf("Turns = %+v\nwant %+v", got, m.Utterances)
+	}
+}

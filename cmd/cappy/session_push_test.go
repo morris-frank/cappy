@@ -330,3 +330,34 @@ func TestSendSessionsOutcomes(t *testing.T) {
 		}
 	})
 }
+
+// A push reads every login this desk keeps: ~/.claude, the Console login at
+// ~/.claude-api, each ~/.claude-profiles and ~/.codex-profiles directory and
+// the rotation's, each once.
+func TestSessionHomesAreEveryLoginOnTheDesk(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for _, dir := range []string{".claude-profiles/mara", ".claude-profiles/milo", ".codex-profiles/work"} {
+		if err := os.MkdirAll(filepath.Join(home, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	getenv := func(key string) string {
+		if key == envClaudeConfigDirs {
+			return filepath.Join(home, ".claude-profiles/mara")
+		}
+		return ""
+	}
+	at := func(dirs ...string) []string {
+		for i, dir := range dirs {
+			dirs[i] = filepath.Join(home, dir)
+		}
+		return dirs
+	}
+	if got, want := claudeProfiles(getenv), at(".claude-profiles/mara", ".claude", ".claude-api", ".claude-profiles/milo"); !slices.Equal(got, want) {
+		t.Errorf("claudeProfiles = %v, want %v", got, want)
+	}
+	if got, want := codexHomes(getenv), at(".codex", ".codex-profiles/work"); !slices.Equal(got, want) {
+		t.Errorf("codexHomes = %v, want %v", got, want)
+	}
+}

@@ -42,8 +42,9 @@ const (
 
 func newSessionPushCmd() *cobra.Command {
 	cmd := cli.OperationCmd(console.SurfaceCappy, "cappy", "session-push")
-	cmd.Long = "Send every Claude Code and Codex session on this machine — under ~/.claude,\n" +
-		"CAPPY_CLAUDE_CONFIG_DIRS, ~/.codex, CODEX_HOME and [codex] homes — to the corpus as you,\n" +
+	cmd.Long = "Send every Claude Code and Codex session on this machine — under ~/.claude, ~/.claude-api,\n" +
+		"~/.claude-profiles/*, CAPPY_CLAUDE_CONFIG_DIRS, ~/.codex, ~/.codex-profiles/*, CODEX_HOME\n" +
+		"and [codex] homes — to the corpus as you,\n" +
 		"gzipped and unredacted: `cappy-corpus serve` redacts it, holds it and grants it to you\n" +
 		"alone (and a corpus-admin), keeping its latest copy alone. A running session waits for\n" +
 		"its end, unless [fetch] live_sessions sends it as it stands and again when it changes\n" +
@@ -311,24 +312,39 @@ func writeLedger(path string, held map[string]string) error {
 	return atomicfile.Replace(path, append(data, '\n'), 0o600)
 }
 
-// claudeProfiles is every Claude profile this machine names, the rotation's
-// and ~/.claude, each once.
+// claudeProfiles is every Claude profile this machine names, the rotation's,
+// ~/.claude, the Console login at ~/.claude-api and each ~/.claude-profiles
+// directory, each once.
 func claudeProfiles(getenv func(string) string) []string {
 	candidates := filepath.SplitList(getenv(envClaudeConfigDirs))
 	if home, err := os.UserHomeDir(); err == nil {
-		candidates = append(candidates, filepath.Join(home, ".claude"))
+		candidates = append(candidates, filepath.Join(home, ".claude"), filepath.Join(home, ".claude-api"))
+		candidates = append(candidates, profileDirs(filepath.Join(home, claudeProfilesDir))...)
 	}
 	return distinctDirs(candidates)
 }
 
 // codexHomes is every Codex home this machine names, the rotation's, the
-// ambient CODEX_HOME and ~/.codex, each once.
+// ambient CODEX_HOME, ~/.codex and each ~/.codex-profiles directory, each once.
 func codexHomes(getenv func(string) string) []string {
 	candidates := append(config.CodexHomes(getenv), getenv("CODEX_HOME"))
 	if home, err := os.UserHomeDir(); err == nil {
 		candidates = append(candidates, filepath.Join(home, ".codex"))
+		candidates = append(candidates, profileDirs(filepath.Join(home, ".codex-profiles"))...)
 	}
 	return distinctDirs(candidates)
+}
+
+// profileDirs is each directory under parent, sorted, none when it is absent.
+func profileDirs(parent string) []string {
+	entries, _ := os.ReadDir(parent)
+	var dirs []string
+	for _, e := range entries {
+		if e.IsDir() {
+			dirs = append(dirs, filepath.Join(parent, e.Name()))
+		}
+	}
+	return dirs
 }
 
 func distinctDirs(candidates []string) []string {

@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"os"
 
 	"github.com/morris-frank/cappy/internal/platform/cli"
@@ -94,12 +93,11 @@ func dataStore() (objectstore.Store, error) {
 // places: `cappy capture render` renders what the desk copied into a vault, and
 // nothing reads a note in the bucket, so the ones hosted assembly wrote there
 // were strays at meetings/'s root.
+// An empty vaultDir is a caller publishing none (reassembleMeetings); a
+// caller that needs one refuses an unset CAPPY_VAULT_DIR itself (vaultRoot).
 func noteStore(vaultDir string) (objectstore.Store, error) {
-	if os.Getenv(envBucket) != "" {
+	if os.Getenv(envBucket) != "" || vaultDir == "" {
 		return nil, nil
-	}
-	if vaultDir == "" {
-		return nil, fmt.Errorf("%s is not set", envVaultDir)
 	}
 	return localfs.New(vaultDir), nil
 }

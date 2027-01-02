@@ -184,15 +184,13 @@ func recoverMeetings(ctx context.Context, data objectstore.Store) error {
 // reassembleMeetings re-assembles every meeting holding a capture reassemble
 // holds, through rebuildAffected, the override verb's own rebuild
 // over the custody it writes: hosted custody from the operator's workstation.
-// The documents the re-assembly replaces are removed: the same captures under
-// the same overrides leave domain.Index two documents ordered by hash alone,
-// so the old reading would win half the time.
+// It publishes no note: those are the desk's `cappy capture render`'s, and
+// one written here is outside the desk's record, so the desk takes it for an
+// edit and stops updating it. The documents the re-assembly replaces are
+// removed: the same captures under the same overrides leave domain.Index two
+// documents ordered by hash alone, so the old reading would win half the time.
 func reassembleMeetings(ctx context.Context, reassemble reassembled) (meetingapp.Summary, error) {
 	data, err := operatorCustody()
-	if err != nil {
-		return meetingapp.Summary{}, err
-	}
-	vault, err := vaultRoot()
 	if err != nil {
 		return meetingapp.Summary{}, err
 	}
@@ -209,8 +207,8 @@ func reassembleMeetings(ctx context.Context, reassemble reassembled) (meetingapp
 	if len(anchors) == 0 {
 		return meetingapp.Summary{}, nil
 	}
-	summary, _, err := rebuildAffected(ctx, data, vault, anchors)
-	if err != nil || !reassemble.markdown {
+	summary, _, err := rebuildAffected(ctx, data, "", anchors)
+	if err != nil || !reassemble.markdown && !reassemble.transcripts {
 		// A timed assembly supersedes its untimed one (domain.Index), so
 		// date-only leaves the old view addressable, as any re-assembly does.
 		return summary, err

@@ -25,7 +25,7 @@ type DocumentStore interface {
 // NotePublisher writes the human projection into the operator's vault.
 type NotePublisher interface {
 	// It answers the outcome, the note's path, and every other note carrying the
-	// same meeting's identity, which publishing left alone.
+	// same meeting's identity that publishing kept because somebody wrote into it.
 	//
 	// kin are the stored documents that are this meeting by shared bytes
 	// (domain.Kin); a note rendered from one of them is this meeting's.

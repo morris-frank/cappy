@@ -45,9 +45,9 @@ const (
 	// that belongs to something else.
 	OutcomeForeign Outcome = "foreign"
 	// OutcomeDuplicate found a second note carrying this thing's identity,
-	// beside the one publishing kept. It is reported and never deleted or
-	// rewritten: a meeting that absorbed another leaves both notes behind, and
-	// which of them holds somebody's words is not something frontmatter says.
+	// beside the one publishing kept, which somebody wrote into. It is reported
+	// and never rewritten; one that is cappy's render alone is removed instead
+	// (the store's adopt).
 	OutcomeDuplicate Outcome = "duplicate"
 )
 

@@ -411,10 +411,10 @@ func TestPublishRecognisesItsOwnNoteWhenTheIdentitySetGrows(t *testing.T) {
 }
 
 // A meeting that absorbed another carries both identities, and each once had a
-// note of its own. Publishing keeps the one it writes to and reports the other,
-// deleting and rewriting neither: which of two notes holds somebody's words is
-// not a question cappy can answer by reading frontmatter.
-func TestPublishReportsASecondNoteCarryingTheSameIdentity(t *testing.T) {
+// note of its own. Publishing keeps the one it writes to and removes the
+// other, which is a projection nobody wrote into: cappy's render and nothing
+// else.
+func TestPublishRemovesASupersededNoteCarryingTheSameIdentity(t *testing.T) {
 	dir := t.TempDir()
 	publisher := vault.New(localfs.New(dir))
 	ctx := context.Background()
@@ -426,7 +426,6 @@ func TestPublishReportsASecondNoteCarryingTheSameIdentity(t *testing.T) {
 		t.Fatalf("publish the second thing: %v", err)
 	}
 	other := filepath.Join(dir, filepath.FromSlash(suffixed))
-	before := readFile(t, other)
 
 	result, err := publisher.Publish(ctx,
 		publication([]string{"id-one", "id-two"}, "render-both", "# Both\n", plain, suffixed))
@@ -443,11 +442,43 @@ func TestPublishReportsASecondNoteCarryingTheSameIdentity(t *testing.T) {
 	if !strings.Contains(readFile(t, result.Path), "# Both") {
 		t.Errorf("the kept note was not updated:\n%s", readFile(t, result.Path))
 	}
+	if len(result.Duplicates) != 0 {
+		t.Errorf("Duplicates = %v, want none: the superseded note is removed", result.Duplicates)
+	}
+	if _, err := os.Stat(other); !os.IsNotExist(err) {
+		t.Errorf("the superseded note is still there: %v", err)
+	}
+}
+
+// A superseded note somebody wrote into, anywhere in it, holds words that are
+// not cappy's: it is reported and left as it is.
+func TestPublishKeepsASupersededNoteSomebodyWroteInto(t *testing.T) {
+	dir := t.TempDir()
+	publisher := vault.New(localfs.New(dir))
+	ctx := context.Background()
+
+	if _, err := publisher.Publish(ctx, publication([]string{"id-one"}, "render-one", "# One\n", plain)); err != nil {
+		t.Fatalf("publish the first thing: %v", err)
+	}
+	if _, err := publisher.Publish(ctx, publication([]string{"id-two"}, "render-two", "# Two\n", suffixed)); err != nil {
+		t.Fatalf("publish the second thing: %v", err)
+	}
+	other := filepath.Join(dir, filepath.FromSlash(suffixed))
+	written := readFile(t, other) + "\nThe operator's line.\n"
+	if err := os.WriteFile(other, []byte(written), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := publisher.Publish(ctx,
+		publication([]string{"id-one", "id-two"}, "render-both", "# Both\n", plain, suffixed))
+	if err != nil {
+		t.Fatalf("Publish() error = %v, want nil", err)
+	}
 	if len(result.Duplicates) != 1 ||
 		result.Duplicates[0].Outcome != publish.OutcomeDuplicate || result.Duplicates[0].Path != other {
 		t.Errorf("Duplicates = %v, want one duplicate at %s", result.Duplicates, other)
 	}
-	if after := readFile(t, other); after != before {
+	if after := readFile(t, other); after != written {
 		t.Errorf("the duplicate was rewritten:\n%s", after)
 	}
 }

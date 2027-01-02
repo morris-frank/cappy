@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"hash/fnv"
 	"sort"
 	"strings"
 	"time"
@@ -113,23 +114,8 @@ func joinResemblances(sets unionFind, captures []Capture, zone *time.Location, d
 			order = append(order, i)
 		}
 	}
-	sort.Slice(order, func(a, b int) bool {
-		x, y := captures[order[a]], captures[order[b]]
-		if !x.OccurredAt.Equal(y.OccurredAt) {
-			return x.OccurredAt.Before(y.OccurredAt)
-		}
-		if x.ContentHash != y.ContentHash {
-			return x.ContentHash < y.ContentHash
-		}
-		return x.IntakeID < y.IntakeID
-	})
-
-	teams := map[int]bool{}
-	for i, capture := range captures {
-		if capture.SourceKind == sourceTeams {
-			teams[sets.find(i)] = true
-		}
-	}
+	byInstant(captures, order)
+	teams := teamsHeld(sets, captures)
 	suppressed := map[string]bool{}
 	for a, i := range order {
 		for _, j := range order[a+1:] {
@@ -150,6 +136,170 @@ func joinResemblances(sets unionFind, captures []Capture, zone *time.Location, d
 	}
 	return suppressed
 }
+
+// byInstant sorts capture indices by instant, then bytes, then intake, so a
+// join's outcome does not depend on the order a pass listed them in.
+func byInstant(captures []Capture, order []int) {
+	sort.Slice(order, func(a, b int) bool {
+		x, y := captures[order[a]], captures[order[b]]
+		if !x.OccurredAt.Equal(y.OccurredAt) {
+			return x.OccurredAt.Before(y.OccurredAt)
+		}
+		if x.ContentHash != y.ContentHash {
+			return x.ContentHash < y.ContentHash
+		}
+		return x.IntakeID < y.IntakeID
+	})
+}
+
+// teamsHeld is the sets already holding a Teams capture.
+func teamsHeld(sets unionFind, captures []Capture) map[int]bool {
+	teams := map[int]bool{}
+	for i, capture := range captures {
+		if capture.SourceKind == sourceTeams {
+			teams[sets.find(i)] = true
+		}
+	}
+	return teams
+}
+
+// joinSameWords joins two transcripts of one date that hold the same words:
+// the strongest evidence two captures are one call, and the one every
+// recorder and filed copy carries whatever title, attendees or start it
+// names. The operator's goal of 2027-01-02, one copy per meeting, measured on
+// the hosted history that day: every same-day pair sharing a tenth of its
+// six-word phrases was one conversation, the closest two meetings shared a
+// fiftieth (a read-out agenda), and no time window held them all — a
+// recorder joining late, a Teams copy timed at publication, a file with no
+// title. So no window and no title: the date and the two captures' words,
+// and the guards resemblance keeps — two Teams calls are never chained, and
+// a separate denies the join.
+//
+// Shared words are not enough where one capture also holds another
+// conversation: a recorder left running from the meeting before shared half
+// its words with the call. So each capture's words must run through the
+// other's (contains), or one capture's through a Teams or OneDrive copy,
+// which is one call's own record: a recorder that joined late.
+//
+// This supersedes the rejection of 2026-10-30 (seriesKey) of merging on
+// transcript similarity; a shared title or roster alone still joins nothing.
+func joinSameWords(sets unionFind, captures []Capture, zone *time.Location, asserted map[string]string, denied map[string]Override) map[string]bool {
+	byDay := map[string][]int{}
+	for i, capture := range captures {
+		if day := capture.day(zone, asserted); day != "" && transcribes(capture) && len(capture.Utterances) > 0 {
+			byDay[day] = append(byDay[day], i)
+		}
+	}
+	teams := teamsHeld(sets, captures)
+	suppressed := map[string]bool{}
+	said := map[int]wording{}
+	for _, day := range sortedMapKeys(byDay) {
+		order := byDay[day]
+		byInstant(captures, order)
+		for _, i := range order {
+			said[i] = phrases(captures[i].Utterances)
+		}
+		for a, i := range order {
+			for _, j := range order[a+1:] {
+				ri, rj := sets.find(i), sets.find(j)
+				if ri == rj || teams[ri] && teams[rj] || !sameWords(captures[i], captures[j], said[i], said[j]) {
+					continue
+				}
+				if override, ok := denied[unordered(captures[i].ContentHash, captures[j].ContentHash)]; ok {
+					suppressed[override.Hash] = true
+					continue
+				}
+				sets.union(i, j)
+				teams[sets.find(i)] = teams[ri] || teams[rj]
+			}
+		}
+	}
+	return suppressed
+}
+
+// transcribes says a capture's words may join it: a transcript a recorder
+// took or somebody filed.
+func transcribes(c Capture) bool {
+	return c.Kind == KindTranscript && (recorders[c.SourceKind] || c.SourceKind == sourceLocalFile)
+}
+
+// The same-words bar: of the shorter transcript's six-word phrases at least
+// sameWordsShare percent, and never fewer than sameWordsFloor, in the other;
+// and of a transcript's tenths at least containedTenths each with one
+// phrase in twenty of the other's, for its words to run through the other's.
+const (
+	phraseWords     = 6
+	sameWordsFloor  = 50
+	sameWordsShare  = 10
+	containedTenths = 8
+	tenthShare      = 20
+)
+
+// wording is a transcript's six-word phrases, case and punctuation folded and
+// each hashed: in order, and as a set.
+type wording struct {
+	order []uint64
+	set   map[uint64]bool
+}
+
+func phrases(utterances []Utterance) wording {
+	var words []string
+	for _, u := range utterances {
+		words = append(words, strings.Fields(titleKey(u.Text))...)
+	}
+	w := wording{set: map[uint64]bool{}}
+	for i := 0; i+phraseWords <= len(words); i++ {
+		h := fnv.New64a()
+		for _, word := range words[i : i+phraseWords] {
+			h.Write([]byte(word))
+			h.Write([]byte{0})
+		}
+		w.order = append(w.order, h.Sum64())
+		w.set[h.Sum64()] = true
+	}
+	return w
+}
+
+func sameWords(a, b Capture, wa, wb wording) bool {
+	small, large := wa.set, wb.set
+	if len(small) > len(large) {
+		small, large = large, small
+	}
+	shared := 0
+	for phrase := range small {
+		if large[phrase] {
+			shared++
+		}
+	}
+	if shared < sameWordsFloor || shared*100 < len(small)*sameWordsShare {
+		return false
+	}
+	inB, inA := wa.containedIn(wb), wb.containedIn(wa)
+	return inB && inA || inB && callRecord(b) || inA && callRecord(a)
+}
+
+// containedIn says w's words run through other's: most tenths of w hold
+// phrases other holds too.
+func (w wording) containedIn(other wording) bool {
+	tenths := 0
+	for k := range 10 {
+		part := w.order[k*len(w.order)/10 : (k+1)*len(w.order)/10]
+		shared := 0
+		for _, phrase := range part {
+			if other.set[phrase] {
+				shared++
+			}
+		}
+		if len(part) > 0 && shared*tenthShare >= len(part) {
+			tenths++
+		}
+	}
+	return tenths >= containedTenths
+}
+
+// callRecord is a capture that is one call's own record, never a recorder's
+// that may run on into the next.
+func callRecord(c Capture) bool { return c.SourceKind == sourceTeams || c.SourceKind == sourceOneDrive }
 
 // Regrouped is every held capture, not in pass, of a meeting the rules in
 // force group across more than one index row: two documents a rule written

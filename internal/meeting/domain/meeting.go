@@ -3,8 +3,8 @@
 //
 // The rules are few and deliberately blunt. Meetings never match across dates,
 // and they merge on identifiers a source asserted, and otherwise only where
-// two recorders of one call resemble each other narrowly (resemblance.go) —
-// never on a similar title, a shared attendee list, or an overlapping time
+// two recorders of one call resemble each other narrowly or two transcripts
+// of one date hold the same words (resemblance.go) — never on a similar title, a shared attendee list, or an overlapping time
 // alone. Everything else a heuristic would catch, this leaves as two meetings,
 // because two meetings a human merges
 // is a five-second correction and one meeting a human has to split is a
@@ -553,7 +553,8 @@ type grouping struct {
 // contentHash, pairKey or occurrenceKey, or a seriesKey joining a filed
 // transcript with one Teams occurrence or a restarted call's sessions — both
 // rules absolute — then on
-// resemblance between recorders, then each live filing to its recorded call
+// resemblance between recorders, then on the same words (joinSameWords),
+// then each live filing to its recorded call
 // on time (joinLiveFilings), and then applies the operator's link and
 // separate overrides on top of them.
 //
@@ -572,6 +573,9 @@ func group(captures []Capture, overrides []Override, zone *time.Location) []grou
 	denied := separations(overrides)
 	suppressed := joinKeys(sets, captures, byDatedKey(captures, zone, asserted), denied)
 	for hash := range joinResemblances(sets, captures, zone, denied) {
+		suppressed[hash] = true
+	}
+	for hash := range joinSameWords(sets, captures, zone, asserted, denied) {
 		suppressed[hash] = true
 	}
 	for hash := range joinLiveFilings(sets, captures, zone, denied) {
@@ -949,6 +953,9 @@ type reachSet struct {
 	series   map[seriesSide]map[string]bool
 	// near is every wanted recorder's capture, which resemblance may join.
 	near []Capture
+	// said is the dates of wanted transcripts: held ones carry no words, so
+	// every transcript of such a date is reached and read for joinSameWords.
+	said map[string]bool
 }
 
 func newReachSet(overrides []Override, zone *time.Location) *reachSet {
@@ -971,6 +978,7 @@ func newReachSet(overrides []Override, zone *time.Location) *reachSet {
 		keys:     map[string]bool{},
 		hashes:   map[string]bool{},
 		series:   map[seriesSide]map[string]bool{seriesTeams: {}, seriesFiled: {}},
+		said:     map[string]bool{},
 	}
 }
 
@@ -992,6 +1000,9 @@ func (r *reachSet) want(capture Capture) {
 	if recorders[capture.SourceKind] || capture.Live {
 		r.near = append(r.near, capture)
 	}
+	if day := capture.day(r.zone, r.asserted); day != "" && transcribes(capture) {
+		r.said[day] = true
+	}
 }
 
 // wants says whether capture joins something already wanted.
@@ -1006,6 +1017,9 @@ func (r *reachSet) wants(capture Capture) bool {
 		if r.keys[key] {
 			return true
 		}
+	}
+	if day := capture.day(r.zone, r.asserted); day != "" && transcribes(capture) && r.said[day] {
+		return true
 	}
 	for _, near := range r.near {
 		if resembles(near, capture, r.zone) || liveGap(near, capture, r.zone) >= 0 || liveGap(capture, near, r.zone) >= 0 {
@@ -1110,9 +1124,8 @@ const seriesIdentifier = "series"
 // participants, because back-to-back calls with the same people — 27
 // October's LGroup follow-up and Quick debrief — would merge wrongly, and
 // access derives from the attendee list, so a wrong merge is a wrong reader
-// (resemblance joins recorders only, inside a late start); merging on
-// transcript-text similarity, automatically, which is a resemblance and not
-// an assertion; and stamping the key at filing from the filer's calendar,
+// (resemblance joins recorders only, inside a late start, or on the same
+// words, joinSameWords); and stamping the key at filing from the filer's calendar,
 // which would extend what cappy reads of Graph. A Granular call filed with no
 // key stays unmerged until a person links it, on serve's merge review, to the
 // Teams call of its asserted day (group's link loop).

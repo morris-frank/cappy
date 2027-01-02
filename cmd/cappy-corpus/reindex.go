@@ -32,7 +32,7 @@ import (
 const reindexResultVersion = 3
 
 func newReindexCmd() *cobra.Command {
-	var asJSON, reassembleMarkdown, reassembleDateOnly bool
+	var asJSON, reassembleMarkdown, reassembleDateOnly, reassembleTranscripts bool
 
 	cmd := cli.OperationCmd(console.SurfaceCorpus, "cappy-corpus", "corpus-rebuild")
 	cmd.Long = `Rebuild the corpus's projections from what custody holds. Every one of
@@ -64,10 +64,13 @@ changed (a summary's bold lead-ins are no speakers), and a document already
 written keeps the old reading until it is assembled again. With
 --reassemble-date-only it does the same for every meeting holding a Teams or
 OneDrive capture dated to the day alone, which assembly now times
-approximately.`
+approximately. With --reassemble-transcripts it does the same for every
+meeting holding a recorder's or a filed transcript, so two captures holding
+the same words are joined as one meeting (joinSameWords), which a pass does
+only for the days it touches.`
 
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		return reindex(cmd.Context(), asJSON, reassembled{markdown: reassembleMarkdown, dateOnly: reassembleDateOnly}, cmd.OutOrStdout(), cmd.ErrOrStderr())
+		return reindex(cmd.Context(), asJSON, reassembled{markdown: reassembleMarkdown, dateOnly: reassembleDateOnly, transcripts: reassembleTranscripts}, cmd.OutOrStdout(), cmd.ErrOrStderr())
 	}
 
 	cmd.Flags().BoolVar(&asJSON, "json", false,
@@ -76,6 +79,8 @@ approximately.`
 		"Also re-assemble every meeting holding a markdown transcript, overwriting its stored document")
 	cmd.Flags().BoolVar(&reassembleDateOnly, "reassemble-date-only", false,
 		"Also re-assemble every meeting holding a Teams or OneDrive capture dated to the day alone, overwriting its stored document")
+	cmd.Flags().BoolVar(&reassembleTranscripts, "reassemble-transcripts", false,
+		"Also re-assemble every meeting holding a recorder's or a filed transcript, joining those holding the same words")
 
 	return cmd
 }
@@ -85,14 +90,17 @@ approximately.`
 // once waste a pass and nothing more.
 // reassembled is which held captures `corpus rebuild` re-assembles the
 // meetings of.
-type reassembled struct{ markdown, dateOnly bool }
+type reassembled struct{ markdown, dateOnly, transcripts bool }
 
-func (r reassembled) any() bool { return r.markdown || r.dateOnly }
+func (r reassembled) any() bool { return r.markdown || r.dateOnly || r.transcripts }
 
 func (r reassembled) holds(intake intakedomain.Intake) bool {
 	return r.markdown && intake.Artifact.MediaType == markdownMediaType ||
 		r.dateOnly && intake.Association.OccurredAtPrecision == intakedomain.DatePrecisionDate &&
-			(intake.Source.Kind == intakedomain.SourceKindTeams || intake.Source.Kind == intakedomain.SourceKindOneDrive)
+			(intake.Source.Kind == intakedomain.SourceKindTeams || intake.Source.Kind == intakedomain.SourceKindOneDrive) ||
+		r.transcripts && intake.Artifact.Kind == "transcript" && slices.Contains([]intakedomain.SourceKind{
+			intakedomain.SourceKindJamie, intakedomain.SourceKindTeams, intakedomain.SourceKindOneDrive, intakedomain.SourceKindLocalFile,
+		}, intake.Source.Kind)
 }
 
 func reindex(ctx context.Context, asJSON bool, reassemble reassembled, stdout, stderr io.Writer) error {

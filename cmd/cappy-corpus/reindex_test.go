@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -259,5 +260,44 @@ func TestExecute_Reindex_ReassembleDateOnlyTimesAnUntimedMeeting(t *testing.T) {
 	rows := projectedRows(t, root)
 	if len(rows) != 1 || rows[0]["occurredAt"] != published.Format(time.RFC3339) || rows[0]["datePrecision"] != "approximate" {
 		t.Fatalf("rows = %+v, want the one meeting timed approximately at %v", rows, published)
+	}
+}
+
+// Two filed copies of one call's captions, each assembled as its own meeting
+// before assembly joined the same words, are one meeting once
+// --reassemble-transcripts writes them again.
+func TestExecute_Reindex_ReassembleTranscriptsJoinsTheSameWords(t *testing.T) {
+	root := hostedRoot(t)
+	t.Setenv(envVaultDir, t.TempDir())
+	var vtt strings.Builder
+	vtt.WriteString("WEBVTT\n\n")
+	for i := range 40 {
+		fmt.Fprintf(&vtt, "00:%02d:%02d.000 --> 00:%02d:%02d.500\n<v Ana>cue %d of the trial: the sites read well and the samples went to the lab</v>\n\n", i/60, i%60, i/60, i%60, i)
+	}
+	for i, locator := range []string{"first.vtt", "second.vtt"} {
+		result, err := artifactstore.New(localfs.New(root), nil).Put(t.Context(), artifactstore.Request{
+			IntakeID:     intakedomain.IntakeID(fmt.Sprintf("01999999-0000-7000-8000-0000000001%d0", i)),
+			RunID:        intakedomain.RunRef(fmt.Sprintf("01999999-0000-7000-8000-0000000001%d1", i)),
+			Source:       intakedomain.Source{Kind: intakedomain.SourceKindLocalFile, Locator: locator},
+			ArtifactKind: "transcript",
+			MediaType:    "text/vtt",
+			CapturedAt:   time.Date(2026, 9, 20, 11, 0, 0, 0, time.UTC),
+			Association: intakedomain.Association{
+				OccurredAt:          time.Date(2026, 9, 20, 9, 10*i, 0, 0, time.UTC),
+				OccurredAtSource:    intakedomain.DateSourceProvided,
+				OccurredAtPrecision: intakedomain.DatePrecisionDateTime,
+			},
+			Body: strings.NewReader(vtt.String() + strings.Repeat("\n", i)),
+		})
+		if err != nil {
+			t.Fatalf("seed transcript: %v", err)
+		}
+		storeMeeting(t, root, fromIntake(result.Intake))
+	}
+
+	if code, _, stderr := runOverride(t, "corpus", "rebuild", "--reassemble-transcripts"); code != exitOK {
+		t.Fatalf("rebuild = %d; stderr = %s", code, stderr)
+	} else if !strings.Contains(stderr, "re-assembled 1 meetings") {
+		t.Errorf("stderr = %q, want the one meeting it re-assembled", stderr)
 	}
 }

@@ -280,6 +280,15 @@ func operations() []Operation {
 			Bindings:   []Binding{corpus("grant backtest")},
 		},
 		{
+			// Public funders' listings, read with no credential, against a profile on
+			// this machine; it sits with the rest of the grant area.
+			Name:       "grant-watch",
+			Summary:    "Rank funders' open calls by the capabilities each needs and the evidence a profile holds for them",
+			Capability: "grant",
+			Arity:      ArityNone,
+			Bindings:   []Binding{corpus("grant watch")},
+		},
+		{
 			// The one write to the tenant, only as a registered organiser; opt-in, a no-op until configured.
 			Name:       "capture-record",
 			Summary:    "Turn Teams auto-recording on for registered users' all-registered meetings, and off for the rest",

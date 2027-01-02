@@ -1,8 +1,8 @@
 // Command cappy-corpus is the composition root for capture and publication:
 // `capture` (`pull` and its sources, `sweep`, `record`), `corpus`
 // (`search`, `purge`, `override`, `overrides`, `tag`, `tags`, `rebuild`,
-// `duplicates`), `grant` (`grade`, `comply`, `backtest`) and bare `serve`. A bare
-// invocation is `capture pull`.
+// `duplicates`), `grant` (`grade`, `comply`, `backtest`, `watch`) and bare
+// `serve`. A bare invocation is `capture pull`.
 //
 // The verbs' renames never reached the run log's Tool string: the archive
 // spans 31 `mario meetings` runs, and a rename there would make one capability
@@ -270,7 +270,7 @@ func newRootCmd() *cobra.Command {
 			cli.Area("corpus", "Search, derive and correct the corpus cappy holds", corpus...), newServeCmd(),
 		}},
 		{"grant", "Grant", []*cobra.Command{
-			cli.Area("grant", "Grade, check and measure grant drafts against a funder's rules", newGrantGradeCmd(), newGrantComplyCmd(), newGrantBacktestCmd()),
+			cli.Area("grant", "Grade, check and measure grant drafts against a funder's rules, or watch open calls", newGrantGradeCmd(), newGrantComplyCmd(), newGrantBacktestCmd(), newGrantWatchCmd()),
 		}},
 	} {
 		root.AddGroup(&cobra.Group{ID: topic.id, Title: topic.title})

@@ -211,3 +211,51 @@ func TestNamedTellsPlaceholdersFromNames(t *testing.T) {
 		}
 	}
 }
+
+// The split alignment counts what a full table would, past the size it splits at.
+func TestAlignSplitsWithoutLosingOptimality(t *testing.T) {
+	rng := rand.New(rand.NewPCG(3, 4))
+	vocab := []string{"a", "b", "c", "d"}
+	gen := func(n int) []word {
+		ws := make([]word, n)
+		for i := range ws {
+			ws[i] = word{tok: vocab[rng.IntN(len(vocab))]}
+		}
+		return ws
+	}
+	for range 5 {
+		ref, hyp := gen(300+rng.IntN(200)), gen(300+rng.IntN(200))
+		ops := align(ref, hyp)
+		edits, r, h := 0, 0, 0
+		for _, o := range ops {
+			switch o.kind {
+			case opSub, opDel, opIns:
+				edits++
+			}
+			if o.kind == opMatch && ref[o.r].tok != hyp[o.h].tok {
+				t.Fatal("a match of two different words")
+			}
+			if o.kind != opIns {
+				r++
+			}
+			if o.kind != opDel {
+				h++
+			}
+		}
+		if r != len(ref) || h != len(hyp) {
+			t.Fatalf("ops cover %d/%d ref and %d/%d hyp words", r, len(ref), h, len(hyp))
+		}
+		if full := appendTabled(nil, ref, hyp, 0, len(ref), 0, len(hyp)); edits != len(full)-countMatches(full) || edits != distance(ref, hyp) {
+			t.Fatalf("split alignment has %d edits, distance %d", edits, distance(ref, hyp))
+		}
+	}
+}
+
+func countMatches(ops []op) (n int) {
+	for _, o := range ops {
+		if o.kind == opMatch {
+			n++
+		}
+	}
+	return n
+}

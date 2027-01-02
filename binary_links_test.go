@@ -271,7 +271,7 @@ var binaryLinks = map[string]links{
 	// chat and replaces no binary.
 	"cappy-corpus": {
 		may: []string{
-			"automation", "extract", "intake", "llm", "meeting", "publish", "query",
+			"automation", "extract", "grant", "intake", "llm", "meeting", "publish", "query",
 			"runlog", "search", "surface/corpus", "teamvault",
 			"transform/plaintext", "transform/vtt",
 		},

@@ -253,6 +253,23 @@ func operations() []Operation {
 			Bindings:   []Binding{overAPI("workspace-research")},
 		},
 		{
+			// A funder's formal rules over a draft on this machine; it reads no
+			// custody, and lives with the grader, which needs the model key.
+			Name:       "grant-comply",
+			Summary:    "Check a grant draft against a call's formal rules, pass or fail per rule",
+			Capability: "grant",
+			Arity:      ArityOne,
+			Argument:   "draft",
+			Bindings:   []Binding{corpus("grant comply")},
+		},
+		{
+			Name:       "grant-backtest",
+			Summary:    "Measure a grader's predicted scores against outcomes: rank correlation and top-k accuracy",
+			Capability: "grant",
+			Arity:      ArityNone,
+			Bindings:   []Binding{corpus("grant backtest")},
+		},
+		{
 			// The one write to the tenant, only as a registered organiser; opt-in, a no-op until configured.
 			Name:       "capture-record",
 			Summary:    "Turn Teams auto-recording on for registered users' all-registered meetings, and off for the rest",

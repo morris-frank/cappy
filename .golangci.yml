@@ -207,6 +207,15 @@ linters:
               desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
             - pkg: "github.com/morris-frank/cappy/internal/extract/adapter"
               desc: "another context's adapter is never a collaboration point: convert through extract's app port and let cmd/* supply the converter"
+        # Added by the unit that creates internal/grant. Another context may
+        # have a grant's rubric, rules and scores through grant's app API alone.
+        foreign-grant-internals:
+          files:
+            - "**/internal/**"
+            - "!**/internal/grant/**"
+          deny:
+            - pkg: "github.com/morris-frank/cappy/internal/grant/domain"
+              desc: "reference another context by ID through its app API, never by importing its domain types; a value contexts share belongs in internal/platform/kernel"
         # Added by the unit that creates internal/linear, under the rule
         # internal/publish, internal/automation and internal/llm arrived with: a
         # unit creating a bounded context owns that context's depguard family
@@ -556,6 +565,8 @@ linters:
             - pkg: "github.com/morris-frank/cappy/internal/automation"
               desc: "platform is shared infrastructure and must not depend on a bounded context"
             - pkg: "github.com/morris-frank/cappy/internal/extract"
+              desc: "platform is shared infrastructure and must not depend on a bounded context"
+            - pkg: "github.com/morris-frank/cappy/internal/grant"
               desc: "platform is shared infrastructure and must not depend on a bounded context"
             - pkg: "github.com/morris-frank/cappy/internal/intake"
               desc: "platform is shared infrastructure and must not depend on a bounded context"

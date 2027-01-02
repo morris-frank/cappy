@@ -428,11 +428,12 @@ func TestEveryBoardActIsAnAPIRowUnderItsOwnName(t *testing.T) {
 // and fetch and publish copy and render what the dev's own IAP identity may
 // read, which no worker's identity should shape, setup is those in order,
 // login keeps the dev's own Entra refresh token in this Mac's Keychain, and
-// session-push sends this machine's session files as the dev, and search, list, fetch
-// and vault clone and pull read as the dev or a shared reader's own account.
+// session-push sends this machine's session files as the dev, search, list, fetch
+// and vault clone and pull read as the dev or a shared reader's own account, and
+// recording score and gold read transcripts on this machine and spend nothing.
 func TestEveryCappyOperationIsAnsweredOverTheAPI(t *testing.T) {
 	catalogue := console.Default()
-	desks := map[string]bool{"session-focus": true, "desk": true, "worker": true, "upgrade-desk": true, "install-desk": true, "vault-check": true, "git-credential": true, "capture-render": true, "setup": true, "login": true, "session-push": true, "document-search": true, "document-list": true, "document-read": true, "vault-clone": true, "vault-pull": true}
+	desks := map[string]bool{"session-focus": true, "desk": true, "worker": true, "upgrade-desk": true, "install-desk": true, "vault-check": true, "git-credential": true, "capture-render": true, "setup": true, "login": true, "session-push": true, "document-search": true, "document-list": true, "document-read": true, "vault-clone": true, "vault-pull": true, "recording-score": true, "recording-gold": true}
 	offered := catalogue.For(console.SurfaceCappy)
 	if len(offered) == 0 {
 		t.Fatal("cappy offers nothing")

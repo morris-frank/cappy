@@ -1,8 +1,10 @@
 // Package note projects a meeting into the note cappy publishes for it.
 //
-// The Markdown is a projection of the canonical JSON and has no reader: nothing
-// in cappy parses a note back. What it has is a human, which is why the note is
-// named for the meeting rather than for its hash, and why the layout is stable
+// The Markdown is a projection of the canonical JSON, and its one reader is
+// Turns, so a transcript can be scored against history (`cappy recording
+// score`); nothing reads a note back into custody. What it has is a human,
+// which is why the note is named for the meeting rather than for its hash, and
+// why the layout is stable
 // enough that an unchanged meeting produces an unchanged file.
 //
 // Everything here is what makes a *meeting's* note that meeting's: the names it
@@ -21,6 +23,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -361,6 +364,47 @@ func inferredFrom(meeting domain.Meeting) []string {
 		out = append(out, fmt.Sprintf("%s: %s (%s)", i.Label, i.Name, strings.Join(slices.DeleteFunc(basis, func(s string) bool { return s == "" }), ", ")))
 	}
 	return out
+}
+
+// turnLine is body's turn header, its span optional as body writes it.
+var turnLine = regexp.MustCompile(`^\*\*(.+)\*\*(?: · (\d{2}):(\d{2}):(\d{2})–(\d{2}):(\d{2}):(\d{2}))?$`)
+
+// Turns reads the turns body wrote back out of a rendered note's fence: each
+// header line and the text up to the blank line after it. An unfenced note
+// is read whole.
+func Turns(note string) []domain.Utterance {
+	region, fenced := okf.Region(note)
+	if !fenced {
+		region = note
+	}
+	var turns []domain.Utterance
+	lines := strings.Split(region, "\n")
+	for i := 0; i < len(lines); i++ {
+		m := turnLine.FindStringSubmatch(lines[i])
+		if m == nil {
+			continue
+		}
+		u := domain.Utterance{Speaker: m[1], Timed: m[2] != ""}
+		if u.Timed {
+			u.Start, u.End = hms(m[2:5]), hms(m[5:8])
+		}
+		var text []string
+		for i++; i < len(lines) && lines[i] != ""; i++ {
+			text = append(text, lines[i])
+		}
+		u.Text = strings.Join(text, "\n")
+		turns = append(turns, u)
+	}
+	return turns
+}
+
+func hms(parts []string) time.Duration {
+	var d time.Duration
+	for _, p := range parts {
+		n, _ := strconv.Atoi(p)
+		d = d*60 + time.Duration(n)
+	}
+	return d * time.Second
 }
 
 // heading uses the same sanitized title the filename does, so the two agree and

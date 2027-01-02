@@ -211,6 +211,8 @@ var binaryLinks = map[string]links{
 			"surface/api", "surface/menubar", "surface/notification",
 			"teamvault/adapter/checkout", "teamvault/app", "teamvault/domain",
 			"transform/dictate",
+			// Scoring alone, over files on this desk (recording_score.go).
+			"transform/transcribe/domain",
 			"workspace/adapter/tui", "workspace/domain",
 		},
 		mayNot: []deny{
@@ -227,7 +229,8 @@ var binaryLinks = map[string]links{
 			{"transform/dictate/adapter/assemblyai", "ASSEMBLYAI_API_KEY is the worker's; a recording is uploaded to it"},
 			{"transform/plaintext", "the desk parses no transcript"},
 			{"transform/speak", "the worker returns the audio the desk plays"},
-			{"transform/transcribe", "a recording is uploaded to the worker"},
+			{"transform/transcribe/adapter", "a recording is uploaded to the worker"},
+			{"transform/transcribe/app", "a recording is uploaded to the worker"},
 			{"transform/vtt", "the desk parses no transcript"},
 			{"workloop/adapter", "the loop is the worker's, steered through its pacing row"},
 			{"workspace/adapter/agentsession", "the worker's board names the sessions"},

@@ -4,8 +4,8 @@
 // Turns, so a transcript can be scored against history (`cappy recording
 // score`); nothing reads a note back into custody. What it has is a human,
 // which is why the note is named for the meeting rather than for its hash, and
-// why the layout is stable
-// enough that an unchanged meeting produces an unchanged file.
+// why the layout is stable enough that an unchanged meeting produces an
+// unchanged file.
 //
 // Everything here is what makes a *meeting's* note that meeting's: the names it
 // may take, the two frontmatter keys that identify it, its vocabulary, and its

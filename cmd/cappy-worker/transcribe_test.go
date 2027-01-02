@@ -11,12 +11,14 @@ import (
 	"testing"
 
 	"github.com/morris-frank/cappy/internal/platform/cli/clitest"
+	"github.com/morris-frank/cappy/internal/platform/config"
 	"github.com/morris-frank/cappy/internal/platform/console"
 	"github.com/morris-frank/cappy/internal/platform/contenthash"
 	"github.com/morris-frank/cappy/internal/platform/okf"
 	"github.com/morris-frank/cappy/internal/platform/progress"
 	surfaceapi "github.com/morris-frank/cappy/internal/surface/api/app"
 	dictateapp "github.com/morris-frank/cappy/internal/transform/dictate/app"
+	"github.com/morris-frank/cappy/internal/transform/transcribe/adapter/openrouter"
 	transcribeapp "github.com/morris-frank/cappy/internal/transform/transcribe/app"
 )
 
@@ -128,4 +130,16 @@ type failingTranscribeBackend struct{ err error }
 func (f failingTranscribeBackend) Transcribe(_ context.Context, audio io.Reader, _ string, _ progress.Stages) (transcribeapp.Transcript, error) {
 	_, _ = io.ReadAll(audio)
 	return transcribeapp.Transcript{}, f.err
+}
+
+// One engine, the default, is the single OpenRouter backend; two or more in
+// [transcribe] engines are a consensus over them.
+func TestTranscribeEnginesChooseTheBackend(t *testing.T) {
+	if _, ok := transcribeBackend(config.Transcribe{}, nil, "k").(*openrouter.Backend); !ok {
+		t.Error("no [transcribe] table did not build the single engine")
+	}
+	cfg := config.Transcribe{Engines: []string{"vendor/diarizes", "vendor/words"}, SettleModel: "vendor/text"}
+	if _, ok := transcribeBackend(cfg, []config.Term{{Name: "Fusarium"}}, "k").(*transcribeapp.Consensus); !ok {
+		t.Error("two engines did not build a consensus")
+	}
 }

@@ -1,0 +1,47 @@
+{
+  "id": "horizon-europe-ria-standard",
+  "name": "Horizon Europe standard award criteria, Research and Innovation Action (General Annex D)",
+  "source": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2023-2024/wp-13-general-annexes_horizon-2023-2024_en.pdf",
+  "scale": {"min": 0, "max": 5, "step": 0.5},
+  "threshold": 10,
+  "criteria": [
+    {
+      "name": "Excellence",
+      "weight": 1,
+      "threshold": 3,
+      "text": "Excellence",
+      "sub": [
+        "Clarity and pertinence of the project's objectives, and the extent to which the proposed work is ambitious, and goes beyond the state-of-the-art.",
+        "Soundness of the proposed methodology, including the underlying concepts, models, assumptions, inter-disciplinary approaches, appropriate consideration of the gender dimension in research and innovation content, and the quality of open science practices, including sharing and management of research outputs and engagement of citizens, civil society and end users where appropriate."
+      ]
+    },
+    {
+      "name": "Impact",
+      "weight": 1,
+      "threshold": 3,
+      "text": "Impact",
+      "sub": [
+        "Credibility of the pathways to achieve the expected outcomes and impacts specified in the work programme, and the likely scale and significance of the contributions due to the project.",
+        "Suitability and quality of the measures to maximise expected outcomes and impacts, as set out in the dissemination and exploitation plan, including communication activities."
+      ]
+    },
+    {
+      "name": "Quality and efficiency of the implementation",
+      "weight": 1,
+      "threshold": 3,
+      "text": "Quality and efficiency of the implementation",
+      "sub": [
+        "Quality and effectiveness of the work plan, assessment of risks, and appropriateness of the effort assigned to work packages, and the resources overall.",
+        "Capacity and role of each participant, and extent to which the consortium as a whole brings together the necessary expertise."
+      ]
+    }
+  ],
+  "scoreMeanings": {
+    "0": "The proposal fails to address the criterion or cannot be assessed due to missing or incomplete information.",
+    "1": "Poor. The criterion is inadequately addressed, or there are serious inherent weaknesses.",
+    "2": "Fair. The proposal broadly addresses the criterion, but there are significant weaknesses.",
+    "3": "Good. The proposal addresses the criterion well, but a number of shortcomings are present.",
+    "4": "Very good. The proposal addresses the criterion very well, but a small number of shortcomings are present.",
+    "5": "Excellent. The proposal successfully addresses all relevant aspects of the criterion. Any shortcomings are minor."
+  }
+}

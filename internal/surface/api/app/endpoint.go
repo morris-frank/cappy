@@ -71,9 +71,10 @@ const (
 	// maxArguments bounds a JSON body: arguments are identifiers and a
 	// sentence or two, never a document.
 	maxArguments = 1 << 20
-	// maxRecording bounds an uploaded recording. A dictation is minutes of
-	// speech; an hour of 16 kHz mono WAV is about 115 MB.
-	maxRecording = 128 << 20
+	// maxRecording bounds an uploaded recording. It is staged to disk and
+	// transcoded on the worker, so the bound is disk, not memory: an hour of
+	// 48 kHz 24-bit stereo WAV, as a studio export arrives, is about 1 GB.
+	maxRecording = 1 << 30
 )
 
 // The errors a port wraps to say which kind of no an answer is. Each is said

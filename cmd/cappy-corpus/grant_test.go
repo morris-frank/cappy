@@ -2,10 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	grantapp "github.com/morris-frank/cappy/internal/grant/app"
 )
 
 func writeFile(t *testing.T, name, body string) string {
@@ -53,5 +57,62 @@ func TestGrantBacktestRefusesAMalformedLine(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run(t.Context(), []string{"grant", "backtest", "--predictions", pred, "--outcomes", out}, &stdout, &stderr); code != 2 {
 		t.Fatalf("exit %d, want 2: %s", code, stderr.String())
+	}
+}
+
+type cannedCompleter struct{ answer string }
+
+func (c cannedCompleter) Complete(context.Context, string, string) (string, error) {
+	return c.answer, nil
+}
+
+func (cannedCompleter) Model() string { return "test/model" }
+
+const inventedRubric = `{"id":"invented","scale":{"min":0,"max":5,"step":0.5},"threshold":6,
+ "criteria":[{"name":"Excellence","weight":1,"threshold":3,"text":"Excellence"},{"name":"Impact","weight":1,"threshold":3,"text":"Impact"}]}`
+
+func TestGrantGradeRecordsThePredictionOnceAndNamesTheCostlySentences(t *testing.T) {
+	t.Setenv("CAPPY_OPENROUTER_API_KEY", "test")
+	newGradeCompleter = func(string) grantapp.Completer {
+		return cannedCompleter{`{"criteria":[{"name":"Excellence","score":4,"justification":"clear","penalties":[{"quote":"It is the best.","reason":"unsupported"}]},{"name":"Impact","score":3,"justification":"ok"}]}`}
+	}
+	t.Cleanup(func() { newGradeCompleter = defaultGradeCompleter })
+	draft := writeFile(t, "draft.md", "# Excellence\nIt is the best.\n")
+	rubric := writeFile(t, "rubric.json", inventedRubric)
+	record := filepath.Join(t.TempDir(), "prediction.json")
+
+	var stdout, stderr bytes.Buffer
+	if code := run(t.Context(), []string{"grant", "grade", draft, "--rubric", rubric, "--record", record}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+	for _, want := range []string{"Excellence", "4", "total 7", "It is the best.", "unsupported"} {
+		if !strings.Contains(stdout.String(), want) {
+			t.Errorf("stdout lacks %q:\n%s", want, stdout.String())
+		}
+	}
+	raw, err := os.ReadFile(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var g grantapp.Grade
+	if err := json.Unmarshal(raw, &g); err != nil || g.At.IsZero() || g.DraftSHA256 == "" || g.Provenance.Model != "test/model" {
+		t.Fatalf("record = %s (%v), want a dated grade naming its model and draft", raw, err)
+	}
+	// A prediction recorded before a submission is never rewritten.
+	if code := run(t.Context(), []string{"grant", "grade", draft, "--rubric", rubric, "--record", record}, &stdout, &stderr); code != 5 {
+		t.Fatalf("second record: exit %d, want 5", code)
+	}
+}
+
+func TestGrantGradeWithoutAKeyIsExitFour(t *testing.T) {
+	t.Setenv("CAPPY_OPENROUTER_API_KEY", "")
+	t.Setenv("OPENROUTER_API_KEY", "")
+	t.Setenv("HOME", t.TempDir())
+	t.Chdir(t.TempDir())
+	draft := writeFile(t, "draft.md", "# x\n")
+	rubric := writeFile(t, "rubric.json", inventedRubric)
+	var stdout, stderr bytes.Buffer
+	if code := run(t.Context(), []string{"grant", "grade", draft, "--rubric", rubric}, &stdout, &stderr); code != 4 {
+		t.Fatalf("exit %d, want 4: %s", code, stderr.String())
 	}
 }

@@ -253,6 +253,16 @@ func operations() []Operation {
 			Bindings:   []Binding{overAPI("workspace-research")},
 		},
 		{
+			// A model's reading of a draft against the funder's own criteria;
+			// an inferred claim, recorded where the caller names.
+			Name:       "grant-grade",
+			Summary:    "Score a grant draft against a funder's published criteria, quoting the sentences that cost points",
+			Capability: "grant",
+			Arity:      ArityOne,
+			Argument:   "draft",
+			Bindings:   []Binding{corpus("grant grade")},
+		},
+		{
 			// A funder's formal rules over a draft on this machine; it reads no
 			// custody, and lives with the grader, which needs the model key.
 			Name:       "grant-comply",

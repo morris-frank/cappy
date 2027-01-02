@@ -58,6 +58,25 @@ func TestCompleteSendsAnOpenAIShapedChatCompletion(t *testing.T) {
 	}
 }
 
+// A pass that judges rather than reshapes asks a larger model, and says so.
+func TestWithModelAsksAndNamesThatModel(t *testing.T) {
+	var got completionRequest
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(body, &got)
+		writeChoice(w, "ok")
+	}))
+	t.Cleanup(server.Close)
+
+	client := New("secret", WithBaseURL(server.URL), WithHTTPClient(server.Client()), WithModel("vendor/larger"))
+	if _, err := client.Complete(t.Context(), "i", "m"); err != nil {
+		t.Fatal(err)
+	}
+	if got.Model != "vendor/larger" || client.Model() != "vendor/larger" {
+		t.Errorf("sent %q, Model() %q, want vendor/larger for both", got.Model, client.Model())
+	}
+}
+
 func TestCompleteReportsANonOKStatusWithTheBody(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)

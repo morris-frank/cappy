@@ -196,13 +196,19 @@ func cell(row []string, i int) string {
 	return ""
 }
 
-// number reads a cell as a number: thousands separators, currency and
-// emphasis stripped; an empty or wordy cell is no number.
+// number reads a cell as a number: currency, emphasis and space thousands
+// separators stripped; an empty or wordy cell is no number. A comma is the
+// decimal mark where it is the last separator and one or two digits follow
+// it ("5 195,55"), else a thousands separator ("1,000", "3,104.45").
 func number(s string) (float64, bool) {
-	s = strings.NewReplacer(",", "", "€", "", "EUR", "", "%", "", "*", "", " ", "", "\u00a0", "").Replace(s)
+	s = strings.NewReplacer("€", "", "EUR", "", "%", "", "*", "", " ", "", "\u00a0", "").Replace(s)
 	if s == "" {
 		return 0, false
 	}
+	if c := strings.LastIndex(s, ","); c >= 0 && c > strings.LastIndex(s, ".") && len(s)-c-1 <= 2 {
+		s = strings.ReplaceAll(s[:c], ".", "") + "." + s[c+1:]
+	}
+	s = strings.ReplaceAll(s, ",", "")
 	v, err := strconv.ParseFloat(s, 64)
 	return v, err == nil
 }
